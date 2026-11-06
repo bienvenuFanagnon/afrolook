@@ -4066,6 +4066,7 @@ class NotificationData {
   String? description;
   List<String>? users_id_view = [];
   String? canal_id;
+  String? group_id; // groupe lié (notification GROUP_MESSAGE)
   String? post_thumbnail; // URL media du post (image/vidéo preview)
 
   int? createdAt;
