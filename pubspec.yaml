@@ -164,6 +164,8 @@ dependencies:
   firebase_app_check: ^0.3.1+7
   #  image_gallery_saver_plus: ^3.0.5
   permission_handler: ^11.3.1
+  # Essai Banuba (branche filtres-banuba) : filtres de visage en direct avec déformations, beauté, enregistrement avec effets
+  banuba_sdk: ^3.1.7
   iconsax: ^0.0.8
   agora_rtc_engine: 6.5.3
   confetti: ^0.8.0

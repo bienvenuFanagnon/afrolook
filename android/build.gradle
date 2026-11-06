@@ -1,3 +1,8 @@
+// Version du SDK Banuba (essai des filtres de visage)
+ext {
+    bnb_sdk_version = '1.18.+'
+}
+
 buildscript {
 //    ext.kotlin_version = '2.0.21'
     ext.kotlin_version = '2.2.20'
@@ -29,6 +34,7 @@ allprojects {
         // Appodeal (médiation des bannières)
         maven { url 'https://artifactory.appodeal.com/appodeal' }
         maven { url 'https://sdk.tapjoy.com' } // mur de tâches (Tapjoy)
+        maven { url 'https://nexus.banuba.net/repository/maven-releases' } // Banuba
     }
 }
 
