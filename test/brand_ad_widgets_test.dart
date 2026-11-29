@@ -3,6 +3,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:afrotok/pages/pub/brand_ad_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';   // ignore: depend_on_referenced_packages
+import 'package:video_player/video_player.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart' show VideoPlayerPlatform;   // ignore: depend_on_referenced_packages
 
 Advertisement _ad({String? url = 'https://www.boutique-awa.com/pagnes', String? label = 'Visiter le site', String type = 'visit', String? ownerType, String name = 'Boutique Awa'}) => Advertisement(
       id: 'a1',
@@ -52,7 +55,7 @@ void main() {
     final ad = _ad(url: 'https://play.google.com/store/apps/details?id=com.kekepay', label: 'Installer', type: 'download', name: 'Kéké Pay')..videoSeconds = 12;
     await tester.pumpWidget(_host(BrandAdCard(ad: ad, post: _post(dataType: 'VIDEO'), onAction: () {}, onOpenDetails: () {})));
     expect(find.text('0:12'), findsOneWidget);
-    expect(find.byIcon(Icons.volume_off), findsOneWidget);
+    expect(find.byIcon(Icons.volume_up), findsOneWidget);          // son activé au départ (décision du 19/11/2026)
     expect(find.text('Installer'), findsOneWidget);
     expect(find.text('Google Play'), findsOneWidget);
     expect(find.text('· Application'), findsOneWidget);               // « Sponsorisé · Application »
@@ -182,4 +185,41 @@ void main() {
     expect(find.byKey(const ValueKey('brand_banner_visual')), findsOneWidget);
     expect(find.text('Boutique Awa'), findsOneWidget);
   });
+
+  testWidgets("petite annonce et bannière vidéo : la vidéo s'affiche à la place de la miniature, avec un bouton qui coupe le son", (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    VideoPlayerPlatform.instance = _FakeVideoPlatform();
+    final post = Post(id: 'ad_a1', user_id: '', type: 'POST', status: 'VALIDE', dataType: 'VIDEO', url_media: 'https://exemple.test/pub.mp4', images: ['https://exemple.test/affiche.jpg']);
+    for (final make in <Widget Function(VideoPlayerController?)>[
+      (c) => BrandAdCompact(ad: _ad(), post: post, onAction: () {}, onOpenDetails: () {}, videoController: c),
+      (c) => BrandBanner(ad: _ad(), post: post, onAction: () {}, onOpenDetails: () {}, videoController: c),
+    ]) {
+      // pas encore prête : la miniature
+      await tester.pumpWidget(_host(make(null)));
+      expect(find.byType(VideoPlayer), findsNothing);
+      // prête : la vidéo, plus la miniature
+      final c = VideoPlayerController.networkUrl(Uri.parse('https://exemple.test/pub.mp4'));
+      c.value = const VideoPlayerValue(duration: Duration(seconds: 12), size: Size(720, 1280), isInitialized: true, volume: 1);
+      await tester.pumpWidget(_host(make(c)));
+      expect(find.byType(VideoPlayer), findsOneWidget);
+      expect(find.byType(AdFitImage), findsNothing);
+      expect(find.byIcon(Icons.volume_up), findsOneWidget);
+      await tester.tap(find.byType(AdMiniSoundButton));
+      await tester.pump();
+      expect(c.value.volume, 0);
+      expect(find.byIcon(Icons.volume_off), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+}
+
+class _FakeVideoPlatform extends VideoPlayerPlatform with MockPlatformInterfaceMixin {
+  @override
+  Future<void> init() async {}
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+  @override
+  Future<void> dispose(int playerId) async {}
 }

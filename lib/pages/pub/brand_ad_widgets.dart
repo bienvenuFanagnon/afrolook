@@ -155,6 +155,55 @@ Widget adWholeVideo(VideoPlayerController vc) => ColoredBox(
       child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: vc.value.size.width, height: vc.value.size.height, child: VideoPlayer(vc))),
     );
 
+/// Petit bouton de son posé sur la vidéo d'une petite annonce (29/11/2026) : coupe ou remet le son de cette pub seulement.
+class AdMiniSoundButton extends StatelessWidget {
+  const AdMiniSoundButton(this.controller, {super.key});
+  final VideoPlayerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<VideoPlayerValue>(
+      valueListenable: controller,
+      builder: (_, v, __) {
+        final on = v.volume > 0;
+        return Semantics(
+          button: true,
+          label: on ? 'Couper le son de la publicité' : 'Activer le son de la publicité',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              controller.setVolume(on ? 0 : 1);
+              AdSoundFocus.set(controller, !on && controller.value.isPlaying);
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Container(width: 24, height: 24, decoration: const BoxDecoration(color: Color(0x8C000000), shape: BoxShape.circle), child: Icon(on ? Icons.volume_up : Icons.volume_off, color: Colors.white, size: 14)),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Visuel d'une petite annonce : la vidéo qui joue (entière, avec son bouton de son) dès qu'elle est prête, sinon l'image.
+class AdSmallMedia extends StatelessWidget {
+  const AdSmallMedia({super.key, required this.visual, required this.blur, required this.fallback, this.videoController});
+  final String? visual;
+  final double blur;
+  final Widget fallback;
+  final VideoPlayerController? videoController;
+
+  @override
+  Widget build(BuildContext context) {
+    final vc = videoController;
+    if (vc != null && vc.value.isInitialized) {
+      return Stack(fit: StackFit.expand, children: [adWholeVideo(vc), Positioned(right: 0, bottom: 0, child: AdMiniSoundButton(vc))]);
+    }
+    return visual != null ? AdFitImage(visual!, blur: blur) : fallback;
+  }
+}
+
 class AdYellowButton extends StatelessWidget {
   const AdYellowButton({super.key, required this.label, required this.onTap, this.size = AdBtnSize.normal, this.green = false, this.icon});
   final String label;
@@ -445,11 +494,14 @@ class MemberBoostCard extends StatelessWidget {
 
 /// E : petite annonce (commentaires, listes, conversations, groupes, musique) : vignette, marque, « Sponsorisé · secteur », petit bouton.
 class BrandAdCompact extends StatelessWidget {
-  const BrandAdCompact({super.key, required this.ad, required this.post, required this.onOpenDetails, required this.onAction});
+  const BrandAdCompact({super.key, required this.ad, required this.post, required this.onOpenDetails, required this.onAction, this.videoController});
   final Advertisement ad;
   final Post post;
   final VoidCallback onOpenDetails;
   final VoidCallback onAction;
+
+  /// Vidéo prête de l'annonce : elle joue dans la vignette (avant le 29/11/2026, on entendait le son sans voir la vidéo).
+  final VideoPlayerController? videoController;
 
   @override
   Widget build(BuildContext context) {
@@ -463,7 +515,7 @@ class BrandAdCompact extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: _cardDeco(p),
         child: Row(children: [
-          ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 64, height: 64, child: visual != null ? AdFitImage(visual, blur: 8) : Container(color: p.media, child: Icon(Icons.campaign_rounded, color: p.sub)))),
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 64, height: 64, child: AdSmallMedia(visual: visual, blur: 8, videoController: videoController, fallback: Container(color: p.media, child: Icon(Icons.campaign_rounded, color: p.sub))))),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -481,11 +533,14 @@ class BrandAdCompact extends StatelessWidget {
 
 /// F : bannière (détail d'une publication, musique, groupes) : visuel avec étiquette « Annonce » et nom de la marque, barre d'action dessous.
 class BrandBanner extends StatelessWidget {
-  const BrandBanner({super.key, required this.ad, required this.post, required this.onOpenDetails, required this.onAction});
+  const BrandBanner({super.key, required this.ad, required this.post, required this.onOpenDetails, required this.onAction, this.videoController});
   final Advertisement ad;
   final Post post;
   final VoidCallback onOpenDetails;
   final VoidCallback onAction;
+
+  /// Vidéo prête de l'annonce : elle joue à la place de l'image (29/11/2026).
+  final VideoPlayerController? videoController;
 
   @override
   Widget build(BuildContext context) {
@@ -504,7 +559,8 @@ class BrandBanner extends StatelessWidget {
             height: 120,
             color: _vert,
             child: Row(children: [
-              if (visual != null) SizedBox(width: 120, height: 120, child: AdFitImage(visual, blur: 10)),
+              if (visual != null || (videoController?.value.isInitialized ?? false))
+                SizedBox(width: 120, height: 120, child: AdSmallMedia(visual: visual, blur: 10, videoController: videoController, fallback: const SizedBox.shrink())),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),

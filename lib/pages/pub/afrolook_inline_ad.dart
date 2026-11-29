@@ -1415,8 +1415,8 @@ class _AfrolookInlineAdState extends State<AfrolookInlineAd> with TickerProvider
         if (_adVisible && c != null && identical(c, _adVideoController) && c.value.isInitialized) c.play();
         _syncAdSound();
       }
-      if (widget.banner) return BrandBanner(ad: ad, post: post, onOpenDetails: details, onAction: act);
-      if (widget.compact) return BrandAdCompact(ad: ad, post: post, onOpenDetails: details, onAction: act);
+      if (widget.banner) return BrandBanner(ad: ad, post: post, onOpenDetails: details, onAction: act, videoController: ctrl);
+      if (widget.compact) return BrandAdCompact(ad: ad, post: post, onOpenDetails: details, onAction: act, videoController: ctrl);
       return BrandAdCard(ad: ad, post: post, onOpenDetails: details, onAction: act, videoController: ctrl);
     }
 
@@ -1517,8 +1517,10 @@ class _AfrolookInlineAdState extends State<AfrolookInlineAd> with TickerProvider
                               )
                             else
                               Icon(post.linkPreview != null ? Icons.link_rounded : Icons.image, color: subText),
-                            // Badge play si vidéo
-                            if (post.dataType == PostDataType.VIDEO.name ||
+                            // Vidéo prête : bouton de son ; sinon badge « lecture » (il restait posé sur la vidéo en lecture, 29/11/2026)
+                            if (_adVideoInitialized && _adVideoController != null)
+                              Positioned(right: 0, bottom: 0, child: AdMiniSoundButton(_adVideoController!))
+                            else if (post.dataType == PostDataType.VIDEO.name ||
                                 (post.url_media?.contains('.mp4') ?? false))
                               Center(
                                 child: Container(
