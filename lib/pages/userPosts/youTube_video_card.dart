@@ -1605,12 +1605,13 @@ class _YouTubeVideoCardState extends State<YouTubeVideoCard>
                   );
                 },
               ),
-              if (OriginalBadge.isCaptured(widget.post.captureSource) || VoiceChangedBadge.has(widget.post.voiceEffect))
+              if (OriginalBadge.isCaptured(widget.post.captureSource) || VoiceChangedBadge.has(widget.post.voiceEffect) || widget.post.aiGenerated)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Wrap(spacing: 6, runSpacing: 4, children: [
                     if (OriginalBadge.isCaptured(widget.post.captureSource)) const OriginalBadge(),
                     if (VoiceChangedBadge.has(widget.post.voiceEffect)) const VoiceChangedBadge(),
+                    if (widget.post.aiGenerated) const AiGeneratedBadge(),
                   ]),
                 ),
               // réponse en vidéo : à quel post on répond (un toucher l'ouvre)

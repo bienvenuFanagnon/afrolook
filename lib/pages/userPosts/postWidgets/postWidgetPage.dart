@@ -1,4 +1,5 @@
 import 'package:afrotok/widgets/post_menu_sheet.dart';
+import 'package:afrotok/services/api/api_identity.dart';
 import '../../../ads/gold_gate.dart';
 import 'package:afrotok/services/post_reply.dart';
 import '../../../widgets/commerce_card.dart';
@@ -1277,12 +1278,16 @@ Future<void> _handleRepost() async {
                 ],
               ),
               _followersText(TextStyle(color: colors.textSecondary, fontSize: 12), topGap: 2),
-              if (OriginalBadge.isCaptured(widget.post.captureSource) || VoiceChangedBadge.has(widget.post.voiceEffect) || widget.post.authenticity != null)
+              // publication retenue par le contrôle IA : seul l'auteur la voit, avec ce bandeau (04/12/2026)
+              if (PostReviewBanner.show(widget.post.authenticity, widget.post.user_id, ApiIdentity.myId))
+                const Padding(padding: EdgeInsets.only(top: 6), child: PostReviewBanner()),
+              if (OriginalBadge.isCaptured(widget.post.captureSource) || VoiceChangedBadge.has(widget.post.voiceEffect) || widget.post.authenticity != null || widget.post.aiGenerated)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 6, runSpacing: 4, children: [
                     if (OriginalBadge.isCaptured(widget.post.captureSource)) const OriginalBadge(),
                     if (VoiceChangedBadge.has(widget.post.voiceEffect)) const VoiceChangedBadge(),
+                    if (widget.post.aiGenerated) const AiGeneratedBadge(),
                     // authenticité : « Validé » après plusieurs contrôles propres ; « Non monétisé » si la marque d'un autre réseau a été vue
                     if (widget.post.authenticity == 'validated') const AuthenticBadge(compact: true),
                     if (widget.post.authenticity == 'flagged')

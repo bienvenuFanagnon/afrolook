@@ -18,6 +18,7 @@ import '../../services/api/post_publisher.dart';
 import '../../services/media_shrink.dart';
 import '../../services/new_content_bus.dart';
 import '../../services/postService/post_cooldown_service.dart';
+import '../../services/api/posts_api.dart';
 import '../../services/post_source_link.dart';
 import '../../services/template_link.dart';
 import '../../services/utils/abonnement_utils.dart';
@@ -119,6 +120,11 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
   VideoPlayerController? _vc;
   Duration? _videoDuration;
   File? _cover;   // couverture choisie par la personne (null = image prise automatiquement à 1 seconde)
+  // contrôle IA des publications (04/12/2026) : liste montrée avant de publier, confirmation OBLIGATOIRE ici seulement (l'API ne l'exige jamais),
+  // et mention « Généré par IA » choisie par la personne
+  List<String> _aiRules = kAiRuleKeys;
+  bool _rulesAck = false;
+  bool _aiGenerated = false;
 
   bool get _isDefi => widget.defiPostId != null;
   /// La personne LANCE un défi (type « Défi »), par opposition à _isDefi : elle répond à un défi existant.
@@ -134,6 +140,10 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
     final code = (_me.countryData?['countryCode'])?.toUpperCase();
     if (code != null && code.isNotEmpty) _countries.add(code);
     if (widget.video != null && !kIsWeb) _initVideo();
+    // la liste vient de l'API (GET /posts/rules) ; sans réponse, la liste par défaut : la case ne dépend jamais de l'API
+    PostsApi.aiRules().then((r) {
+      if (mounted && r.isNotEmpty) setState(() => _aiRules = r);
+    });
   }
 
   Future<void> _initVideo() async {
@@ -342,7 +352,7 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
   }
 
   Future<void> _publish() async {
-    if (_busy) return;
+    if (_busy || !_rulesAck) return;
     final text = _desc.text.trim();
     if (widget.kind == CreatePostKind.text && text.isEmpty) return _say(context.tr('Écris ton texte avant de publier.'));
     if (text.length > _limits.chars) {
@@ -371,6 +381,8 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
     }
     setState(() => _busy = true);
     _progress.value = 0;
+    // « Généré par IA » et confirmation lue : envoyés avec la publication (rules_ack gardé comme preuve, jamais exigé par l'API)
+    PostAiLink.set(aiGenerated: _aiGenerated, rulesAck: _rulesAck);
     try {
       final countries = _all ? const ['ALL'] : _countries;
       final type = _isDefi ? 'LOOKS' : _type;
@@ -389,7 +401,70 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
       } else {
         handleApiError(context, e, onRetry: _publish, fallback: context.tr('Erreur lors de la publication. Réessaie.'));
       }
+    } finally {
+      PostAiLink.clear();   // jamais reporté sur une autre publication
     }
+  }
+
+  /// Contrôle IA : ce que nos agents vérifient, la mention « Généré par IA » et la confirmation obligatoire avant « Publier ».
+  Widget _aiChecks(AppColors c) {
+    Widget box({required Key key, required bool value, required String label, required ValueChanged<bool> onChanged, bool strong = false}) => InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(10),
+          onTap: _busy ? null : () => onChanged(!value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 28,
+                height: 24,
+                child: Checkbox(
+                  value: value,
+                  onChanged: _busy ? null : (v) => onChanged(v ?? false),
+                  activeColor: c.accent,
+                  checkColor: c.onAccent,
+                  side: BorderSide(color: c.textSecondary, width: 1.4),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(label, style: TextStyle(color: c.textPrimary, fontSize: 13.5, height: 1.35, fontWeight: strong ? FontWeight.w700 : FontWeight.w500)),
+              )),
+            ]),
+          ),
+        );
+    return Container(
+      key: const ValueKey('publish_ai_checks'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.shield_outlined, size: 18, color: c.accentText),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.tr('Chaque contenu est analysé et vérifié par nos agents IA pour détecter :'),
+              style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.35))),
+        ]),
+        const SizedBox(height: 6),
+        for (final k in _aiRules)
+          if (kAiRuleLabels[k] != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 26, top: 3),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 6), child: Container(width: 5, height: 5, decoration: BoxDecoration(color: c.textSecondary, shape: BoxShape.circle))),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.tr(kAiRuleLabels[k]!), style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.35))),
+              ]),
+            ),
+        const SizedBox(height: 8),
+        Divider(height: 1, color: c.border),
+        const SizedBox(height: 6),
+        box(key: const ValueKey('publish_ai_generated'), value: _aiGenerated, label: context.tr('Ce contenu est généré par IA'), onChanged: (v) => setState(() => _aiGenerated = v)),
+        box(key: const ValueKey('publish_rules_ack'), value: _rulesAck, strong: true, label: context.tr('Je confirme que ma publication ne contient aucun de ces éléments.'), onChanged: (v) => setState(() => _rulesAck = v)),
+      ]),
+    );
   }
 
   Future<void> _send(String text, String type, List<String> countries) async {
@@ -667,6 +742,8 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
                   ]),
                 ),
               ],
+              const SizedBox(height: 14),
+              _aiChecks(c),
             ]),
           ),
           SafeArea(
@@ -678,7 +755,7 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
                 height: 50,
                 child: FilledButton(
                   key: const ValueKey('publish_go'),
-                  onPressed: _busy ? null : _publish,
+                  onPressed: _busy || !_rulesAck ? null : _publish,   // inactif tant que la confirmation n'est pas cochée
                   style: FilledButton.styleFrom(backgroundColor: c.accent, foregroundColor: c.onAccent, disabledBackgroundColor: c.surfaceVariant, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: _busy
                       ? ValueListenableBuilder<double>(

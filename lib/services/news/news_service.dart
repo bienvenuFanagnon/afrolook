@@ -36,7 +36,9 @@ class NewsService {
   String? _feedCountry;
   DateTime? _feedAt;
   final Map<String, String> _slotItem = {}; // emplacement du fil → article (stable pendant la session, même si la carte est recréée)
-  final Set<String> _shown = {};
+  // articles déjà montrés pendant la session, par fil : '' = « Pour toi », 'sport' = page Sport (04/12/2026 : un article vu dans « Pour toi »
+  // peut encore apparaître une fois dans la page Sport, qui a sa propre mémoire)
+  final Map<String, Set<String>> _shownBy = {};
   final Set<String> _viewed = {}; // articles dont la vue a déjà été comptée pendant cette session
   final Map<String, _CachedArticle> _articles = {}; // articles déjà lus : une carte recréée en défilant ne relit pas le document
 
@@ -125,24 +127,28 @@ class NewsService {
     _articles.clear();
   }
 
-  Future<Set<String>> _seen() async {
+  /// Clé de la mémoire « déjà vu » : une par fil thématique (page Sport : `news_seen_ids_sport`), la générale sinon.
+  static String _seenKey(String? scope) => scope == null || scope.isEmpty ? _kSeen : '${_kSeen}_$scope';
+
+  Future<Set<String>> _seen({String? scope}) async {
     try {
-      return ((await SharedPreferences.getInstance()).getStringList(_kSeen) ?? const []).toSet();
+      return ((await SharedPreferences.getInstance()).getStringList(_seenKey(scope)) ?? const []).toSet();
     } catch (_) {
       return <String>{};
     }
   }
 
-  Future<void> markSeen(String id) async {
+  Future<void> markSeen(String id, {String? scope}) async {
     try {
       final sp = await SharedPreferences.getInstance();
-      final list = [...(sp.getStringList(_kSeen) ?? const <String>[]).where((e) => e != id), id];
-      await sp.setStringList(_kSeen, list.length > _maxSeen ? list.sublist(list.length - _maxSeen) : list);
+      final key = _seenKey(scope);
+      final list = [...(sp.getStringList(key) ?? const <String>[]).where((e) => e != id), id];
+      await sp.setStringList(key, list.length > _maxSeen ? list.sublist(list.length - _maxSeen) : list);
     } catch (_) {}
   }
 
   /// Article à montrer à un emplacement du fil : le plus proche non vu (pays avant continent avant monde), sans doublon dans la session.
-  /// [category] limite à un domaine (la page Sport demande « sport »). Retourne toujours le même article pour un même emplacement.
+  /// [category] limite à un domaine (la page Sport demande « sport ») et utilise la mémoire « déjà vu » de ce fil. Retourne toujours le même article pour un même emplacement.
   Future<NewsFeedItem?> pickForSlot({required String slotKey, required String? country, String? category}) async {
     final items = await feedFor(country);
     final fixed = _slotItem[slotKey];
@@ -150,18 +156,19 @@ class NewsService {
       final same = items.where((i) => i.id == fixed);
       if (same.isNotEmpty) return same.first;
     }
-    final seen = await _seen();
+    final seen = await _seen(scope: category);
+    final shown = _shownBy.putIfAbsent(category ?? '', () => <String>{});
     NewsFeedItem? pick;
     for (final i in items) {
       if (category != null && i.category != category) continue;
-      if (seen.contains(i.id) || _shown.contains(i.id)) continue;
+      if (seen.contains(i.id) || shown.contains(i.id)) continue;
       pick = i;
       break;
     }
     if (pick == null) return null;
-    _shown.add(pick.id);
+    shown.add(pick.id);
     _slotItem[slotKey] = pick.id;
-    markSeen(pick.id);
+    markSeen(pick.id, scope: category);
     return pick;
   }
 

@@ -8,7 +8,7 @@ class NotificationText {
 
   /// Nouveaux types : mention, j'aime d'un commentaire, republication, soutien par pub, abonné à un canal,
   /// puis (lot « restes ») boost à valider (équipe), nomination comme administrateur d'un canal, intérêt pour un service.
-  static const newTypes = {'VIDEO_REPLY', 'MENTION', 'COMMENT_LIKE', 'REPOST', 'SUPPORT', 'FOLLOW_CANAL', 'BOOST_SOUMIS', 'CANAL_ADMIN', 'SERVICE', 'STAFF_VERIF', 'STAFF_FRAUD', 'STAFF_DISPUTE', 'STAFF_ADS', 'VIRAL', 'STAFF_PAYMENT'};
+  static const newTypes = {'POST_REVIEW', 'POST_APPROVED', 'POST_REFUSED', 'STAFF_MODERATION', 'VIDEO_REPLY', 'MENTION', 'COMMENT_LIKE', 'REPOST', 'SUPPORT', 'FOLLOW_CANAL', 'BOOST_SOUMIS', 'CANAL_ADMIN', 'SERVICE', 'STAFF_VERIF', 'STAFF_FRAUD', 'STAFF_DISPUTE', 'STAFF_ADS', 'VIRAL', 'STAFF_PAYMENT'};
 
   /// Notifications d'argent (26/11/2026) : pièces créditées, recharge reçue, paiement non validé, achat remboursé, retrait reçu, payé ou refusé.
   /// Le serveur compose le titre et le texte dans la langue de la personne ; le toucher ouvre le portefeuille.
@@ -21,14 +21,14 @@ class NotificationText {
     'Abonnés': ['ABONNER', 'FOLLOW_CANAL', 'CANAL_ADMIN', 'INVITATION', 'ACCEPTINVITATION'],
     'Messages': ['MESSAGE', 'GROUP_MESSAGE'],
     'Publications & Lives': ['NEWPOST', 'POST', 'REPOST', 'REPOST_FEED', 'NEWPOST_GROUP', 'RAPPEL_TRENDING', 'LIVE', 'CHALLENGE', 'FRIEND_ACTIVITY', 'VIRAL',
-      'DEFI_LAUNCH', 'DEFI_END', 'DEFI_VOTE', 'DEFI_VOTE_CREATOR'],
+      'DEFI_LAUNCH', 'DEFI_END', 'DEFI_VOTE', 'DEFI_VOTE_CREATOR', 'POST_REVIEW', 'POST_APPROVED', 'POST_REFUSED'],
     'Articles & Contenus': ['ARTICLE', 'CHRONIQUE', 'SERVICE'],
     'Récompenses': ['WEEKLY_REWARD', 'DEFI_WIN'],
     'Commandes': ['ORDER_NEW', 'ORDER_VALIDATED', 'ORDER_FEE', 'ORDER_SHIPPED', 'ORDER_RECEIVED', 'ORDER_CANCELLED', 'ORDER_DISPUTE', 'ORDER_RESOLVED', 'OFFER_NEW', 'OFFER_REPLY'],
     'Gains & Parrainages': ['GAIN', 'PARRAINAGE', 'SUPPORT'],
     'Paiements': ['PAY_COINS', 'PAY_DEPOSIT', 'PAY_FAILED', 'PAY_REFUND', 'WITHDRAW_SENT', 'WITHDRAW_PAID', 'WITHDRAW_REJECTED'],
     'Afrolook': ['MARKETING', 'COMPTE_OFFICIEL', 'USER', 'BOOST_SOUMIS'],
-    'À traiter (équipe)': ['STAFF_VERIF', 'STAFF_FRAUD', 'STAFF_DISPUTE', 'STAFF_ADS', 'STAFF_PAYMENT'],
+    'À traiter (équipe)': ['STAFF_VERIF', 'STAFF_FRAUD', 'STAFF_DISPUTE', 'STAFF_ADS', 'STAFF_PAYMENT', 'STAFF_MODERATION'],
     // 16/11/2026 : les rappels entrent aussi dans la liste
     'Rappels': ['RAPPEL_ACTIVITE', 'RAPPEL_QUIZ', 'RAPPEL_ETUDE', 'RAPPEL_CONTE', 'RAPPEL_FEED', 'RAPPEL_STREAK', 'RAPPEL_RETOUR', 'RAPPEL_ABOUT', 'RAPPEL_PUB',
       'RAPPEL_CREATEUR', 'RAPPEL_JOURNAL', 'RAPPEL_PARTAGE', 'RAPPEL_TACHES', 'RAPPEL_WIDGET', 'NEWS'],
@@ -78,6 +78,15 @@ class NotificationText {
         return b.isEmpty ? tr('propose un prix sur votre article') : '${tr('propose un prix sur votre article')} : $b';
       case 'OFFER_REPLY':
         return tr('a répondu à votre offre');
+      // contrôle IA des publications (04/12/2026) : le serveur envoie le titre « Afrolook » ; refus : le corps contient le motif
+      case 'POST_REVIEW':
+        return tr("Votre publication est en cours de vérification par l'équipe ; elle n'est pas visible pour le moment.");
+      case 'POST_APPROVED':
+        return tr('Votre publication est approuvée : elle est de nouveau visible.');
+      case 'POST_REFUSED':
+        return b.isEmpty ? tr('Votre publication a été refusée.') : '${tr('Votre publication a été refusée')} : $b';
+      case 'STAFF_MODERATION':
+        return b.isEmpty ? tr('a une publication retenue par le contrôle IA') : '${tr('a une publication retenue par le contrôle IA')} : $b';
       case 'VIDEO_REPLY':
         return tr('vous a répondu en vidéo');
       case 'COMMENT_LIKE':
@@ -121,6 +130,10 @@ class NotificationText {
 
   /// Nom lisible d'un type dans le filtre « par type » (le code brut pour les types plus anciens).
   static String typeLabel(String type) => switch (type.toUpperCase()) {
+        'POST_REVIEW' => tr('Publications en vérification'),
+        'POST_APPROVED' => tr('Publications approuvées'),
+        'POST_REFUSED' => tr('Publications refusées'),
+        'STAFF_MODERATION' => tr("Publications retenues par l'IA"),
         'VIDEO_REPLY' => tr('Réponses en vidéo'),
         'MENTION' => tr('Mentions'),
         'COMMENT_LIKE' => tr('J\'aime de commentaires'),
@@ -148,6 +161,10 @@ class NotificationText {
 
   /// Icône et couleur (rôle : 0 = danger, 1 = info, 2 = succès, 3 = avertissement) du type de notification.
   static ({IconData icon, int tone})? look(String? type) => switch ((type ?? '').toUpperCase()) {
+        'POST_REVIEW' => (icon: Icons.shield_outlined, tone: 3),
+        'POST_APPROVED' => (icon: Icons.verified_rounded, tone: 2),
+        'POST_REFUSED' => (icon: Icons.cancel_outlined, tone: 0),
+        'STAFF_MODERATION' => (icon: Icons.gavel_rounded, tone: 0),
         'VIDEO_REPLY' => (icon: Icons.videocam_outlined, tone: 2),
         'MENTION' => (icon: Icons.alternate_email, tone: 1),
         'COMMENT_LIKE' => (icon: Icons.thumb_up_alt_outlined, tone: 0),

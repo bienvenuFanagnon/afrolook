@@ -1,4 +1,5 @@
 import '../post_video_format_tel_details.dart';
+import '../../l10n/tr.dart';
 import 'package:afrotok/services/api/post_mapper.dart';
 import 'package:afrotok/services/api/regie_api.dart';
 import 'package:afrotok/services/api/users_api.dart';
@@ -188,7 +189,7 @@ class _ModerationReportsPageState extends State<ModerationReportsPage> {
     final first = DateTime.tryParse('${r['first_at']}')?.toLocal();
     final due = DateTime.tryParse('${r['due_at']}')?.toLocal();
     final overdue = r['overdue'] == true;
-    final types = (r['types'] as List? ?? const []).join(', ');
+    final types = (r['types'] as List? ?? const []).map((t) => _typeLabel(context, '$t')).join(', ');
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: _box(colors, alert: overdue),
@@ -321,3 +322,17 @@ class _ModerationReportsPageState extends State<ModerationReportsPage> {
     await _decide(postId, 'remove', reason: reason);
   }
 }
+
+/// Libellé d'un type de signalement ; ceux du contrôle IA des publications (04/12/2026) commencent par « ai_ ».
+String _typeLabel(BuildContext context, String type) => switch (type) {
+      'ai_nudity' => context.tr('IA : nudité ou contenu sexuel'),
+      'ai_violence' => context.tr('IA : violence, armes, drogue'),
+      'ai_hate' => context.tr('IA : haine, harcèlement, menaces'),
+      'ai_scam' => context.tr('IA : arnaque ou spam'),
+      'ai_minors' => context.tr('IA : contenu impliquant des mineurs'),
+      'ai_offtopic' => context.tr('IA : hors-sujet par rapport au type'),
+      'ai_network' => context.tr("IA : logo ou filigrane d'un autre réseau"),
+      'ai_other' => context.tr('IA : autre problème'),
+      _ => type,
+    };
+

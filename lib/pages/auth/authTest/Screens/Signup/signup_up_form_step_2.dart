@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:afrolook_api_client/afrolook_api_client.dart' show ApiException;
 import 'package:afrotok/services/api/users_api.dart';
 import 'package:afrotok/services/api/compte_api.dart';
+import 'package:afrotok/services/meta_events.dart';
 import 'package:afrotok/services/api/argent_upload.dart';
 import 'package:afrotok/widgets/location_picker.dart';
 import 'package:geocoding/geocoding.dart';
@@ -353,6 +354,9 @@ class _SignUpFormEtap3State extends State<SignUpFormEtap3> {
       language: Localizations.localeOf(context).languageCode,
       referralCode: (u.codeParrain ?? '').trim().isEmpty ? null : u.codeParrain!.trim(),
     );
+    // Mesure des campagnes Meta : inscription terminée (sans attendre, jamais bloquant)
+    final providers = user.providerData.map((p) => p.providerId).toSet();
+    unawaited(MetaEvents.registration(method: providers.contains('google.com') ? 'google' : providers.contains('apple.com') ? 'apple' : 'email'));
     final gender = switch ((u.genre ?? '').toLowerCase()) {
       'homme' || 'male' => 'male',
       'femme' || 'female' => 'female',

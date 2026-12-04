@@ -71,6 +71,7 @@ Post postFromApi(Map<String, dynamic> j) {
     ..authenticity = j['authenticity'] as String?
     ..authenticityMark = j['authenticity_mark'] as String?
     ..voiceEffect = j['voice_effect'] as String?
+    ..aiGenerated = j['ai_generated'] == true
     ..replyToPostId = (j['reply_to'] is Map ? (j['reply_to'] as Map)['id'] : null) as String?
     ..replyToUsername = (j['reply_to'] is Map && (j['reply_to'] as Map)['author'] is Map ? ((j['reply_to'] as Map)['author'] as Map)['username'] : null) as String?
     ..replyToExcerpt = (j['reply_to'] is Map ? (j['reply_to'] as Map)['excerpt'] : null) as String?

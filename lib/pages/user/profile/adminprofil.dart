@@ -65,13 +65,18 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
   final Map<String, bool> _txGroupExpanded = {};
   final Map<String, int> _txGroupCounts = {};   // vrais totaux Firestore
   final Map<String, int> _txGroupShownCount = {}; // items affichés par groupe (2 par défaut)
+  // Transactions de chaque groupe, chargées depuis l'API avec le MÊME filtre de natures que son compteur (04/12/2026).
+  // Avant : les groupes triaient la première page générale par ancien type (DEPOT…) alors que les compteurs utilisaient
+  // les natures de l'API (DEPOSIT…) : « Dépôts » annonçait N transactions mais n'en montrait aucune.
+  final Map<String, List<TransactionSolde>> _groupItems = {};
+  final Map<String, String?> _groupCursor = {};
+  final Map<String, bool> _groupHasMore = {};
+  final Set<String> _groupLoading = {};
 
-  String _txGroupFor(String? type) {
-    for (final e in _txGroups.entries) {
-      if (e.value.contains(type?.toUpperCase())) return e.key;
-    }
-    return 'Autres';
-  }
+  /// Natures (en minuscules, comme dans l'API) rangées dans un groupe nommé ; le reste va dans « Autres ».
+  static final Set<String> _knownKinds = {
+    for (final e in _txGroups.entries) ...e.value.map((k) => k.toLowerCase()),
+  };
 
   // Pagination Firestore
   final int _pageSize = 10;
@@ -105,7 +110,8 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
         !_scrollController.position.outOfRange &&
         !_isLoadingMore &&
         _hasMore &&
-        !_isFiltering) {
+        !_isFiltering &&
+        _selectedType != "TOUS") {
       printVm("📜 Scroll en bas - Chargement de la page suivante...");
       _loadNextPage();
     }
@@ -149,10 +155,7 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
     printVm("🔍 Filtres - Type: $_selectedType, StartDate: $_startDate, EndDate: $_endDate, UserId: $_selectedUserId");
 
     try {
-      final page = await UsersApi.adminTransactions(userId: _selectedUserId, limit: _pageSize);
-      _transactions = _applyLocalFilters(page.items);
-      _cursor = page.next;
-      _hasMore = page.next != null;
+      _transactions = await _fetchFiltered(null);
 
       printVm("📊 Transactions après filtre local: ${_transactions.length}");
       printVm("📊 hasMore: $_hasMore");
@@ -182,10 +185,7 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
     printVm("🚀 Chargement de la page suivante...");
 
     try {
-      final page = await UsersApi.adminTransactions(userId: _selectedUserId, cursor: _cursor, limit: _pageSize);
-      _transactions.addAll(_applyLocalFilters(page.items));
-      _cursor = page.next;
-      _hasMore = page.next != null;
+      _transactions.addAll(await _fetchFiltered(_cursor));
 
       printVm("📊 Total transactions: ${_transactions.length}");
       printVm("📊 hasMore: $_hasMore");
@@ -200,7 +200,69 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
     }
   }
 
-  /// Appliquer les filtres locaux (date et type)
+  /// Natures envoyées au serveur pour le filtre de type (l'API accepte les anciens noms : DEPOT, GAIN, RETRAITADMIN…).
+  List<String>? get _typeKinds => _selectedType == "TOUS" ? null : [_selectedType];
+
+  /// Une page de la liste plate à partir de [cursor] (met à jour _cursor et _hasMore). Le filtre de date reste local :
+  /// on enchaîne quelques pages tant qu'il ne garde pas assez de lignes, sinon la liste restait vide.
+  Future<List<TransactionSolde>> _fetchFiltered(String? cursor) async {
+    final out = <TransactionSolde>[];
+    var next = cursor;
+    var more = true;
+    for (var i = 0; i < 8 && more && out.length < _pageSize; i++) {
+      final page = await UsersApi.adminTransactions(userId: _selectedUserId, kinds: _typeKinds, cursor: next, limit: _pageSize);
+      out.addAll(_applyLocalFilters(page.items));
+      next = page.next;
+      more = next != null;
+    }
+    _cursor = next;
+    _hasMore = more;
+    return out;
+  }
+
+  /// Page suivante d'un groupe (mode TOUS), avec les natures du groupe ; « Autres » = natures hors des groupes nommés.
+  Future<void> _loadGroupPage(String group) async {
+    if (_groupLoading.contains(group) || _groupHasMore[group] == false) return;
+    setState(() => _groupLoading.add(group));
+    try {
+      final kinds = _txGroups[group] ?? const <String>[];
+      final out = <TransactionSolde>[];
+      var next = _groupCursor[group];
+      var more = true;
+      for (var i = 0; i < 8 && more && out.length < _pageSize; i++) {
+        final page = await UsersApi.adminTransactions(
+            userId: _selectedUserId, kinds: kinds.isEmpty ? null : kinds, cursor: next, limit: kinds.isEmpty ? 50 : _pageSize);
+        final rows = kinds.isEmpty
+            ? page.items.where((r) => !_knownKinds.contains('${r['kind'] ?? ''}'.toLowerCase())).toList()
+            : page.items;
+        out.addAll(_applyLocalFilters(rows));
+        next = page.next;
+        more = next != null;
+      }
+      _groupItems.putIfAbsent(group, () => []).addAll(out);
+      _groupCursor[group] = next;
+      _groupHasMore[group] = more;
+    } catch (e) {
+      printVm("❌ Erreur chargement du groupe $group : $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Impossible de charger ces transactions. Réessayez."), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _groupLoading.remove(group));
+    }
+  }
+
+  void _resetGroups() {
+    _groupItems.clear();
+    _groupCursor.clear();
+    _groupHasMore.clear();
+    _txGroupShownCount.clear();
+    _txGroupCounts.clear();
+  }
+
+  /// Appliquer le filtre local de date (le type est filtré par le serveur)
   List<TransactionSolde> _applyLocalFilters(List<Map<String, dynamic>> rows) {
     final filtered = <TransactionSolde>[];
 
@@ -214,12 +276,6 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
 
         if (_startDate != null && date.isBefore(_startDate!)) continue;
         if (_endDate != null && date.isAfter(_endDate!.add(const Duration(days: 1)))) continue;
-      }
-
-      // Filtre par type
-      if (_selectedType != "TOUS") {
-        final transactionType = transaction.type?.toUpperCase() ?? "";
-        if (transactionType != _selectedType) continue;
       }
 
       filtered.add(transaction);
@@ -244,8 +300,13 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
     _hasMore = true;
     _isLoadingMore = false;
 
+    _resetGroups();
     await _loadFirstPage();
     _loadGroupCounts();
+    // Groupes déjà ouverts : rechargés avec les nouveaux filtres
+    for (final g in _txGroupExpanded.entries.where((e) => e.value).map((e) => e.key).toList()) {
+      _loadGroupPage(g);
+    }
 
     setState(() {
       _isFiltering = false;
@@ -613,22 +674,17 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
   };
 
   Widget _buildGroupedList() {
-    // Trier les groupes par transaction la plus récente
-    int latestOf(String g) => _transactions
-        .where((tx) => _txGroupFor(tx.type) == g)
-        .fold<int>(0, (m, tx) => (tx.createdAt ?? 0) > m ? (tx.createdAt ?? 0) : m);
-
-    final sortedGroups = _txGroups.keys.toList()
-      ..sort((a, b) => latestOf(b).compareTo(latestOf(a)));
+    // Ordre fixe des groupes (Dépôts, Gains, Dépenses, Retraits, Conversions, Autres)
+    final sortedGroups = _txGroups.keys.toList();
 
     return ListView(
       controller: _scrollController,
       padding: const EdgeInsets.all(12),
       children: [
         ...sortedGroups.map((group) {
-          final allLoaded = _transactions
-              .where((tx) => _txGroupFor(tx.type) == group)
-              .toList();
+          final allLoaded = _groupItems[group] ?? const <TransactionSolde>[];
+          final groupLoading = _groupLoading.contains(group);
+          final groupHasMore = _groupHasMore[group] ?? true;
 
           // Compte réel Firestore (si disponible), sinon fallback sur chargé
           final realCount = _txGroupCounts[group] ?? allLoaded.length;
@@ -639,7 +695,8 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
           final shown = _txGroupShownCount[group] ?? 2;
           final visibleItems = allLoaded.take(shown).toList();
           final hasMoreLoaded = allLoaded.length > shown;
-          final hasMoreInFirestore = realCount > allLoaded.length;
+          final hasMoreInFirestore = groupHasMore && realCount > allLoaded.length;
+          final remaining = (_txGroupCounts.containsKey(group) ? realCount : allLoaded.length) - visibleItems.length;
 
           // Calcul des totaux (sur items chargés)
           double totalFcfa = 0;
@@ -658,7 +715,10 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
             children: [
               // ── En-tête groupe ──
               GestureDetector(
-                onTap: () => setState(() => _txGroupExpanded[group] = !isOpen),
+                onTap: () {
+                  setState(() => _txGroupExpanded[group] = !isOpen);
+                  if (!isOpen && !_groupItems.containsKey(group)) _loadGroupPage(group);
+                },
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -718,19 +778,32 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
               // ── Items (2 par défaut, +5 à chaque "Voir plus") ──
               if (isOpen) ...[
                 ...visibleItems.map((tx) => _buildTransactionCard(tx)),
-                if (hasMoreLoaded || hasMoreInFirestore)
+                if (groupLoading)
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: groupColor))),
+                  )
+                else if (allLoaded.isEmpty && !groupHasMore)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+                    child: Text("Aucune transaction pour ces filtres", style: TextStyle(color: AdminPalette.textS, fontSize: 12)),
+                  )
+                else if (hasMoreLoaded || hasMoreInFirestore)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: TextButton(
-                      onPressed: () => setState(() =>
-                          _txGroupShownCount[group] = shown + 5),
+                      onPressed: () {
+                        setState(() => _txGroupShownCount[group] = shown + 5);
+                        // Pas assez de lignes chargées pour ce groupe : page suivante depuis l'API
+                        if (allLoaded.length < shown + 5 && groupHasMore) _loadGroupPage(group);
+                      },
                       style: TextButton.styleFrom(
                         foregroundColor: groupColor,
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        '+ Voir plus (${allLoaded.length - shown > 0 ? allLoaded.length - shown : "..."} restants)',
+                        remaining > 0 ? '+ Voir plus ($remaining restantes)' : '+ Voir plus',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -740,8 +813,6 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
             ],
           );
         }),
-        // Indicateur de chargement de la prochaine page Firestore
-        if (_hasMore && !_isFiltering) _buildLoadingMoreIndicator(),
       ],
     );
   }

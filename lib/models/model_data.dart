@@ -1667,6 +1667,8 @@ class Post {
   String? authenticityMark;
   /// Effet de voix choisi par l'auteur d'un audio (étiquette « Voix modifiée »), null = voix d'origine.
   String? voiceEffect;
+  /// Mention « Généré par IA » (déclarée par l'auteur ou confirmée par nos contrôles), 04/12/2026.
+  bool aiGenerated = false;
   /// Réponse en vidéo : publication visée, pseudo de son auteur et extrait de sa description.
   String? replyToPostId;
   String? replyToUsername;

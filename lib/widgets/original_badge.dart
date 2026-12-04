@@ -92,3 +92,65 @@ class ReplyToLine extends StatelessWidget {
     );
   }
 }
+
+/// Étiquette « Généré par IA » (04/12/2026) : sobre, sans animation. [onVideo] : sur une vidéo (texte blanc sur fond sombre).
+class AiGeneratedBadge extends StatelessWidget {
+  const AiGeneratedBadge({super.key, this.onVideo = false});
+
+  final bool onVideo;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final fg = onVideo ? Colors.white : c.textPrimary;
+    return Container(
+      key: const ValueKey('ai_generated_badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: onVideo ? Colors.black.withOpacity(.45) : c.surfaceVariant,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: onVideo ? Colors.white24 : c.border),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.memory_rounded, size: 13, color: onVideo ? Colors.white70 : c.textSecondary),
+        const SizedBox(width: 4),
+        Text(context.tr('Généré par IA'), style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w800)),
+      ]),
+    );
+  }
+}
+
+/// Bandeau montré à l'auteur d'une publication retenue par le contrôle IA (en vérification par l'équipe, invisible dans les fils).
+class PostReviewBanner extends StatelessWidget {
+  const PostReviewBanner({super.key, this.onVideo = false});
+
+  final bool onVideo;
+
+  /// La publication est-elle retenue (en vérification) et est-ce la mienne ?
+  static bool show(String? authenticity, String? authorId, String? myId) => authenticity == 'review' && authorId != null && authorId.isNotEmpty && authorId == myId;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      key: const ValueKey('post_review_banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: onVideo ? Colors.black.withOpacity(.6) : c.surfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: onVideo ? Colors.white24 : c.border),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.shield_outlined, size: 16, color: onVideo ? Colors.white : c.accentText),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            context.tr("Votre publication est en cours de vérification par l'équipe ; elle n'est pas visible pour le moment."),
+            style: TextStyle(color: onVideo ? Colors.white : c.textPrimary, fontSize: 12.5, height: 1.35),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+

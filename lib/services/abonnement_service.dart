@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../models/model_data.dart';
 import 'coin_checkout.dart';
+import 'meta_events.dart';
 
 
 class AbonnementService {
@@ -103,6 +104,8 @@ class AbonnementService {
       dureeMois: nouvelAbonnement.dureeMois,
     );
     if (!paid) return {'success': false, 'message': '', 'cancelled': true};
+    // Mesure des campagnes Meta : abonnement payé (prix en FCFA), sans attendre
+    MetaEvents.subscription(plan: planType, months: nouvelAbonnement.dureeMois, priceFcfa: prixTotal);
     // Le serveur a activé l'abonnement en même temps que le débit : rien à écrire côté application.
     return {
       'success': true,

@@ -294,7 +294,13 @@ class _CardStudioPageState extends State<CardStudioPage> {
     setState(() => _busy = true);
     try {
       final r = await _render(CardFormat.portrait);
-      if (r != null && mounted) Navigator.of(context).pop(r);
+      if (r == null || !mounted) return;
+      // « Aperçu et prix » (maquette du parcours de création, 04/12/2026) : la carte finale et ce qu'elle coûte avant de continuer
+      final cost = _quote.cost(CardKind.publish, pro: _isPro);
+      final go = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => CardReviewPage(image: r.image, quotaLine: _quotaLine(), cost: cost, pro: _isPro),
+      ));
+      if (go == true && mounted) Navigator.of(context).pop(r);
     } catch (e, st) {
       _fail('use', e, st);
     } finally {
@@ -1229,3 +1235,78 @@ class _PriceChip extends StatelessWidget {
     );
   }
 }
+
+/// « Aperçu et prix » d'une carte (maquette du parcours de création, écran 5) : l'aperçu final, ce qu'il reste de gratuit ce mois-ci
+/// et le prix (gratuit selon le quota, sinon en pièces) avant de continuer vers le formulaire final. Clair et sombre.
+class CardReviewPage extends StatelessWidget {
+  const CardReviewPage({super.key, required this.image, required this.quotaLine, required this.cost, required this.pro});
+
+  final Uint8List image;
+  final String quotaLine;
+  final CardCost cost;
+  final bool pro;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    Widget line(String a, String b, {bool strong = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            Expanded(child: Text(a, style: TextStyle(color: c.textSecondary, fontSize: 14))),
+            Text(b, style: TextStyle(color: strong ? c.accentText : c.textPrimary, fontSize: 14, fontWeight: FontWeight.w800)),
+          ]),
+        );
+    return Scaffold(
+      key: const ValueKey('card_review_page'),
+      backgroundColor: c.background,
+      appBar: AppBar(
+        backgroundColor: c.background,
+        foregroundColor: c.textPrimary,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(icon: const Icon(Icons.chevron_left_rounded, size: 30), onPressed: () => Navigator.pop(context, false)),
+        title: Text(context.tr('Ta carte'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+      ),
+      body: SafeArea(
+        child: Column(children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.25), blurRadius: 22, offset: const Offset(0, 10))]),
+                  child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.memory(image, fit: BoxFit.contain)),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.border)),
+            child: Column(children: [
+              line(context.tr('Ce mois-ci'), quotaLine),
+              if (pro) line(context.tr('Style Pro'), context.tr('Oui')),
+              line(context.tr('Prix de cette carte'), cost.free ? context.tr('Gratuit') : '${cost.coins} 🪙', strong: true),
+              if (cost.free) Align(alignment: Alignment.centerLeft, child: Text(cost.reason, style: TextStyle(color: c.textSecondary, fontSize: 12))),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: FilledButton(
+                key: const ValueKey('card_review_continue'),
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(backgroundColor: c.accent, foregroundColor: c.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                child: Text(context.tr('Continuer'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+

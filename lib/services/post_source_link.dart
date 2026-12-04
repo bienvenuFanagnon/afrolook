@@ -124,3 +124,32 @@ class PostExternalLink {
     return n;
   }
 }
+
+/// Contrôle IA des publications (04/12/2026) : case « Ce contenu est généré par IA » et confirmation cochée sur la page finale.
+/// La confirmation n'existe QUE dans l'application : l'API ne l'exige jamais (les versions déjà installées publient sans elle) ; elle est envoyée
+/// seulement comme preuve (`rules_ack`). Consommé une seule fois par PostsApi.create, comme PostSourceLink.
+class PostAiLink {
+  PostAiLink._();
+
+  static bool? _aiGenerated;
+  static bool _rulesAck = false;
+
+  static void set({required bool aiGenerated, required bool rulesAck}) {
+    _aiGenerated = aiGenerated;
+    _rulesAck = rulesAck;
+  }
+
+  static void clear() {
+    _aiGenerated = null;
+    _rulesAck = false;
+  }
+
+  /// (ai_generated, rules_ack) en attente, puis effacés ; null si la page finale ne les a pas posés (ancienne entrée).
+  static (bool, bool)? take() {
+    final ai = _aiGenerated;
+    final ack = _rulesAck;
+    clear();
+    return ai == null ? null : (ai, ack);
+  }
+}
+

@@ -12,7 +12,25 @@
 				<string>com.googleusercontent.apps.186049947777-db793u4rb8ae6cdovv4406mble06b45d</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1145656214740076</string>
+			</array>
+		</dict>
 	</array>
+	<key>FacebookAppID</key>
+	<string>1145656214740076</string>
+	<key>FacebookClientToken</key>
+	<string></string>
+	<key>FacebookDisplayName</key>
+	<string>Afrolook</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<true/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<true/>
+	<key>FBSDKAutoLogMetaDataEnabled</key>
+	<false/>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <key>BGTaskSchedulerPermittedIdentifiers</key>

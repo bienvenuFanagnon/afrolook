@@ -6,12 +6,22 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      groups:
+        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
     integrations:
       app_store_connect: Afrolook
     scripts:
+      - name: Token client Meta
+        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt ; il vient de la variable FACEBOOK_CLIENT_TOKEN (groupe « meta »)
+        script: |
+          if [ -z "$FACEBOOK_CLIENT_TOKEN" ]; then
+            echo "Variable FACEBOOK_CLIENT_TOKEN absente : créez-la dans Codemagic (groupe « meta »)"
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
       - name: Disable Flutter Swift Package Manager
         script: flutter config --no-enable-swift-package-manager
       - name: Get Flutter packages
@@ -163,12 +173,21 @@ workflows:
       cocoapods: default
       groups:
         - shorebird
+        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
     integrations:
       app_store_connect: Afrolook
     scripts:
+      - name: Token client Meta
+        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt ; il vient de la variable FACEBOOK_CLIENT_TOKEN (groupe « meta »)
+        script: |
+          if [ -z "$FACEBOOK_CLIENT_TOKEN" ]; then
+            echo "Variable FACEBOOK_CLIENT_TOKEN absente : créez-la dans Codemagic (groupe « meta »)"
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
       - name: Installer Shorebird
         script: |
           curl --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/shorebirdtech/install/main/install.sh -sSf | bash
@@ -235,10 +254,17 @@ workflows:
       cocoapods: default
       groups:
         - shorebird
+        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
     scripts:
+      - name: Token client Meta
+        # Même Info.plist que la version publiée (versions avec le SDK Meta, à partir de celle qui suit 2.2.0)
+        script: |
+          if [ -n "$FACEBOOK_CLIENT_TOKEN" ]; then
+            /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
+          fi
       - name: Installer Shorebird
         script: |
           curl --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/shorebirdtech/install/main/install.sh -sSf | bash

@@ -1,4 +1,5 @@
 import 'package:afrotok/widgets/post_menu_sheet.dart';
+import 'package:afrotok/widgets/original_badge.dart';
 import 'cinema/cinema_teaser_card.dart';
 import '../widgets/post_media_overlays.dart';
 import 'package:afrotok/services/api/canaux_api.dart';
@@ -3306,6 +3307,9 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
           const Positioned.fill(child: IgnorePointer(child: VideoShade())),
           if (post.widgets.isNotEmpty || post.studioPins.isNotEmpty) Positioned.fill(child: PostMediaOverlays(post: post, video: (post.id != null && _playerPostId == post.id) ? _chewieController?.videoPlayerController : null)),   // sondage, question, lien… posés par le créateur
           _buildCreatorInfo(post),
+          // publication retenue par le contrôle IA : bandeau pour l'auteur seulement (04/12/2026)
+          if (PostReviewBanner.show(post.authenticity, post.user_id, authProvider.loginUserData.id))
+            Positioned(left: 12, right: 80, top: MediaQuery.of(context).padding.top + 58, child: const PostReviewBanner(onVideo: true)),
           if (post.authenticity == 'flagged')
             Positioned(
               left: 12,
@@ -3479,6 +3483,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
             if (user != null) UserBadgeWidget(user: user, size: 12),
             _followButton(post),
             if (post.authenticity == 'validated') const AuthenticBadge(),
+            if (post.aiGenerated) const AiGeneratedBadge(onVideo: true),
             if (madeHere)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

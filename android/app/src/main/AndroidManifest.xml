@@ -217,6 +217,15 @@
 <!--        <meta-data-->
 <!--            android:name="com.unity3d.ads.APPLICATION_ID"-->
 <!--            android:value="6081379"/>-->
+        <!-- SDK Meta « App Events » (mesure des campagnes Meta, 04/12/2026) : installations, ouvertures, achats intégrés automatiques ;
+             inscription et abonnement envoyés par l'application (lib/services/meta_events.dart). Valeurs dans build.gradle (Token client hors dépôt).
+             AutoLogMetaData désactivé : le SDK n'envoie pas le dernier lien d'ouverture (il peut contenir des jetons de connexion). -->
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id" />
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token" />
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="true" />
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="true" />
+        <meta-data android:name="com.facebook.sdk.AutoLogMetaDataEnabled" android:value="false" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -1,4 +1,5 @@
 import 'package:afrotok/pages/postComments.dart' show openCommentThread;
+import '../admin/moderation_reports_page.dart';
 import '../cinema/cinema_home_page.dart';
 import 'package:afrotok/pages/consultation/consultation_pages.dart';
 import 'package:afrotok/pages/create/create_menu_sheet.dart';
@@ -1317,6 +1318,9 @@ class _MyHomePageState extends State<MyHomePage>
         break;
       case 'notifications':
         page = MesNotification();
+        break;
+      case 'admin_moderation':   // publication retenue par le contrôle IA (équipe)
+        page = const ModerationReportsPage();
         break;
       case 'live_list':
         Navigator.pushNamed(context, '/list_live');

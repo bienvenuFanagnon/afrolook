@@ -1,4 +1,5 @@
 import '../media_fingerprint.dart';
+import '../post_source_link.dart';
 import 'post_diffusion.dart';
 import '../../models/post_widget.dart';
 import 'dart:io';
@@ -19,6 +20,17 @@ class PostsApi {
   PostsApi._();
 
   static ApiClient get _c => ApiGateway.instance.client;
+
+  /// Clés des contrôles IA montrés avant de publier (GET /posts/rules : off_topic, nudity…) ; la liste par défaut si l'API ne répond pas.
+  static Future<List<String>> aiRules() async {
+    try {
+      final d = ApiClient.data(await _c.get('/posts/rules'));
+      final items = d is Map ? (d['items'] as List? ?? const []).map((e) => '$e').where((e) => e.isNotEmpty).toList() : <String>[];
+      return items.isEmpty ? kAiRuleKeys : items;
+    } catch (_) {
+      return kAiRuleKeys;
+    }
+  }
 
   static Map<String, dynamic> _asMap(dynamic r) {
     final d = ApiClient.data(r);
@@ -85,13 +97,15 @@ class PostsApi {
     final studioPins = PostPinLink.take();
     final widgets = PostWidgetsLink.take();   // sondage, question, lien… posés dans l'éditeur : envoyés une seule fois avec la publication
     final external = PostExternalLink.take();   // vidéo portant la marque d'un autre réseau : « C'est ma vidéo », vérifiée par la modération avant publication
-    final fingerprint = PostFingerprintLink.take();   // empreinte visuelle : le serveur refuse un contenu déjà publié par un autre compte
+    final fingerprint = PostFingerprintLink.take();
+    final ai = PostAiLink.take();   // contrôle IA (04/12/2026) : « Généré par IA » et confirmation lue (preuve seulement, jamais exigée par l'API)   // empreinte visuelle : le serveur refuse un contenu déjà publié par un autre compte
     final body = <String, dynamic>{
       if (external != null && uploadIds.isNotEmpty) ...{'external_mark': external.$1, 'own_claim': external.$2},
       if (fingerprint != null && uploadIds.isNotEmpty) 'media_fingerprint': fingerprint,
       if (source != null && uploadIds.isNotEmpty) 'capture_source': source,
       if (voiceEffect != null && uploadIds.isNotEmpty) 'voice_effect': voiceEffect,
       if (replyToId != null) 'reply_to_id': replyToId,
+      if (ai != null) ...{'ai_generated': ai.$1, 'rules_ack': ai.$2},
       if (studioPins != null && uploadIds.isNotEmpty) 'studio_pins': studioPins,
       if (widgets != null) 'widgets': widgets,
       if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
@@ -374,3 +388,19 @@ class UploadsApi {
     return id;
   }
 }
+
+/// Contrôles IA des publications (04/12/2026), dans l'ordre de l'API.
+const List<String> kAiRuleKeys = ['off_topic', 'nudity', 'violence', 'hate', 'scam', 'minors', 'other_networks', 'duplicate'];
+
+/// Texte français de chaque contrôle (traduit à l'affichage par context.tr).
+const Map<String, String> kAiRuleLabels = {
+  'off_topic': 'Contenu hors-sujet par rapport au type choisi',
+  'nudity': 'Nudité ou contenu sexuel',
+  'violence': 'Violence, armes, drogue',
+  'hate': 'Haine, harcèlement, menaces',
+  'scam': 'Arnaques et spam',
+  'minors': 'Contenu impliquant des mineurs',
+  'other_networks': "Logos et filigranes d'autres réseaux (TikTok, Instagram, Snapchat, X)",
+  'duplicate': 'Contenu déjà publié sur Afrolook',
+};
+

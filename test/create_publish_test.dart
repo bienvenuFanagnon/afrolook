@@ -41,6 +41,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('type_SPORT')));
     await tester.pumpAndSettle();
+    // contrôle IA (04/12/2026) : la confirmation est obligatoire avant « Publier »
+    await tester.dragUntilVisible(find.byKey(const ValueKey('publish_rules_ack')), find.byType(ListView).first, const Offset(0, -250));
+    await tester.ensureVisible(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('publish_go')));
     await tester.pumpAndSettle();
     expect(sent, 'Ma voix du jour|SPORT|TG');
@@ -56,6 +62,12 @@ void main() {
     expect(find.byKey(const ValueKey('publish_preview')), findsNothing);
     expect(find.byKey(const ValueKey('original_badge')), findsOneWidget);
     expect(find.textContaining('Voix modifiée'), findsOneWidget);
+    // contrôle IA (04/12/2026) : la confirmation est obligatoire avant « Publier »
+    await tester.dragUntilVisible(find.byKey(const ValueKey('publish_rules_ack')), find.byType(ListView).first, const Offset(0, -250));
+    await tester.ensureVisible(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('publish_go')));
     await tester.pump();
     expect(calls, 0);
@@ -104,6 +116,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('defi_config')), findsOneWidget);
     expect(find.byKey(const ValueKey('field_monetized')), findsNothing);   // un défi n'est jamais monétisé
+    // contrôle IA (04/12/2026) : la confirmation est obligatoire avant « Publier »
+    await tester.dragUntilVisible(find.byKey(const ValueKey('publish_rules_ack')), find.byType(ListView).first, const Offset(0, -250));
+    await tester.ensureVisible(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('publish_rules_ack')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('publish_go')));
     await tester.pumpAndSettle();
     expect(find.text('Complète la configuration du défi (date de fin et cagnotte).'), findsOneWidget);   // rien n'est publié sans la cagnotte et la date de fin

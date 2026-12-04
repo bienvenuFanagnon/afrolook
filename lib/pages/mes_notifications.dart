@@ -36,6 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:afrotok/pages/studio/artist_marketplace.dart';
 import 'package:afrotok/pages/user/userPubs/user_my_advertisements_page.dart';
 import 'package:afrotok/pages/admin/AfrolookPub/afrolookAdminPubPage.dart';
+import 'package:afrotok/pages/admin/moderation_reports_page.dart';
 import 'package:afrotok/pages/admin/ads_regie_admin_page.dart';
 import 'package:afrotok/pages/admin/seller_verifications_admin_page.dart';
 import 'package:afrotok/pages/liveshop/live_shop_admin_page.dart';
@@ -632,6 +633,9 @@ class _MesNotificationState extends State<MesNotification> {
         case 'LIKE':
         case 'REPLY':
         case 'VIDEO_REPLY':
+        case 'POST_REVIEW':   // contrôle IA (04/12/2026) : ouvrir la publication concernée
+        case 'POST_APPROVED':
+        case 'POST_REFUSED':
           if ((notification.post_id ?? '').isNotEmpty) {
             await _handlePostNotification(notification);
           } else {
@@ -736,6 +740,12 @@ class _MesNotificationState extends State<MesNotification> {
             }
             setState(() => _isHandlingNotification = false);
           }
+          break;
+        case 'STAFF_MODERATION':
+          // publication retenue par le contrôle IA (équipe) : la file de modération
+          _hideLoadingOverlay();
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => const ModerationReportsPage()));
+          if (mounted) setState(() => _isHandlingNotification = false);
           break;
         case 'STAFF_VERIF':
           // Identité de vendeur à vérifier (équipe)

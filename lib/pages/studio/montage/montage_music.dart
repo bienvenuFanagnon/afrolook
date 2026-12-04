@@ -576,9 +576,9 @@ class _ArtistCta extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Tu es artiste ? Propose ton son', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+              Text(tr('Tu es artiste ? Propose ton son'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
               const SizedBox(height: 2),
-              Text('Gratuit ou payant, c’est toi qui choisis. Payant : tu touches 60 % de chaque utilisation et vente.',
+              Text(tr('Gratuit ou payant, c’est toi qui choisis. Payant : tu touches 60 % de chaque utilisation et vente.'),
                   style: const TextStyle(color: Colors.white, fontSize: 12)),
             ]),
           ),

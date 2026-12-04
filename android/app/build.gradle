@@ -27,6 +27,14 @@ def keystorePropertiesFile = rootProject.file('key.properties')
   if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
+// SDK Meta (mesure des campagnes, 04/12/2026) : le « Token client » vient de key.properties (ligne facebookClientToken=…),
+// jamais du dépôt. Une version publiée sans lui ne mesurerait rien : sa compilation est refusée (voir plus bas).
+def facebookClientToken = (keystoreProperties.getProperty('facebookClientToken') ?: '').trim()
+gradle.taskGraph.whenReady { graph ->
+    if (facebookClientToken.isEmpty() && graph.allTasks.any { it.project.name == 'app' && it.name.toLowerCase().contains('release') }) {
+        throw new GradleException("SDK Meta : ajoutez la ligne facebookClientToken=… (Token client de l'app Meta) dans android/key.properties avant de compiler une version publiée.")
+    }
+}
 android {
     namespace "com.afrotok.afrotok"
     testNamespace = "com.afrotok.afrotok"
@@ -73,6 +81,10 @@ android {
 
         // ✅ Active le MultiDex
         multiDexEnabled true
+
+        // SDK Meta : identifiant public de l'app Meta et Token client (hors dépôt, voir plus haut)
+        resValue "string", "facebook_app_id", "1145656214740076"
+        resValue "string", "facebook_client_token", facebookClientToken
 //        minSdk = flutter.minSdkVersion
 //        targetSdk = flutter.targetSdkVersion
 //        versionCode = flutter.versionCode

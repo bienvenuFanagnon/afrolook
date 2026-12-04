@@ -237,6 +237,7 @@ Future<void> storeNavigationFromPush(Map<String, dynamic> data) async {
     'WITHDRAW_PAID': 'monetisation',
     'WITHDRAW_REJECTED': 'monetisation',
     'STAFF_PAYMENT': 'notifications',
+    'STAFF_MODERATION': 'admin_moderation',   // contrôle IA (04/12/2026) : la file de modération
     'COMPTE_OFFICIEL': 'notifications',
     'SUPPORT': 'notifications',
     'SERVICE': 'notifications',

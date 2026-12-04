@@ -2806,6 +2806,13 @@ class _HomeSportPostPageState extends State<HomeSportPostPage>
         contentWidgets.add(const OfferwallFeedCard(key: ValueKey('offerwall_card_sport_2'), slot: 5));
       }
 
+      // Actualités sportives (AfroSport) : après le 3e post puis tous les 5 posts (3e, 8e, 13e…), un article différent à chaque carte ;
+      // au 3e post, l'article passe AVANT la carte du quiz (page Sport : le sport d'abord)
+      // (décision du propriétaire, 04/12/2026 ; avant : tous les 10 dès le 6e) ; invisible tant que AppConfig/news.feedEnabled n'est pas actif
+      if (i == 2 || (i > 2 && (i - 2) % 5 == 0)) {
+        contentWidgets.add(NewsFeedCard(key: ValueKey('news_card_sport_$i'), slotKey: 'sport_$i', category: 'sport'));
+      }
+
       // Quiz : les 3 questions du jour après le 3e post, puis un rappel plus loin si la personne n'a pas joué
       if (i == 2) {
         contentWidgets.add(const QuizFeedCard(key: ValueKey('quiz_card_sport_1'), slot: 1));
@@ -2825,11 +2832,6 @@ class _HomeSportPostPageState extends State<HomeSportPostPage>
       // Défis en cours : traités comme des pubs, ils reviennent souvent (après les posts 4, 11, 19 puis tous les 12 posts), un défi différent à chaque fois
       if (i == 3 || i == 10 || i == 18 || (i > 18 && (i - 18) % 12 == 0)) {
         contentWidgets.add(DefiFeedCard(key: ValueKey('defi_card_sport_$i'), slot: i == 3 ? 0 : i == 10 ? 1 : i == 18 ? 2 : 3 + (i - 18) ~/ 12));
-      }
-
-      // Actualités sportives (AfroSport) : une carte tous les 10 posts (6e, 16e, 26e…) ; invisible tant que AppConfig/news.feedEnabled n'est pas actif
-      if (i == 5 || (i > 5 && (i - 5) % 10 == 0)) {
-        contentWidgets.add(NewsFeedCard(key: ValueKey('news_card_sport_$i'), slotKey: 'sport_$i', category: 'sport'));
       }
 
       // Appel à poster (phrases variées, au plus 3 par jour, masquable) : après le 8e post, puis tous les 30 posts
