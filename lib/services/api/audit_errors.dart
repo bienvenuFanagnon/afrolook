@@ -41,6 +41,8 @@ class AuditErrors {
             : tr('Patientez encore 1 minute avant de publier à nouveau (les abonnés Premium et les médias filmés avec l\'application publient sans délai).');
       case 'email_unverified':
         return tr('Confirme ton e-mail pour utiliser cette fonction.');
+      case 'upload_stalled':
+        return tr("L'envoi n'avance plus. Vérifie ta connexion puis réessaie.");
       case 'coins_not_multiple':
         final step = (e.details['step'] as num?)?.toInt() ?? conversionStep;
         return tr('Les pièces se convertissent par lots de {n}. Choisis un multiple de {n} : le montant est arrondi vers le bas.', {'n': step});

@@ -1,4 +1,4 @@
-import 'package:afrotok/services/postService/view_earnings_filter.dart';
+import 'package:afrotok/services/api/wallet_api.dart';
 import 'package:afrotok/layout/centered_content.dart';
 import 'package:afrotok/pages/user/UserRetrait/userRetraitForm.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +51,8 @@ class _MonetisationPageState extends State<MonetisationPage> {
   Stream<List<TransactionSolde>>? _txStream;
   String _txFilter = 'tous';
   bool _viewsExpanded = false;
-  int _excludedViews = 0; // vues des posts non monétisés, exclues (comme côté serveur)
+  /// Gains des vues lus sur l'API (GET /wallet/earnings/views) : total des vues payantes et vues déjà payées. null tant qu'elle n'a pas répondu.
+  Map<String, dynamic>? _earn;
 
   @override
   void initState() {
@@ -60,10 +61,14 @@ class _MonetisationPageState extends State<MonetisationPage> {
     authProvider = Provider.of<UserAuthProvider>(context, listen: false);
     postProvider = Provider.of<PostProvider>(context, listen: false);
     userStream = authProvider.getUserStream();
-    final uid = authProvider.loginUserData.id;
-    if (uid != null) {
-      ViewEarningsFilter.nonMonetizedViews(uid).then((n) { _excludedViews = n; if (mounted) setState(() {}); });
-    }
+    _loadEarnings();
+  }
+
+  Future<void> _loadEarnings() async {
+    try {
+      final e = await WalletApi.instance.viewEarnings();
+      if (mounted) setState(() => _earn = e);
+    } catch (_) {}   // sans réponse : 0, comme avant
   }
 
   void refreshUser() {
@@ -71,6 +76,7 @@ class _MonetisationPageState extends State<MonetisationPage> {
       userStream = authProvider.getUserStream();
       _txStream = null;
     });
+    _loadEarnings();
   }
 
   @override
@@ -119,8 +125,9 @@ class _MonetisationPageState extends State<MonetisationPage> {
 
           final user = snapshot.data!;
           final double creatorScore = user.creatorScore ?? 0.0;
-          final int totalViews = ((user.totalPostUniqueViews ?? 0) - _excludedViews).clamp(0, 1 << 40);
-          final int creditedViews = user.totalViewsEarningsCredited ?? 0;
+          // chiffres du serveur (l'ancien compteur du profil n'est plus rempli depuis Firebase : il restait à 0)
+          final int totalViews = (_earn?['total_views'] is num) ? (_earn!['total_views'] as num).toInt() : 0;
+          final int creditedViews = (_earn?['credited_views'] is num) ? (_earn!['credited_views'] as num).toInt() : (user.totalViewsEarningsCredited ?? 0);
 
           return CenteredContent(child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),

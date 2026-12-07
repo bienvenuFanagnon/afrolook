@@ -10,6 +10,7 @@ import 'package:afrotok/services/api/api_gateway.dart';
 import 'package:afrotok/services/api/post_mapper.dart';
 import 'package:afrotok/services/api/posts_mapper.dart';
 import 'package:afrotok/services/post_source_link.dart';
+import 'package:afrotok/services/stall_guard.dart';
 import 'package:afrotok/services/template_link.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -367,25 +368,66 @@ class UploadsApi {
     final d = Map<String, dynamic>.from(ApiClient.data(r) as Map);
     final id = d['upload_id'] as String;
     final headers = Map<String, dynamic>.from(d['headers'] as Map? ?? {'Content-Type': contentType});
-    final res = await Dio().put<dynamic>(
-      d['url'] as String,
-      data: Stream.fromIterable([bytes]),
-      options: Options(
-        headers: {...headers, Headers.contentLengthHeader: bytes.length},
-        validateStatus: (_) => true,
-        sendTimeout: const Duration(minutes: 10),
-        receiveTimeout: const Duration(minutes: 2),
-      ),
-      onSendProgress: (sent, total) {
-        if (onProgress != null && total > 0) onProgress(sent / total);
-      },
-    );
-    final code = res.statusCode ?? 0;
+    final code = await putSigned(Dio(), d['url'] as String, headers, bytes, onProgress: onProgress);
     if (code < 200 || code >= 300) {
       throw ApiException(status: code, code: 'upload_failed', message: "L'envoi du fichier a échoué. Réessayez.");
     }
     await _c.post('/uploads/$id/complete');
     return id;
+  }
+
+  /// Envoi arrêté si plus rien ne part pendant ce délai (la connexion comprise).
+  static const stallTimeout = Duration(seconds: 60);
+
+  /// Taille d'un bloc envoyé : le pourcentage avance bloc par bloc.
+  static const chunkSize = 64 * 1024;
+
+  /// Le fichier part par petits blocs : donné en un seul, le pourcentage affichait 100 % dès le début.
+  @visibleForTesting
+  static Stream<List<int>> chunks(Uint8List bytes, {int size = chunkSize}) async* {
+    for (var i = 0; i < bytes.length; i += size) {
+      yield Uint8List.sublistView(bytes, i, i + size < bytes.length ? i + size : bytes.length);
+    }
+  }
+
+  /// Dépose [bytes] sur l'adresse signée et renvoie le code de réponse. Envoi figé : [ApiException] `upload_stalled`.
+  @visibleForTesting
+  static Future<int> putSigned(Dio dio, String url, Map<String, dynamic> headers, Uint8List bytes, {void Function(double)? onProgress, Duration stall = stallTimeout}) async {
+    final stalledError = ApiException(status: 0, code: 'upload_stalled', message: "L'envoi n'avance plus. Vérifie ta connexion puis réessaie.");
+    final cancel = CancelToken();
+    var stalled = false;
+    final guard = StallGuard(
+      stall: stall,
+      onStall: () {
+        stalled = true;
+        cancel.cancel();
+      },
+    );
+    try {
+      final res = await dio.put<dynamic>(
+        url,
+        data: chunks(bytes),
+        cancelToken: cancel,
+        options: Options(
+          headers: {...headers, Headers.contentLengthHeader: bytes.length},
+          validateStatus: (_) => true,
+          sendTimeout: const Duration(minutes: 30), // une connexion lente mais qui avance doit pouvoir finir
+          receiveTimeout: const Duration(minutes: 2),
+        ),
+        onSendProgress: (sent, total) {
+          if (total <= 0) return;
+          // tout est parti : on attend la réponse (receiveTimeout), plus aucun avancement à surveiller
+          sent >= total ? guard.stop() : guard.progress(sent / total);
+          onProgress?.call(sent / total);
+        },
+      );
+      return res.statusCode ?? 0;
+    } on DioException catch (e) {
+      if (stalled || e.type == DioExceptionType.sendTimeout) throw stalledError;
+      rethrow;
+    } finally {
+      guard.stop();
+    }
   }
 }
 

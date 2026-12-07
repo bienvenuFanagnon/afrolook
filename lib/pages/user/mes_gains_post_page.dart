@@ -474,9 +474,10 @@ class _MesGainsPageState extends State<MesGainsPage> {
     final rate       = _fcfaPerView(score);
     final tierLabel  = tier['label'] as String;
     final tierColor  = Color(tier['color'] as int);
-    final totalViews = ((user.totalPostUniqueViews ?? 0) - _excludedViews).clamp(0, 1 << 40);
+    // total des vues payantes gagnées, lu sur l'API (l'ancien compteur du profil n'est plus rempli depuis Firebase : il restait à 0)
+    final totalViews = (_apiEarn?['total_views'] is num) ? (_apiEarn!['total_views'] as num).toInt() : 0;
     final available  = _availableEarnings(user);
-    final cashed     = user.postViewsTotalCashed ?? 0;
+    final cashed     = (_apiEarn?['cashed_total_xof'] is num) ? (_apiEarn!['cashed_total_xof'] as num).toInt() : (user.postViewsTotalCashed ?? 0);
 
     return Container(
       padding: const EdgeInsets.all(20),

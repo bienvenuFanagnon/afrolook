@@ -117,6 +117,8 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
   bool _busy = false;
   bool _monetized = false;   // likes payants et vues qui rapportent : désactivé par défaut, comme dans l'ancien formulaire (jamais pour un Défi)
   final _progress = ValueNotifier<double>(0);
+  final _prepare = ValueNotifier<double?>(null);   // compression de la vidéo : 0.0 à 1.0, null en dehors
+  File? _shrunk;   // vidéo déjà préparée : « Réessayer » ne la recompresse pas
   VideoPlayerController? _vc;
   Duration? _videoDuration;
   File? _cover;   // couverture choisie par la personne (null = image prise automatiquement à 1 seconde)
@@ -161,6 +163,7 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
     _desc.dispose();
     _vc?.dispose();
     _progress.dispose();
+    _prepare.dispose();
     super.dispose();
   }
 
@@ -461,8 +464,56 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
         const SizedBox(height: 8),
         Divider(height: 1, color: c.border),
         const SizedBox(height: 6),
-        box(key: const ValueKey('publish_ai_generated'), value: _aiGenerated, label: context.tr('Ce contenu est généré par IA'), onChanged: (v) => setState(() => _aiGenerated = v)),
         box(key: const ValueKey('publish_rules_ack'), value: _rulesAck, strong: true, label: context.tr('Je confirme que ma publication ne contient aucun de ces éléments.'), onChanged: (v) => setState(() => _rulesAck = v)),
+      ]),
+    );
+  }
+
+  /// Mention « Généré par IA » (05/12/2026) : séparée de la confirmation obligatoire, en interrupteur et non en case à cocher,
+  /// avec une explication. Avant, des personnes la cochaient par réflexe avec la case obligatoire (vraie vidéo étiquetée IA).
+  Widget _aiMention(AppColors c) {
+    return Container(
+      key: const ValueKey('publish_ai_mention'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('Mention (facultatif)'), style: TextStyle(color: c.textSecondary, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
+        const SizedBox(height: 4),
+        InkWell(
+          key: const ValueKey('publish_ai_generated'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: _busy ? null : () => setState(() => _aiGenerated = !_aiGenerated),
+          child: Row(children: [
+            Icon(Icons.auto_awesome_outlined, size: 18, color: c.textSecondary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(context.tr('Ce contenu est généré par IA'), style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w600))),
+            Switch(
+              value: _aiGenerated,
+              onChanged: _busy ? null : (v) => setState(() => _aiGenerated = v),
+              activeThumbColor: c.onAccent,
+              activeTrackColor: c.accent,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 26, right: 4),
+          child: Text(context.tr("À activer seulement si l'image ou la vidéo a été créée par une IA. Une vraie vidéo avec un filtre ou une retouche ne compte pas."),
+              style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.35)),
+        ),
+        if (_aiGenerated) ...[
+          const SizedBox(height: 8),
+          Padding(
+            key: const ValueKey('publish_ai_warning'),
+            padding: const EdgeInsets.only(left: 26, right: 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline, size: 16, color: c.accentText),
+              const SizedBox(width: 6),
+              Expanded(child: Text(context.tr('Ta publication affichera « Généré par IA » pour tout le monde.'),
+                  style: TextStyle(color: c.accentText, fontSize: 12, fontWeight: FontWeight.w700, height: 1.35))),
+            ]),
+          ),
+        ],
       ]),
     );
   }
@@ -475,7 +526,16 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
     int? w, h;
     switch (widget.kind) {
       case CreatePostKind.video:
-        files.add(await MediaShrink.video(widget.video!));
+        if (_shrunk == null) {
+          _prepare.value = 0;
+          final ready = await MediaShrink.video(widget.video!, onProgress: (v) {
+            if (mounted) _prepare.value = v;
+          });
+          if (!mounted) return;
+          _shrunk = ready;
+          _prepare.value = null;
+        }
+        files.add(_shrunk!);
         contentType = 'video/mp4';
         final size = _vc?.value.size;
         if (size != null && size.width > 0) {
@@ -487,7 +547,7 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
         } else if (!kIsWeb) {
           try {
             final dir = await getTemporaryDirectory();
-            final p = await VideoThumbnail.thumbnailFile(video: widget.video!.path, thumbnailPath: dir.path, imageFormat: ImageFormat.JPEG, maxWidth: 480, quality: 70, timeMs: 1000);
+            final p = await VideoThumbnail.thumbnailFile(video: widget.video!.path, thumbnailPath: dir.path, imageFormat: ImageFormat.JPEG, maxWidth: 480, quality: 70, timeMs: 1000).timeout(const Duration(seconds: 20));   // couverture facultative : jamais bloquante
             if (p != null) thumb = File(p);
           } catch (_) {}
         }
@@ -744,6 +804,8 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
               ],
               const SizedBox(height: 14),
               _aiChecks(c),
+              const SizedBox(height: 10),
+              _aiMention(c),
             ]),
           ),
           SafeArea(
@@ -758,13 +820,23 @@ class _CreatePublishPageState extends State<CreatePublishPage> {
                   onPressed: _busy || !_rulesAck ? null : _publish,   // inactif tant que la confirmation n'est pas cochée
                   style: FilledButton.styleFrom(backgroundColor: c.accent, foregroundColor: c.onAccent, disabledBackgroundColor: c.surfaceVariant, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: _busy
-                      ? ValueListenableBuilder<double>(
-                          valueListenable: _progress,
-                          builder: (_, v, __) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, value: v > 0 ? v : null, color: c.textPrimary)),
-                            const SizedBox(width: 12),
-                            Text(v > 0 ? '${context.tr('Envoi')} ${(v * 100).round()} %' : context.tr('Publication…'), style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
-                          ]),
+                      ? ListenableBuilder(
+                          listenable: Listenable.merge([_progress, _prepare]),
+                          builder: (_, __) {
+                            final prepare = _prepare.value;
+                            final v = prepare ?? _progress.value;
+                            final percent = '${(v * 100).round()}';
+                            final label = prepare != null
+                                ? context.tr('Préparation de la vidéo… {n} %', {'n': percent})
+                                : v > 0
+                                    ? '${context.tr('Envoi')} $percent %'
+                                    : context.tr('Publication…');
+                            return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, value: v > 0 ? v : null, color: c.textPrimary)),
+                              const SizedBox(width: 12),
+                              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800))),
+                            ]);
+                          },
                         )
                       : Text(context.tr('Publier'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 ),

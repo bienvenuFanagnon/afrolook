@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:afrotok/services/stall_guard.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:video_compress/video_compress.dart';
@@ -45,27 +47,75 @@ class MediaShrink {
     }
   }
 
+  /// Compression abandonnée si elle n'avance plus pendant ce délai, ou après la durée totale : l'original est envoyé.
+  static const videoStall = Duration(seconds: 60);
+  static const videoMaxWait = Duration(minutes: 5);
+
   /// Vidéo → 720p maximum (mobile uniquement). Renvoie le fichier d'origine pour les petites vidéos, sur le web, en cas d'échec,
-  /// ou si le résultat n'est pas au moins 15 % plus léger.
-  static Future<File> video(File src) async {
+  /// si la compression se fige, ou si le résultat n'est pas au moins 15 % plus léger. [onProgress] : 0.0 à 1.0.
+  static Future<File> video(File src, {void Function(double)? onProgress}) async {
     if (kIsWeb) return src;
     try {
       final size = await src.length();
       if (size < videoMinBytes) return src;
-      final info = await VideoCompress.compressVideo(
-        src.path,
-        quality: VideoQuality.Res1280x720Quality,
-        frameRate: 30,
-        includeAudio: true,
-        deleteOrigin: false,
+      // une seule compression à la fois : si une autre n'a jamais rendu la main, on envoie l'original sans attendre
+      if (VideoCompress.isCompressing) return src;
+      final info = await watched<MediaInfo?>(
+        start: () => VideoCompress.compressVideo(
+          src.path,
+          quality: VideoQuality.Res1280x720Quality,
+          frameRate: 30,
+          includeAudio: true,
+          deleteOrigin: false,
+        ),
+        listen: (tick) {
+          final sub = VideoCompress.compressProgress$.subscribe((percent) => tick(percent / 100));
+          return () => sub.unsubscribe();
+        },
+        cancel: VideoCompress.cancelCompression,
+        onProgress: onProgress,
       );
       final out = info?.file;
-      if (out == null) return src;
+      if (out == null || info?.isCancel == true) return src;
       final outSize = await out.length();
       return outSize < size * 0.85 ? out : src;
     } catch (e) {
       debugPrint('MediaShrink.video: $e');
       return src;
+    }
+  }
+
+  /// Lance [start] en surveillant son avancement (annoncé par [listen], qui rend de quoi s'en désabonner).
+  /// Renvoie null si la tâche se fige : [cancel] est alors demandé, sans l'attendre (un encodeur figé peut ne jamais répondre).
+  @visibleForTesting
+  static Future<T?> watched<T>({
+    required Future<T> Function() start,
+    required void Function() Function(void Function(double) tick) listen,
+    required Future<void> Function() cancel,
+    void Function(double)? onProgress,
+    Duration stall = videoStall,
+    Duration max = videoMaxWait,
+  }) async {
+    final stalled = Completer<T?>();
+    final guard = StallGuard(
+      stall: stall,
+      max: max,
+      onStall: () {
+        debugPrint('MediaShrink: compression figée, abandon');
+        unawaited(cancel().catchError((Object _) {}));
+        stalled.complete(null);
+      },
+    );
+    void Function()? stopListening;
+    try {
+      stopListening = listen((v) {
+        guard.progress(v);
+        onProgress?.call(v.clamp(0, 1).toDouble());
+      });
+      return await Future.any<T?>([start(), stalled.future]);
+    } finally {
+      guard.stop();
+      stopListening?.call();
     }
   }
 
