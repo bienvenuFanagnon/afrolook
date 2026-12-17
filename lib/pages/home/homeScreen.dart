@@ -1,3 +1,4 @@
+import 'package:afrotok/services/greeting_service.dart';
 import 'package:afrotok/pages/postComments.dart' show openCommentThread;
 import '../admin/moderation_reports_page.dart';
 import '../cinema/cinema_home_page.dart';
@@ -1021,7 +1022,17 @@ class _MyHomePageState extends State<MyHomePage>
       _checkAndUpdateCountryMonthly();
 
       // Fête nationale, fête de l'Afrique, Noël, Nouvel An… : invitation à créer une carte (une fois par fête)
-      Future.delayed(const Duration(seconds: 9), () {
+      // Vœux du jour (Noël, 31 décembre, 1er janvier) : fenêtre obligatoire de 5 secondes, une seule fois par compte
+      Future.delayed(const Duration(seconds: 3), () async {
+        if (!mounted) return;
+        final u = authProvider.loginUserData;
+        await GreetingService.showIfDue(context, userId: u?.id, firstName: (u?.prenom?.isNotEmpty ?? false) ? u!.prenom : u?.pseudo);
+      });
+      Future.delayed(const Duration(seconds: 9), () async {
+        // on laisse la fenêtre de vœux finir avant d'inviter à créer une carte
+        while (mounted && GreetingService.isShowing) {
+          await Future.delayed(const Duration(seconds: 1));
+        }
         if (mounted) CardEvents.maybeShow(context);
       });
       // Web : retour de la page de paiement par carte → annonce du résultat (pièces créditées ou paiement échoué)

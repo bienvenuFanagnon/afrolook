@@ -54,6 +54,7 @@ const Map<String, Map<String, String>> kTrShare = {
   'Profil mis à jour.': {'en': 'Profile updated.'},
   'Profil envoyé : notre équipe le valide, tu seras prévenu.': {'en': 'Profile sent: our team will review it and let you know.'},
   'Impossible d\'envoyer ton profil pour le moment.': {'en': 'Unable to send your profile right now.'},
+  'Pas de connexion. Vérifie ton internet puis réessaie.': {'en': 'No connection. Check your internet and try again.'},
   'Mon profil partageur': {'en': 'My sharer profile'},
   'Dis-nous combien de personnes voient tes publications. Sois honnête : une audience gonflée fait refuser ou suspendre le profil.': {'en': 'Tell us how many people see your posts. Be honest: an inflated audience gets the profile rejected or suspended.'},
   'Ton numéro WhatsApp': {'en': 'Your WhatsApp number'},

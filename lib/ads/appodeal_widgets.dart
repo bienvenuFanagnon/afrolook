@@ -38,6 +38,7 @@ class _AppodealBannerWidgetState extends State<AppodealBannerWidget> {
 
   bool _loaded = false;
   bool _failed = false;
+  bool _asked = false;
   Timer? _timer;
   late final ValueNotifier<int> _okEvents = widget.mrec ? AppodealService.mrecLoaded : AppodealService.bannerLoaded;
   late final ValueNotifier<int> _koEvents = widget.mrec ? AppodealService.mrecFailed : AppodealService.bannerFailed;
@@ -78,6 +79,17 @@ class _AppodealBannerWidgetState extends State<AppodealBannerWidget> {
     // Échec signalé sans qu'une pub n'ait été chargée : on laisse le SDK réessayer jusqu'à la fin du délai (il continue seul)
   }
 
+  /// Grand format à la demande (Android) : demandé une fois, quand l'emplacement est à l'écran et que la personne voit des pubs.
+  Future<void> _askMrec() async {
+    if (_asked || !mounted) return;
+    _asked = true;
+    final already = await AppodealService.requestMrec();
+    if (!already || !mounted || _loaded || _failed) return;
+    _timer?.cancel();
+    setState(() => _loaded = true);
+    widget.onLoaded?.call();
+  }
+
   void _giveUp() {
     if (!mounted || _loaded || _failed) return;
     AppodealService.noteBannerResult(ok: false);
@@ -94,11 +106,14 @@ class _AppodealBannerWidgetState extends State<AppodealBannerWidget> {
       builder: (context, ready, _) {
         if (!ready) return const SizedBox.shrink(); // SDK pas encore prêt : l'emplacement attend sans rien réserver
         final size = widget.mrec ? AppodealBannerSize.MEDIUM_RECTANGLE : AppodealBannerSize.BANNER;
+        // La vue native n'est créée qu'une fois la pub chargée : avant, le SDK ne pourrait rien y afficher.
+        final onDemand = widget.mrec && AppodealService.mrecOnDemand;
+        if (onDemand && !_asked) WidgetsBinding.instance.addPostFrameCallback((_) => _askMrec());
         return Container(
           alignment: Alignment.center,
           margin: const EdgeInsets.symmetric(vertical: 6),
           height: size.height.toDouble(),
-          child: AppodealBanner(adSize: size, placement: widget.placement),
+          child: onDemand && !_loaded ? null : AppodealBanner(adSize: size, placement: widget.placement),
         );
       },
     );

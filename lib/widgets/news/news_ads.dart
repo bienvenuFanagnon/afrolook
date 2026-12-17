@@ -27,6 +27,21 @@ class NewsAds {
     return '${n.year}-${n.month}-${n.day}';
   }
 
+  static Future<bool> _allowed(SharedPreferences sp) async {
+    final count = sp.getString(_kDay) == _today() ? (sp.getInt(_kCount) ?? 0) : 0;
+    return count < _dailyMax && DateTime.now().millisecondsSinceEpoch - (sp.getInt(_kAt) ?? 0) >= _minGapMs;
+  }
+
+  /// Prépare la pub à l'ouverture d'un article, seulement si l'ouverture d'une source pourrait la montrer.
+  static Future<void> warmUp(BuildContext context) async {
+    try {
+      final user = Provider.of<UserAuthProvider>(context, listen: false).loginUserData;
+      if (!AdConfig.current.interstitialEnabled || !AdGate.canShowType(user, 'interstitial')) return;
+      if (!await _allowed(await SharedPreferences.getInstance())) return;
+      await AdmobService.warmUpInterstitial(user, checked: true);
+    } catch (_) {}
+  }
+
   /// Montre la pub plein écran si les règles le permettent, puis rend la main quand elle est fermée.
   static Future<void> beforeSource(BuildContext context) async {
     try {
@@ -34,9 +49,8 @@ class NewsAds {
       if (!AdConfig.current.interstitialEnabled || !AdGate.canShowType(user, 'interstitial')) return;
       final sp = await SharedPreferences.getInstance();
       final now = DateTime.now().millisecondsSinceEpoch;
-      final sameDay = sp.getString(_kDay) == _today();
-      final count = sameDay ? (sp.getInt(_kCount) ?? 0) : 0;
-      if (count >= _dailyMax || now - (sp.getInt(_kAt) ?? 0) < _minGapMs) return;
+      final count = sp.getString(_kDay) == _today() ? (sp.getInt(_kCount) ?? 0) : 0;
+      if (!await _allowed(sp)) return;
 
       final closed = Completer<void>();
       void done() {

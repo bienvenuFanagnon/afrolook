@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../ads/ad_banner.dart';
-import '../../ads/admob_service.dart';
 import '../../ads/admob_widgets.dart';
 import '../../l10n/tr.dart';
 import '../../models/news_article.dart';
@@ -14,6 +13,7 @@ import '../../services/follow_service.dart';
 import '../../services/linkService.dart';
 import '../../services/news/news_service.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/news/news_ads.dart';
 import '../../widgets/news/news_widgets.dart';
 
 /// Page de détail d'un article d'actualité : le résumé complet, « À retenir », les sources (liens visibles, toujours en bas) et les actions
@@ -61,7 +61,7 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
     NewsService.instance.recordView(a).then((counted) {
       if (counted && mounted) setState(() => _views += 1);
     });
-    AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData); // prête pour l'ouverture d'une source
+    if (a.sources.isNotEmpty) NewsAds.warmUp(context); // prête pour l'ouverture d'une source, si les règles la permettront
     try {
       final p = await UsersApi.publicProfile(a.agent.userId);
       if (mounted) {

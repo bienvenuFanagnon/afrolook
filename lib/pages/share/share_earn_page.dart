@@ -750,7 +750,8 @@ class _ProfileFormState extends State<_ProfileForm> {
     setState(() { _busy = true; _err = null; });
     try {
       final profile = {
-        'whatsapp': _wa.text.trim(), 'country': _country.text.trim(), 'city': _city.text.trim(),
+        // numéro envoyé SANS espaces ni tirets (le contrôle ci-dessus les retire déjà ; le serveur refusait « +228 90 12 34 56 »)
+        'whatsapp': wa, 'country': _country.text.trim().toUpperCase(), 'city': _city.text.trim(),
         'statusAudience': int.tryParse(_status.text.trim()) ?? 0, 'telegramAudience': int.tryParse(_tg.text.trim()) ?? 0, 'otherAudience': int.tryParse(_other.text.trim()) ?? 0,
         'groups': [for (final g in _groups) if (g.$1.text.trim().isNotEmpty) {'name': g.$1.text.trim(), 'members': int.tryParse(g.$2.text.trim()) ?? 0}],
         'about': _about.text.trim(), 'acceptTerms': _accept, 'rulesVersion': widget.home.rulesVersion,

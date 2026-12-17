@@ -11,7 +11,40 @@ import flutter_downloader
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     FlutterDownloaderPlugin.setPluginRegistrantCallback(registerPlugins)
+    registerAppIconChannel()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+}
+
+extension AppDelegate {
+  /// Icône de l'application (Noël...) : « default » = icône normale, « noel » = AppIconNoel, « an » = AppIconAn (ajoutées dans Assets.xcassets).
+  func registerAppIconChannel() {
+    guard let messenger = self.registrar(forPlugin: "AfrolookAppIcon")?.messenger() else { return }
+    let channel = FlutterMethodChannel(name: "afrolook/app_icon", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "current":
+        switch UIApplication.shared.alternateIconName {
+        case "AppIconNoel": result("noel")
+        case "AppIconAn": result("an")
+        default: result("default")
+        }
+      case "set":
+        guard UIApplication.shared.supportsAlternateIcons else { result(false); return }
+        let args = call.arguments as? [String: Any]
+        let name = args?["name"] as? String ?? "default"
+        let iconName: String? = (name == "noel") ? "AppIconNoel" : ((name == "an") ? "AppIconAn" : nil)
+        UIApplication.shared.setAlternateIconName(iconName) { error in
+          if let error = error {
+            result(FlutterError(code: "ICON_ERROR", message: error.localizedDescription, details: nil))
+          } else {
+            result(true)
+          }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }
 

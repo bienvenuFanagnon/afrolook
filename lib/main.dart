@@ -1,5 +1,6 @@
 import 'package:afrotok/pages/create/create_hub_page.dart';
 import 'package:afrotok/services/read_meter.dart';
+import 'package:afrotok/services/app_icon_service.dart';
 import 'package:afrotok/services/api/api_gateway.dart';
 import 'package:afrotok/services/api/api_session.dart';
 import 'package:afrotok/services/api/startup_trace.dart';
@@ -282,6 +283,8 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     _initNotificationListeners();
     _initDeepLinks();
+    // Icône de saison (Noël...) : après le premier affichage pour ne pas ralentir le démarrage
+    WidgetsBinding.instance.addPostFrameCallback((_) => AppIconService.sync());
   }
 
   void _initNotificationListeners() {

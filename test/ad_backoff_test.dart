@@ -59,4 +59,25 @@ void main() {
     });
     test('non quand le plafond du jour est atteint', () => expect(plan(cap: false), isFalse));
   });
+
+  group('AdPlan.interstitialPreloadUseful', () {
+    bool useful({int? sinceLast, int gap = 5, bool cap = true, int? sinceStart, int warmup = 5}) => AdPlan.interstitialPreloadUseful(
+          sinceLastInterstitial: sinceLast == null ? null : Duration(minutes: sinceLast),
+          minGapMinutes: gap,
+          underDailyCap: cap,
+          sinceSessionStart: sinceStart == null ? null : Duration(minutes: sinceStart),
+          warmupMinutes: warmup,
+        );
+
+    test('oui quand aucune pub n\'est passée et que le plafond le permet', () => expect(useful(), isTrue));
+    test('non juste après une pub, oui quand le délai est presque écoulé', () {
+      expect(useful(sinceLast: 1), isFalse);
+      expect(useful(sinceLast: 4), isTrue);
+    });
+    test('non quand le plafond du jour est atteint', () => expect(useful(cap: false), isFalse));
+    test('début de session : pris en compte seulement s\'il est donné', () {
+      expect(useful(sinceStart: 2), isFalse);
+      expect(useful(sinceStart: 4), isTrue);
+    });
+  });
 }

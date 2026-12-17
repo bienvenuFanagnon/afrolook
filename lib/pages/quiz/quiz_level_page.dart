@@ -63,6 +63,22 @@ class _QuizLevelPageState extends State<QuizLevelPage> {
     super.dispose();
   }
 
+  /// La pub de fin de niveau n'est demandée que si ce niveau peut la déclencher (rang atteint, plafond du jour non atteint).
+  Future<void> _prepareEndAd() async {
+    try {
+      final cfg = QuizService.instance.config;
+      final user = context.read<UserAuthProvider>().loginUserData;
+      if (!cfg.adsEnabled || ModuleAds.adFree(user) || !AdGate.canShowType(user, 'interstitial')) return;
+      final sp = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      final sameDay = sp.getString('quiz_ad_day') == '${now.year}-${now.month}-${now.day}';
+      final shown = sameDay ? (sp.getInt('quiz_ad_count') ?? 0) : 0;
+      final since = (sp.getInt('quiz_lv_since_ad') ?? 0) + 1;
+      if (since < cfg.interstitialEveryLevels || shown >= cfg.interstitialMaxPerDay) return;
+      await AdmobService.warmUpInterstitial(user, checked: true);
+    } catch (_) {}
+  }
+
   Future<void> _load() async {
     setState(() {
       _error = null;
@@ -78,8 +94,7 @@ class _QuizLevelPageState extends State<QuizLevelPage> {
     try {
       final s = await QuizService.instance.startLevel(widget.n);
       if (!mounted) return;
-      final user = context.read<UserAuthProvider>().loginUserData;
-      AdmobService.warmUpInterstitial(user);
+      _prepareEndAd();
       if (quizCanOfferRewarded(context)) AdmobService.loadRewarded();
       setState(() {
         _start = s;

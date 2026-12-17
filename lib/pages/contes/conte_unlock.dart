@@ -46,7 +46,7 @@ class _ConteUnlockSheetState extends State<_ConteUnlockSheet> with EtudeAdBypass
   void initState() {
     super.initState();
     AdmobService.loadRewarded();
-    AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData);
+    AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData, checked: true); // choisie par la personne
   }
 
   void _toast(String msg) {
@@ -125,7 +125,7 @@ class _ConteUnlockSheetState extends State<_ConteUnlockSheet> with EtudeAdBypass
         Navigator.pop(context, true);
       } else {
         setState(() => _busy = false);
-        AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData);
+        AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData, checked: true); // choisie par la personne
       }
     } on ConteException catch (e) {
       if (!mounted) return;

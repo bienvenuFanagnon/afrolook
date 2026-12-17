@@ -83,7 +83,7 @@ class _CreateTextPageState extends State<CreateTextPage> {
       if (widget.openForm != null) {
         r = await widget.openForm!(file, text);
       } else {
-        r = await openCreateForm(context, studio: StudioResult(type: StudioContentType.image, mediaFile: file, textContent: text), canal: widget.canal, defiPostId: widget.defiPostId);
+        r = await openCreateForm(context, studio: StudioResult(type: StudioContentType.image, mediaFile: file, textContent: text), canal: widget.canal, defiPostId: widget.defiPostId, checkDuplicate: false);
       }
       if (!mounted) return;
       if (r == kCreateDone) Navigator.of(context).pop(kCreateDone);

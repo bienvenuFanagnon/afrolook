@@ -30,6 +30,9 @@ Future<String> openCreateForm(
   File? audio,
   int? audioSeconds,
   File? audioCover,
+  // texte écrit sur un papier de couleur (écran « Écrire ») : jamais comparé aux contenus déjà publiés. Deux textes sur le même papier
+  // se ressemblent presque toujours en image réduite : le contrôle les prenait à tort pour une copie (décision du propriétaire, 10/12/2026)
+  bool checkDuplicate = true,
 }) async {
   // chronique en cours de création : même Studio, mais la fin du parcours est l'aperçu puis la publication de la chronique
   final ck = ChroniqueFlow.active;
@@ -66,7 +69,7 @@ Future<String> openCreateForm(
   }
   // Contenu déjà publié par un autre compte ? L'empreinte visuelle est calculée ici (sur le téléphone) ; un doublon est refusé, sauf « C'est le mien » (la modération vérifie)
   PostFingerprintLink.clear();
-  if (video != null || imageFiles.isNotEmpty || (images != null && images.isNotEmpty)) {
+  if (checkDuplicate && (video != null || imageFiles.isNotEmpty || (images != null && images.isNotEmpty))) {
     final isVideo = video != null;
     final hashes = isVideo ? await MediaFingerprint.ofVideo(video) : await MediaFingerprint.ofImageBytes(imageFiles.isNotEmpty ? await imageFiles.first.readAsBytes() : images!.first);
     final author = await PostsApi.duplicateOf(isVideo ? 'video' : 'image', hashes);

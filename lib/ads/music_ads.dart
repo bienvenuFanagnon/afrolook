@@ -36,7 +36,10 @@ class MusicAds {
       final c = AdConfig.current;
       if (!c.musicInterstitial || !AdGate.canShowType(user, 'interstitial')) return;
       _starts++;
-      AdmobService.warmUpInterstitial(user);
+      // demandée au titre qui précède celui de la pub, et seulement si les règles la laisseront passer
+      if ((_starts + 1) % c.musicInterstitialEvery == 0) {
+        AdmobService.warmUpInterstitial(user, capKey: 'ad_inter_music', maxPerDay: c.musicInterstitialMaxPerDay, sessionRule: true);
+      }
       if (_starts % c.musicInterstitialEvery != 0) return;
       await AdmobService.showInterstitialAndWait(user, maxPerDay: c.musicInterstitialMaxPerDay).timeout(const Duration(seconds: 45), onTimeout: () => false);
     } catch (_) {}

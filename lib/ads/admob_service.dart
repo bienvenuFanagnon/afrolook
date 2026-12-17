@@ -135,6 +135,20 @@ class AdmobService {
     );
   }
 
+  static Timer? _reload;
+
+  /// Après une pub montrée, la suivante n'est demandée qu'une fois le délai minimal presque passé : avant, elle ne pourrait pas passer.
+  /// (Une demande explicite entre-temps reste servie : [showInterstitialNow] charge ou passe par Appodeal.)
+  static void _reloadLater() {
+    _reload?.cancel();
+    final wait = AdConfig.current.interstitialMinGapMinutes - 1;
+    if (wait <= 0) {
+      _loadInterstitial();
+      return;
+    }
+    _reload = Timer(Duration(minutes: wait), _loadInterstitial);
+  }
+
   /// À appeler quand l'utilisateur ferme la page d'une vidéo : pub plein écran toutes les N vidéos,
   /// jamais pendant les premières minutes de la session, 1 toutes les X minutes et un maximum par jour.
   static Future<void> onVideoClosed(UserData? user) async {
@@ -155,11 +169,11 @@ class AdmobService {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
       },
       onAdFailedToShowFullScreenContent: (a, _) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
       },
     );
     _lastInterstitial = DateTime.now();
@@ -187,12 +201,12 @@ class AdmobService {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
         if (!done.isCompleted) done.complete(true);
       },
       onAdFailedToShowFullScreenContent: (a, _) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
         if (!done.isCompleted) done.complete(false);
       },
     );
@@ -217,12 +231,12 @@ class AdmobService {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
         onDismissed?.call();
       },
       onAdFailedToShowFullScreenContent: (a, _) {
         a.dispose();
-        _loadInterstitial();
+        _reloadLater();
         onFailed?.call();
       },
     );
@@ -235,7 +249,11 @@ class AdmobService {
 
   /// Précharge la pub plein écran. [fromVideo] : appel d'une page vidéo ; on ne la demande alors que si elle peut vraiment passer à la fermeture de la
   /// prochaine vidéo (bonne vidéo du rang, début de session passé, écart minimal, plafond du jour non atteint : voir [AdPlan]) ; sinon ce serait une demande perdue.
-  static Future<void> warmUpInterstitial(UserData? user, {bool fromVideo = false}) async {
+  ///
+  /// Ailleurs, même principe : délai depuis la dernière pub, plafond du jour ([capKey] / [maxPerDay]) et début de session ([sessionRule]).
+  /// [checked] : l'appelant a ses propres règles et les a vérifiées, ou la personne choisira elle-même de voir la pub.
+  static Future<void> warmUpInterstitial(UserData? user,
+      {bool fromVideo = false, bool checked = false, String? capKey, int maxPerDay = 0, bool sessionRule = false}) async {
     final c = AdConfig.current;
     if (!c.interstitialEnabled || !AdGate.canShowType(user, 'interstitial')) return;
     if (fromVideo) {
@@ -248,6 +266,16 @@ class AdmobService {
         sinceLastInterstitial: last == null ? null : DateTime.now().difference(last),
         minGapMinutes: c.interstitialMinGapMinutes,
         underDailyCap: await _underDailyCap('ad_inter', c.interstitialMaxPerDay),
+      );
+      if (!ok) return;
+    } else if (!checked) {
+      final last = _lastInterstitial;
+      final ok = AdPlan.interstitialPreloadUseful(
+        sinceLastInterstitial: last == null ? null : DateTime.now().difference(last),
+        minGapMinutes: c.interstitialMinGapMinutes,
+        underDailyCap: capKey == null || await _underDailyCap(capKey, maxPerDay),
+        sinceSessionStart: sessionRule ? DateTime.now().difference(AdGate.sessionStart) : null,
+        warmupMinutes: c.interstitialWarmupMinutes,
       );
       if (!ok) return;
     }

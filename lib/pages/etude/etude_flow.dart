@@ -46,7 +46,7 @@ class _UnlockSheetState extends State<_UnlockSheet> with EtudeAdBypass {
   void initState() {
     super.initState();
     AdmobService.loadRewarded();
-    AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData);
+    AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData, checked: true); // choisie par la personne
   }
 
   Future<void> _pay() async {
@@ -114,7 +114,7 @@ class _UnlockSheetState extends State<_UnlockSheet> with EtudeAdBypass {
         Navigator.pop(context, true);
       } else {
         setState(() => _busy = false);
-        AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData);
+        AdmobService.warmUpInterstitial(context.read<UserAuthProvider>().loginUserData, checked: true); // choisie par la personne
       }
     } on EtudeException catch (e) {
       if (!mounted) return;

@@ -150,6 +150,18 @@ class ShareService {
     if (code == 'email_unverified') return tr('Confirme ton e-mail pour utiliser cette fonction.');
     if (code == 'rules_outdated') return tr('Les règles ont changé : relis-les et accepte la version actuelle.');
     if (code == 'audience_too_small' || m.contains('audience trop faible')) return tr('Ton audience doit compter au moins 20 personnes (statut, canal, groupes).');
+    if (e is ApiException && e.isNetwork) return tr('Pas de connexion. Vérifie ton internet puis réessaie.');
+    // « Données invalides » : l'API dit QUEL champ est refusé (`details.errors`) ; on donne le message de ce champ au lieu du message général
+    if (code == 'validation_failed' && e is ApiException && e.details['errors'] is Map) {
+      final fields = (e.details['errors'] as Map).keys.map((k) => '$k').toList();
+      bool has(String f) => fields.any((k) => k == f || k.startsWith('$f.'));
+      if (has('whatsapp')) return tr('Ton numéro WhatsApp n\'est pas valide. Écris-le avec l\'indicatif du pays, par exemple +22890123456.');
+      if (has('country')) return tr('Le pays s\'écrit avec 2 lettres, par exemple TG pour le Togo.');
+      if (has('groups')) return tr('Chaque groupe doit avoir un nom et entre 1 et 1 024 membres.');
+      if (has('about')) return tr('Présente ton audience en 20 caractères au moins : qui sont-ils, que partages-tu d\'habitude ?');
+      if (has('rules_version') || has('accept_terms')) return tr('Les règles ont changé : relis-les et accepte la version actuelle.');
+      if (has('status_audience') || has('telegram_audience') || has('other_audience')) return tr('Ton audience doit compter au moins 20 personnes (statut, canal, groupes).');
+    }
     if (m.contains('whatsapp')) return tr('Ton numéro WhatsApp n\'est pas valide. Écris-le avec l\'indicatif du pays, par exemple +22890123456.');
     if (m.contains('pays') || m.contains('country')) return tr('Le pays s\'écrit avec 2 lettres, par exemple TG pour le Togo.');
     if (m.contains('groupe')) return tr('Chaque groupe doit avoir un nom et entre 1 et 1 024 membres.');

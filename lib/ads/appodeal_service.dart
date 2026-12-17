@@ -92,6 +92,8 @@ class AppodealService {
       // pub montrée aux utilisateurs tant que l'écran admin n'a pas demandé un essai).
       Appodeal.setAutoCache(AppodealAdType.Interstitial, false);
       Appodeal.setAutoCache(AppodealAdType.RewardedVideo, false);
+      // Grand format 300×250 (13/12/2026) : chargé d'avance, il était demandé des dizaines de milliers de fois pour presque aucun affichage.
+      if (mrecOnDemand) Appodeal.setAutoCache(AppodealAdType.MREC, false);
       Appodeal.initialize(
         appKey: key,
         adTypes: [AppodealAdType.Banner, AppodealAdType.MREC, AppodealAdType.Interstitial, AppodealAdType.RewardedVideo],
@@ -108,6 +110,18 @@ class AppodealService {
       debugPrint('[Appodeal] init : $e');
       _started = false;
     }
+  }
+
+  /// Android : le grand format n'est demandé que par un emplacement à l'écran. (iPhone : la vue native charge elle-même sa pub.)
+  static bool get mrecOnDemand => AdConfig.platform == 'android';
+
+  /// Demande un grand format pour un emplacement visible. Retourne `true` s'il est déjà chargé ; sinon l'événement [mrecLoaded] suivra.
+  static Future<bool> requestMrec() async {
+    try {
+      if (await Appodeal.isLoaded(AppodealAdType.MREC)) return true;
+      Appodeal.cache(AppodealAdType.MREC);
+    } catch (_) {}
+    return false;
   }
 
   /// Prépare une pub plein écran à l'avance (ouverture de la galerie de tâches) : elle est prête au toucher d'une offre.

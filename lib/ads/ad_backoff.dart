@@ -41,6 +41,21 @@ class AdBackoff {
 class AdPlan {
   AdPlan._();
 
+  /// Hors fil vidéo : une demande d'avance n'a de sens que si le délai depuis la dernière pub plein écran, le plafond du jour et, le cas
+  /// échéant, le début de session permettent de la montrer (avec une minute de marge).
+  static bool interstitialPreloadUseful({
+    required Duration? sinceLastInterstitial,
+    required int minGapMinutes,
+    required bool underDailyCap,
+    Duration? sinceSessionStart,
+    int warmupMinutes = 0,
+  }) {
+    if (!underDailyCap) return false;
+    if (sinceSessionStart != null && sinceSessionStart.inSeconds + 60 < warmupMinutes * 60) return false;
+    if (sinceLastInterstitial != null && sinceLastInterstitial.inSeconds + 60 < minGapMinutes * 60) return false;
+    return true;
+  }
+
   /// La pub plein écran du fil passe toutes les [every] vidéos fermées, pas pendant les [warmupMinutes] premières minutes, pas avant [minGapMinutes] depuis la précédente,
   /// et au plus [capReached] fois par jour. On ne la demande d'avance que si la PROCHAINE fermeture de vidéo peut la montrer (avec une minute de marge).
   static bool interstitialWorthLoading({
