@@ -233,7 +233,7 @@ workflows:
       vars:
         RELEASE_VERSION: "2.2.0+45"   # version iPhone en ligne (2.2.5 pas encore validée par Apple)
       flutter: stable
-      xcode: latest
+      xcode: 26.6   # Xcode de la release 2.2.0 (« latest » = 27.2 recompile les images : Shorebird refuse le patch)
       cocoapods: default
       groups:
         - shorebird
