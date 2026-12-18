@@ -230,6 +230,8 @@ workflows:
     name: iOS Shorebird Patch
     max_build_duration: 60
     environment:
+      vars:
+        RELEASE_VERSION: "2.2.0+45"   # version iPhone en ligne (2.2.5 pas encore validée par Apple)
       flutter: stable
       xcode: latest
       cocoapods: default
