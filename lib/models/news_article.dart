@@ -29,7 +29,7 @@ class NewsAgentInfo {
   /// Identifiant du compte de l'agent (Users/{id}).
   String get userId => 'news_agent_$key';
 
-  /// Domaine couvert, tel que le serveur l'écrit sur les articles (« politique » pour AfroPolitik, « musique » pour AfroBeat).
+  /// Domaine couvert, tel que le serveur l'écrit sur les articles (« politique » pour Palabre, « musique » pour LeMaquis).
   String get category {
     switch (key) {
       case 'politik':
@@ -69,14 +69,14 @@ class NewsAgentInfo {
 }
 
 const List<NewsAgentInfo> kNewsAgents = [
-  NewsAgentInfo('sport', 'AfroSport', 'Sport', Icons.sports_soccer_rounded),
-  NewsAgentInfo('politik', 'AfroPolitik', 'Politique', Icons.account_balance_rounded),
-  NewsAgentInfo('culture', 'AfroCulture', 'Culture', Icons.theater_comedy_rounded),
-  NewsAgentInfo('beat', 'AfroBeat', 'Musique', Icons.music_note_rounded),
-  NewsAgentInfo('tech', 'AfroTech', 'Technologie', Icons.memory_rounded),
-  NewsAgentInfo('voyage', 'AfroVoyage', 'Voyage', Icons.flight_takeoff_rounded),
-  NewsAgentInfo('mode', 'AfroMode', 'Mode', Icons.checkroom_rounded),
-  NewsAgentInfo('info', 'AfroInfo', 'Événements', Icons.stars_rounded),
+  NewsAgentInfo('sport', 'CoupFranc', 'Sport', Icons.sports_soccer_rounded),
+  NewsAgentInfo('politik', 'Palabre', 'Politique', Icons.account_balance_rounded),
+  NewsAgentInfo('culture', 'LeGriot', 'Culture', Icons.theater_comedy_rounded),
+  NewsAgentInfo('beat', 'LeMaquis', 'Musique', Icons.music_note_rounded),
+  NewsAgentInfo('tech', 'CyberCafe', 'Technologie', Icons.memory_rounded),
+  NewsAgentInfo('voyage', 'SacADos', 'Voyage', Icons.flight_takeoff_rounded),
+  NewsAgentInfo('mode', 'WaxAppeal', 'Mode', Icons.checkroom_rounded),
+  NewsAgentInfo('info', 'TamTam', 'Événements', Icons.stars_rounded),
 ];
 
 NewsAgentInfo newsAgentOf(String? key) => kNewsAgents.firstWhere((a) => a.key == key, orElse: () => kNewsAgents.first);
