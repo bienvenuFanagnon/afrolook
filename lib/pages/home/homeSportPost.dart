@@ -2806,7 +2806,7 @@ class _HomeSportPostPageState extends State<HomeSportPostPage>
         contentWidgets.add(const OfferwallFeedCard(key: ValueKey('offerwall_card_sport_2'), slot: 5));
       }
 
-      // Actualités sportives (AfroSport) : après le 3e post puis tous les 5 posts (3e, 8e, 13e…), un article différent à chaque carte ;
+      // Actualités sportives (CoupFranc) : après le 3e post puis tous les 5 posts (3e, 8e, 13e…), un article différent à chaque carte ;
       // au 3e post, l'article passe AVANT la carte du quiz (page Sport : le sport d'abord)
       // (décision du propriétaire, 04/12/2026 ; avant : tous les 10 dès le 6e) ; invisible tant que AppConfig/news.feedEnabled n'est pas actif
       if (i == 2 || (i > 2 && (i - 2) % 5 == 0)) {
