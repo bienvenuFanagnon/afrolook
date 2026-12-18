@@ -6,7 +6,6 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      groups:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
