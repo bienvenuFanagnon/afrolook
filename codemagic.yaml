@@ -7,7 +7,6 @@ workflows:
       xcode: latest
       cocoapods: default
       groups:
-        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
@@ -15,13 +14,14 @@ workflows:
       app_store_connect: Afrolook
     scripts:
       - name: Token client Meta
-        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt ; il vient de la variable FACEBOOK_CLIENT_TOKEN (groupe « meta »)
+        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt. Facultatif (décision du 18/12/2026, mesure Meta non utilisée pour l'instant) :
+        # s'il manque, la version iPhone est construite sans lui (les événements Meta ne partent pas de l'iPhone) ; pour l'activer, créer le groupe « meta » avec FACEBOOK_CLIENT_TOKEN et le remettre dans `groups`.
         script: |
-          if [ -z "$FACEBOOK_CLIENT_TOKEN" ]; then
-            echo "Variable FACEBOOK_CLIENT_TOKEN absente : créez-la dans Codemagic (groupe « meta »)"
-            exit 1
+          if [ -n "$FACEBOOK_CLIENT_TOKEN" ]; then
+            /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
+          else
+            echo "FACEBOOK_CLIENT_TOKEN absente : version construite sans Token client Meta (facultatif)"
           fi
-          /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
       - name: Disable Flutter Swift Package Manager
         script: flutter config --no-enable-swift-package-manager
       - name: Get Flutter packages
@@ -173,7 +173,6 @@ workflows:
       cocoapods: default
       groups:
         - shorebird
-        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
@@ -181,13 +180,14 @@ workflows:
       app_store_connect: Afrolook
     scripts:
       - name: Token client Meta
-        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt ; il vient de la variable FACEBOOK_CLIENT_TOKEN (groupe « meta »)
+        # SDK Meta (04/12/2026) : le Token client n'est pas dans le dépôt. Facultatif (décision du 18/12/2026, mesure Meta non utilisée pour l'instant) :
+        # s'il manque, la version iPhone est construite sans lui (les événements Meta ne partent pas de l'iPhone) ; pour l'activer, créer le groupe « meta » avec FACEBOOK_CLIENT_TOKEN et le remettre dans `groups`.
         script: |
-          if [ -z "$FACEBOOK_CLIENT_TOKEN" ]; then
-            echo "Variable FACEBOOK_CLIENT_TOKEN absente : créez-la dans Codemagic (groupe « meta »)"
-            exit 1
+          if [ -n "$FACEBOOK_CLIENT_TOKEN" ]; then
+            /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
+          else
+            echo "FACEBOOK_CLIENT_TOKEN absente : version construite sans Token client Meta (facultatif)"
           fi
-          /usr/libexec/PlistBuddy -c "Set :FacebookClientToken $FACEBOOK_CLIENT_TOKEN" ios/Runner/Info.plist
       - name: Installer Shorebird
         script: |
           curl --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/shorebirdtech/install/main/install.sh -sSf | bash
@@ -254,7 +254,6 @@ workflows:
       cocoapods: default
       groups:
         - shorebird
-        - meta
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.afrotok.afrotok
