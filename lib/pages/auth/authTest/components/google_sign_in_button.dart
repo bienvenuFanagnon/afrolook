@@ -11,22 +11,27 @@ import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 class GoogleAuthFlow {
   GoogleAuthFlow._();
 
+  /// Suite commune à Google et Apple une fois Firebase connecté : profil existant → connexion directe, sinon création du profil.
+  static Future<bool> finish(BuildContext context, User user) async {
+    final navigator = Navigator.of(context);
+    if (await GoogleAuthService.hasProfile(user.uid)) {
+      await SessionUserFirebaseService.saveUserSession(user.uid);
+      await SessionUserFirebaseService.updateLastActive();
+      navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SplashChargement()), (r) => false);
+      return true;
+    }
+    navigator.push(MaterialPageRoute(builder: (_) => SignUpScreen(googleUser: user)));
+    return true;
+  }
+
   /// Retourne `true` si une navigation a été lancée (connexion ou création de profil).
   static Future<bool> start(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
     try {
       final cred = await GoogleAuthService.signIn();
       final user = cred?.user;
       if (user == null) return false; // annulé
-      if (await GoogleAuthService.hasProfile(user.uid)) {
-        await SessionUserFirebaseService.saveUserSession(user.uid);
-        await SessionUserFirebaseService.updateLastActive();
-        navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SplashChargement()), (r) => false);
-        return true;
-      }
-      navigator.push(MaterialPageRoute(builder: (_) => SignUpScreen(googleUser: user)));
-      return true;
+      return await finish(context, user);
     } catch (e) {
       debugPrint('Connexion Google : $e');
       final msg = GoogleAuthService.messageFor(e);

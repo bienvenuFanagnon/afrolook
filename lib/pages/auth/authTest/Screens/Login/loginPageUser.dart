@@ -1,5 +1,7 @@
 ﻿
+import 'package:afrotok/pages/auth/authTest/components/apple_sign_in_button.dart';
 import 'package:afrotok/pages/auth/authTest/components/google_sign_in_button.dart';
+import 'package:afrotok/services/auth/apple_auth_service.dart';
 import 'package:afrotok/services/auth/google_auth_service.dart';
 import 'package:afrotok/services/auth/auth_email_service.dart';
 import 'package:afrotok/widgets/language_selector.dart';
@@ -660,7 +662,11 @@ class _LoginPageUserState extends State<LoginPageUser> {
         ),
         SizedBox(height: 20),
 
-        // Connexion / inscription avec Google
+        // Connexion / inscription avec Apple (iPhone) puis Google
+        if (AppleAuthService.isAvailable) ...[
+          const AppleSignInButton(),
+          SizedBox(height: 12),
+        ],
         if (GoogleAuthService.isAvailable) ...[
           const GoogleSignInButton(),
           SizedBox(height: 12),

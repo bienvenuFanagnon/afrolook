@@ -15,14 +15,9 @@ class GoogleAuthService {
 
   static final GoogleSignIn _google = GoogleSignIn(scopes: const ['email']);
 
-  /// Le bouton Google n'est pas proposé sur iPhone : la règle 4.8 de l'App Store impose « Se connecter avec Apple »
-  /// (ou équivalent) dès qu'une connexion par un service tiers existe. À rouvrir quand Apple sera ajouté
-  /// (voir docs/AUTH_EMAILS_GOOGLE.md). Android et web gardent le bouton.
-  static bool get isAvailable {
-    if (kIsWeb) return true;
-    if (defaultTargetPlatform == TargetPlatform.iOS) return false;
-    return true;
-  }
+  /// Google est proposé partout. Sur iPhone, la règle 4.8 de l'App Store impose « Se connecter avec Apple » dès qu'une
+  /// connexion par un service tiers existe : le bouton Apple ([AppleAuthService]) l'accompagne donc toujours sur iPhone.
+  static bool get isAvailable => true;
 
   /// Ouvre le choix du compte Google puis connecte Firebase. Retourne `null` si la personne annule.
   static Future<UserCredential?> signIn() async {
