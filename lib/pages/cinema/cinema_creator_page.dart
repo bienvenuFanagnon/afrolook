@@ -9,6 +9,7 @@ import '../../l10n/tr.dart';
 import '../../services/api/cinema_api.dart';
 import '../../services/api/posts_api.dart';
 import '../../theme/app_colors.dart';
+import '../contact.dart';
 import '../user/monetisation.dart';
 import 'cinema_channel_page.dart';
 
@@ -87,7 +88,19 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
         'accept_terms': true, 'accept_review': true, 'accept_payment': true, 'rules_version': '${_me?['rules_version'] ?? '1'}',
       });
       await _load();
-      if (mounted) _toast(context.tr('Demande envoyée : notre équipe va l\'étudier.'));
+      if (!mounted) return;
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.tr('Dernière étape : contactez-nous')),
+          content: Text(ctx.tr('Pour faire valider votre profil, contactez-nous.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Plus tard'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Nous contacter'))),
+          ],
+        ),
+      );
+      if (go == true && mounted) _openContact();
     } catch (e) {
       if (mounted) _toast(CinemaApi.message(e));
     } finally {
@@ -109,6 +122,7 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
               child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 32), children: [
                 if (p != null && p['status'] == 'approved') ..._space(c) else if (p != null && p['status'] == 'pending') ...[
                   _notice(c, Icons.lock_clock_rounded, context.tr('Demande en cours d\'étude'), context.tr('Notre équipe regarde votre profil. Vous recevrez une notification dès qu\'il est accepté.')),
+                  ..._contact(c),
                   ..._terms(c),
                 ] else if (p != null && p['status'] == 'suspended') ...[
                   _notice(c, Icons.block_rounded, context.tr('Compte créateur suspendu'), context.tr('Vos vidéos sont hors ligne et votre solde Cinéma est gelé. Motif : {r}', {'r': '${p['status_reason'] ?? ''}'})),
@@ -148,6 +162,15 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
           ])),
       ];
 
+  void _openContact() => Navigator.push(context, MaterialPageRoute(builder: (_) => const ContactPage()));
+
+  /// Règle du 19/12/2026 : un profil n'est validé qu'après un échange avec l'équipe (hors de l'application) ; on conduit vers la page Contact.
+  List<Widget> _contact(AppColors c) => [
+        _notice(c, Icons.support_agent_rounded, context.tr('Contactez-nous pour la validation'), context.tr('Pour faire valider votre profil, contactez-nous.')),
+        OutlinedButton.icon(onPressed: _openContact, icon: const Icon(Icons.support_agent_rounded), label: Text(context.tr('Nous contacter'))),
+        const SizedBox(height: 12),
+      ];
+
   List<Widget> _form(AppColors c) {
     Widget check(bool value, String label, ValueChanged<bool> onChanged) => CheckboxListTile(
           contentPadding: EdgeInsets.zero,
@@ -164,6 +187,7 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       TextField(controller: _whatsapp, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.tr('Numéro WhatsApp'))),
       TextField(controller: _sample, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: context.tr('Lien vers un extrait (https://…)'))),
       const SizedBox(height: 10),
+      ..._contact(c),
       ..._terms(c),
       check(_okTerms, context.tr('J\'accepte les conditions et je m\'engage à les respecter.'), (v) => _okTerms = v),
       check(_okReview, context.tr('Je sais que mes contenus sont vérifiés par les équipes Afrolook, qui peuvent les retirer.'), (v) => _okReview = v),
