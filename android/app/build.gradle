@@ -168,6 +168,11 @@ flutter {
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 dependencies {
+    // PATCH SHOREBIRD SEULEMENT (19/12/2026) : garder les versions de la release ; ne jamais fusionner dans main
+    constraints {
+        implementation('com.facebook.android:facebook-bolts') { version { strictly('19.0.1') } }
+        implementation('com.facebook.android:facebook-core') { version { strictly('19.0.1') } }
+    }
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:33.10.0')
 
