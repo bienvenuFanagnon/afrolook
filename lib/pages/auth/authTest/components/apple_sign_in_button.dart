@@ -1,7 +1,6 @@
 import 'package:afrotok/pages/auth/authTest/components/google_sign_in_button.dart';
 import 'package:afrotok/services/auth/apple_auth_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_vector_icons/flutter_vector_icons.dart';
 
 /// Parcours « Continuer avec Apple » : même suite que Google (profil existant → connexion, sinon création du profil).
 class AppleAuthFlow {
@@ -72,7 +71,7 @@ class _AppleSignInButtonState extends State<AppleSignInButton> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(FontAwesome.apple, size: 22, color: fg),
+                  const SizedBox(width: 22), // patch Android : bouton jamais affiché, glyphe absent de la police de la version installée
                   const SizedBox(width: 12),
                   Text(en ? 'Continue with Apple' : 'Continuer avec Apple', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: fg)),
                 ],
