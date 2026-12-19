@@ -14,8 +14,8 @@ const EN={
 'Écris un commentaire…':'Write a comment…','Mon portefeuille':'My wallet','Pièces gagnées · exemple':'Coins earned · example','pièces':'coins','Cadeaux':'Gifts','Canal privé':'Private channel',
 'Retirer mes gains':'Withdraw my earnings','Virement':'Bank transfer','Annonce':'Ad','Portraits et vidéos pour ta marque':'Portraits and videos for your brand','Visiter le site':'Visit the site',
 'Groupe du quartier':'Neighborhood group','Portraits et vidéos pour ta marque.':'Portraits and videos for your brand.',"Ouvrir l'annonce":'Open the ad','Merci, je regarde tout de suite !':'Thanks, I am looking right now!',
-'Offre du mois chez Kofi Studio.':'Offer of the month at Kofi Studio.','Mes annonces':'My ads','En ligne':'Live','Visiter le site · 14 jours':'Visit the site · 14 days','En validation':'In review',
-'Réserver · 14 jours':'Book · 14 days','Terminée':'Ended','Installer · 14 jours':'Install · 14 days','2 480 vues':'2,480 views','1 946 vues':'1,946 views','+ Nouvelle annonce':'+ New ad',
+'Offre du mois chez Kofi Studio.':'Offer of the month at Kofi Studio.','Mes annonces':'My ads','En ligne':'Live','Visiter le site · 5 jours':'Visit the site · 5 days','En validation':'In review',
+'Réserver · 5 jours':'Book · 5 days','Terminée':'Ended','Installer · 5 jours':'Install · 5 days','2 480 vues':'2,480 views','1 946 vues':'1,946 views','+ Nouvelle annonce':'+ New ad',
 'Publier':'Publish','UN FILM DE @AMINATA_K':'A FILM BY @AMINATA_K','MON ANNÉE':'MY YEAR','Avec':'With','mes amis et ma famille':'my friends and family','Musique':'Music','Piste libre de droits':'Royalty-free track',
 'Un grand merci':'Big thanks','à toute ma communauté':'to my whole community','Fin':'The end','Mon anniversaire':'My birthday','Plus que quelques jours':'Only a few days left','Compte à rebours':'Countdown',
 'J-3':'D-3','Samedi 20 h':'Saturday 8 pm','Compte à rebours : 2 j 4 h':'Countdown: 2 d 4 h','Lieu':'Place',"Place de l'Indépendance, Dakar":'Independence Square, Dakar','Répondre sur WhatsApp':'Reply on WhatsApp',
@@ -24,7 +24,7 @@ const EN={
 'Le fil':'The feed','Les vidéos':'Videos','Les lives':'Lives','Le Studio':'The Studio','Ton post décolle':'Your post is taking off','Cadeau reçu de Koffi':'Gift received from Koffi',
 'Une vidéo qui plaît va plus loin':'A video people like goes further','Awa est en direct':'Awa is live','Une rose offerte':'A rose sent','Modèle « Mon année »':'“My year” template','Filtre appliqué':'Filter applied',
 'Dans le fil Afrolook':'In the Afrolook feed','Partagée sur WhatsApp':'Shared on WhatsApp','Suivie dans ton espace':'Tracked in your space','Visite valide':'Valid visit','Anti-fraude':'Anti-fraud',
-'Partagé sur WhatsApp':'Shared on WhatsApp','Suivi en direct':'Live tracking','Annonce gratuite : 14 jours':'Free ad: 14 days'
+'Partagé sur WhatsApp':'Shared on WhatsApp','Suivi en direct':'Live tracking','Annonce gratuite : 5 jours':'Free ad: 5 days'
 };
 const tr=s=>EN_?(EN[s]||s):s;
 function trNode(n){
@@ -120,9 +120,9 @@ S.wa=()=>`<div class="v-fill" style="background:#ECE5DD"><span class="v-isl"></s
 <div class="v-bub">${im('a_carte')}<p>Offre du mois chez Kofi Studio.</p><span class="v-lk">Ouvrir l'annonce</span></div></div></div>`;
 S.adspace=()=>`<div class="v-fill"><span class="v-isl"></span><div class="v-sb"><b>9:41</b><span>5G ▮</span></div><div class="v-ab"><b>Afrolook Ads</b><span class="v-ico">${ic('bell')}</span></div>
 <div class="v-wal"><h4>Mes annonces</h4>
-<div class="v-ar"><b>Kofi Studio</b><span class="v-st v-ok">En ligne</span><small>Visiter le site · 14 jours</small><span class="v-n">2 480 vues</span></div>
-<div class="v-ar"><b>Festival Afro Beats</b><span class="v-st v-wait">En validation</span><small>Réserver · 14 jours</small><span class="v-n">—</span></div>
-<div class="v-ar"><b>App Taxi Lomé</b><span class="v-st v-end">Terminée</span><small>Installer · 14 jours</small><span class="v-n">1 946 vues</span></div>
+<div class="v-ar"><b>Kofi Studio</b><span class="v-st v-ok">En ligne</span><small>Visiter le site · 5 jours</small><span class="v-n">2 480 vues</span></div>
+<div class="v-ar"><b>Festival Afro Beats</b><span class="v-st v-wait">En validation</span><small>Réserver · 5 jours</small><span class="v-n">—</span></div>
+<div class="v-ar"><b>App Taxi Lomé</b><span class="v-st v-end">Terminée</span><small>Installer · 5 jours</small><span class="v-n">1 946 vues</span></div>
 <div class="v-wbtn">+ Nouvelle annonce</div></div></div>`;
 
 /* ---- Téléphone qui change d'écran ---- */
@@ -135,7 +135,7 @@ const ROT={
  ads:[
   {k:'adfeed',n:'Dans le fil Afrolook',t:[['check','Visite valide'],['shield','Anti-fraude']],c:['a_carte','a_banniere']},
   {k:'wa',n:'Partagée sur WhatsApp',t:[['wa','Partagé sur WhatsApp'],['check','Visite valide']],c:['a_affiche','a_carrousel']},
-  {k:'adspace',n:'Suivie dans ton espace',t:[['eye','Suivi en direct'],['gift','Annonce gratuite : 14 jours']],c:['a_video','a_banniere']}]
+  {k:'adspace',n:'Suivie dans ton espace',t:[['eye','Suivi en direct'],['gift','Annonce gratuite : 5 jours']],c:['a_video','a_banniere']}]
 };
 function initRot(stage){
   const slides=ROT[stage.dataset.rot],scr=stage.querySelector('.v-scr'),cards=[...stage.querySelectorAll('.v-fcard')],toasts=[...stage.querySelectorAll('.v-toast')],dots=stage.querySelector('.v-dots');

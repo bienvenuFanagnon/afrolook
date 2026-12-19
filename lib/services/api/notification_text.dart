@@ -38,7 +38,7 @@ class NotificationText {
   /// ce titre puis le texte, au lieu de « pseudo + phrase » (16/11/2026).
   static bool composedByServer(String? type) {
     final t = (type ?? '').toUpperCase();
-    return const {'NEWPOST', 'REPOST_FEED', 'NEWPOST_GROUP', 'LIVE', 'NEWS'}.contains(t) || t.startsWith('RAPPEL_') || paymentTypes.contains(t);
+    return const {'NEWPOST', 'REPOST_FEED', 'NEWPOST_GROUP', 'LIVE', 'NEWS'}.contains(t) || t.startsWith('RAPPEL_') || t.startsWith('CINEMA_') || paymentTypes.contains(t);
   }
 
   /// Phrase affichée après le pseudo de l'auteur, ou null pour garder le texte envoyé par le serveur.

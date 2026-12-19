@@ -6,7 +6,10 @@ import 'package:afrotok/l10n/tr.dart';
 
 /// Réponse de `POST /posts/{id}/repost` : `{ok, already, reposts_count, shares_count}`.
 class RepostResult {
-  const RepostResult({required this.already, required this.repostsCount, required this.sharesCount});
+  const RepostResult({required this.already, required this.repostsCount, required this.sharesCount, this.comment});
+
+  /// Commentaire enregistré avec la republication (null s'il n'y en a pas).
+  final String? comment;
 
   /// Vrai si la personne avait déjà republié (rien n'est recompté).
   final bool already;
@@ -20,6 +23,7 @@ class RepostResult {
       already: m['already'] == true,
       repostsCount: (m['reposts_count'] as num?)?.toInt() ?? 0,
       sharesCount: (m['shares_count'] as num?)?.toInt() ?? 0,
+      comment: m['comment'] as String?,
     );
   }
 }
@@ -44,12 +48,15 @@ class AdSupportResult {
 
 /// Bloc `reposted_by` d'une publication du fil des abonnements : le plus récent des comptes suivis qui l'ont republiée.
 class RepostedBy {
-  const RepostedBy({required this.id, required this.username, required this.avatarUrl, this.repostedAt});
+  const RepostedBy({required this.id, required this.username, required this.avatarUrl, this.repostedAt, this.comment});
 
   final String id;
   final String username;
   final String avatarUrl;
   final DateTime? repostedAt;
+
+  /// Texte ajouté par la personne qui a republié (facultatif).
+  final String? comment;
 
   /// Null si le bloc est absent ou sans identifiant.
   static RepostedBy? fromJson(dynamic j) {
@@ -59,6 +66,7 @@ class RepostedBy {
       username: '${j['username'] ?? ''}',
       avatarUrl: '${j['avatar_url'] ?? ''}',
       repostedAt: DateTime.tryParse('${j['reposted_at']}'),
+      comment: (j['comment'] is String && (j['comment'] as String).trim().isNotEmpty) ? (j['comment'] as String).trim() : null,
     );
   }
 }
@@ -80,6 +88,7 @@ class PostSocialMessages {
       'cannot_repost_own' => tr('Tu ne peux pas republier ta propre publication.'),
       'not_repostable' => tr('Cette publication ne peut pas être republiée.'),
       'blocked' => tr('Tu ne peux pas republier cette publication.'),
+      'repost_limit' => tr('Tu as atteint la limite de republications pour aujourd\'hui.'),
       'not_found' => tr('Cette publication n\'est plus disponible.'),
       _ => _fallback(e, tr('Impossible de republier pour le moment. Réessaie.')),
     };

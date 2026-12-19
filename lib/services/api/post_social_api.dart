@@ -21,7 +21,11 @@ class PostSocialApi {
 
   /// Republie une publication auprès de mes abonnés. Une seule fois par personne : au second appel, [RepostResult.already] est vrai.
   /// Erreurs : 404 `not_found`, 422 `cannot_repost_own`, 422 `not_repostable`, 403 `blocked`.
-  static Future<RepostResult> repost(String postId) async => RepostResult.fromResponse(await _c.post('/posts/$postId/repost'));
+  /// [comment] : texte personnel facultatif (500 caractères au plus) montré à mes abonnés au-dessus de la publication.
+  static Future<RepostResult> repost(String postId, {String? comment}) async {
+    final c = comment?.trim() ?? '';
+    return RepostResult.fromResponse(await _c.post('/posts/$postId/repost', body: c.isEmpty ? null : {'comment': c}));
+  }
 
   // ── Soutien par publicité ──
 

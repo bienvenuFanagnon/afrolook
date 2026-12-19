@@ -73,7 +73,8 @@ class CinemaApi {
     return (items: _list(r), next: r is Map ? r['next_cursor'] as String? : null);
   }
 
-  static Future<Map<String, dynamic>> comment(String id, String body) async => _map(await _c.post('/cinema/episodes/$id/comments', body: {'body': body}));
+  static Future<Map<String, dynamic>> comment(String id, String body, {String? parentId}) async =>
+      _map(await _c.post('/cinema/episodes/$id/comments', body: {'body': body, if (parentId != null) 'parent_id': parentId}));
 
   static Future<void> deleteComment(String commentId) => _c.delete('/cinema/comments/$commentId');
 
@@ -88,6 +89,70 @@ class CinemaApi {
   static Future<void> visitPing(String visitId, int seconds) => _c.post('/cinema/visits/$visitId/ping', body: {'seconds': seconds});
 
   static Future<void> setNotifications(bool on) => on ? _c.put('/cinema/follow') : _c.delete('/cinema/follow');
+
+  // ── Créateurs (19/12/2026) ──
+
+  /// Profil créateur, conditions à accepter et limites d'envoi.
+  static Future<Map<String, dynamic>> creator(String lang) async => _map(await _c.get('/cinema/creator', query: {'lang': lang}));
+
+  static Future<Map<String, dynamic>> creatorApply(Map<String, dynamic> body) async => _map(await _c.post('/cinema/creator/apply', body: body));
+
+  static Future<List<Map<String, dynamic>>> creatorTitles() async => _list(await _c.get('/cinema/creator/titles'));
+
+  static Future<Map<String, dynamic>> creatorCreateTitle(Map<String, dynamic> body) async => _map(await _c.post('/cinema/creator/titles', body: body));
+
+  static Future<Map<String, dynamic>> creatorCreateEpisode(String titleId, Map<String, dynamic> body) async => _map(await _c.post('/cinema/creator/titles/$titleId/episodes', body: body));
+
+  static Future<void> creatorDeleteEpisode(String id) => _c.delete('/cinema/creator/episodes/$id');
+
+  /// Envoi de la vidéo d'un épisode (lue par morceaux sur téléphone), puis annonce au serveur.
+  static Future<void> creatorUpload(String episodeId, {Uint8List? bytes, String? path, required int size, required String contentType, bool createPost = false, void Function(double)? onProgress}) async {
+    final u = _map(await _c.post('/cinema/creator/episodes/$episodeId/upload-url', body: {'content_type': contentType, 'size': size}));
+    await _put('${u['upload_url']}', contentType: contentType, bytes: bytes, path: path, size: size, onProgress: onProgress);
+    await _c.post('/cinema/creator/episodes/$episodeId/uploaded', body: {'key': u['key'], 'create_post': createPost});
+    onProgress?.call(1);
+  }
+
+  /// Gains Cinéma (null sans profil créateur).
+  static Future<Map<String, dynamic>?> creatorEarnings() async {
+    final r = await _c.get('/cinema/creator/earnings');
+    final d = r is Map ? r['data'] : null;
+    return d is Map ? Map<String, dynamic>.from(d) : null;
+  }
+
+  static Future<Map<String, dynamic>> creatorCash(int amountXof, String key) async => _map(await _c.post('/cinema/creator/earnings/cash', body: {'amount_xof': amountXof, 'key': key}));
+
+  /// Achat en pièces : `scope` = episode ou season.
+  static Future<Map<String, dynamic>> buy(String episodeId, String scope) async => _map(await _c.post('/cinema/episodes/$episodeId/buy', body: {'scope': scope}));
+
+  static Future<void> reportEpisode(String episodeId, String reason) => _c.post('/cinema/episodes/$episodeId/report', body: {'reason': reason});
+
+  static Future<List<Map<String, dynamic>>> adminCreators({String? status}) async => _list(await _c.get('/admin/cinema/creators', query: {if (status != null) 'status': status}));
+
+  static Future<List<Map<String, dynamic>>> adminCreatorEpisodes(String userId) async => _list(await _c.get('/admin/cinema/creators/$userId/episodes'));
+
+  static Future<void> adminDecide(String userId, String decision, {String? reason}) => _c.post('/admin/cinema/creators/$userId/decision', body: {'decision': decision, if (reason != null) 'reason': reason});
+
+  static Future<void> adminBlock(String episodeId, bool blocked, {String? reason}) => _c.post('/admin/cinema/episodes/$episodeId/block', body: {'blocked': blocked, if (reason != null) 'reason': reason});
+
+  static Future<Map<String, dynamic>> adminSettlements() async => _map(await _c.get('/admin/cinema/settlements'));
+
+  static Future<Map<String, dynamic>> adminSettle(String month, int revenueXof, {required bool preview}) async =>
+      _map(await _c.post('/admin/cinema/settlements', body: {'month': month, 'revenue_xof': revenueXof, 'preview': preview}));
+
+  /// Page d'un profil qui publie : `{poster, about, titles}`.
+  static Future<Map<String, dynamic>> channel(String userId) async => _map(await _c.get('/cinema/channels/$userId'));
+
+  /// « Publier sur Afrolook » : publication sur mon compte qui mène à l'épisode (`episode`) ou à la série (`serie`).
+  static Future<bool> sharePost(String type, String id) async => _map(await _c.post('/cinema/share-post', body: {'type': type, 'id': id}))['created'] == true;
+
+  /// Fiche d'un créateur pour l'équipe : profil, gains, mouvements, signalements.
+  static Future<Map<String, dynamic>> adminCreator(String userId) async => _map(await _c.get('/admin/cinema/creators/$userId'));
+
+  /// Tous les encaissements des créateurs et les totaux.
+  static Future<Map<String, dynamic>> adminCashouts() async => _map(await _c.get('/admin/cinema/cashouts'));
+
+  static Future<void> adminCertify(String userId, bool certified) => _c.post('/admin/cinema/creators/$userId/certify', body: {'certified': certified});
 
   // ── Gestion (équipe) ──
 
@@ -173,10 +238,10 @@ class CinemaApi {
 
   /// Envoi d'un fichier (vidéo sans voix, voix off ou sous-titres d'une langue) directement vers le stockage, puis annonce au serveur.
   /// Sur téléphone, [path] : le fichier est lu par morceaux (jamais 300 Mo en mémoire) ; sur le web, [bytes]. [onProgress] reçoit 0 à 1.
-  static Future<Map<String, dynamic>> uploadFile(String episodeId, {required String kind, String? lang, String? label, Uint8List? bytes, String? path, required int size, required String contentType, void Function(double)? onProgress}) async {
+  static Future<Map<String, dynamic>> uploadFile(String episodeId, {required String kind, String? lang, String? label, Uint8List? bytes, String? path, required int size, required String contentType, bool createPost = false, void Function(double)? onProgress}) async {
     final u = _map(await _c.post('/admin/cinema/episodes/$episodeId/upload-url', body: {'kind': kind, if (lang != null) 'lang': lang, 'content_type': contentType, 'size': size}));
     await _put('${u['upload_url']}', contentType: contentType, bytes: bytes, path: path, size: size, onProgress: onProgress);
-    final done = _map(await _c.post('/admin/cinema/episodes/$episodeId/uploaded', body: {'kind': kind, 'key': u['key'], if (lang != null) 'lang': lang, if (label != null) 'label': label}));
+    final done = _map(await _c.post('/admin/cinema/episodes/$episodeId/uploaded', body: {'kind': kind, 'key': u['key'], if (lang != null) 'lang': lang, if (label != null) 'label': label, if (kind == 'video') 'create_post': createPost}));
     onProgress?.call(1);
     return done;
   }

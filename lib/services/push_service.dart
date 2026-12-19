@@ -248,6 +248,15 @@ Future<void> storeNavigationFromPush(Map<String, dynamic> data) async {
     final cid = data['consultation_id']?.toString() ?? '';
     final role = data['role']?.toString() ?? '';
     await nav.storeScreenNavigation(cid.isNotEmpty ? 'consultation:$cid:$role' : 'consultation_home');
+  } else if (type.startsWith('CINEMA_')) {
+    // Cartoon Cinéma : l'épisode (avec le commentaire auquel répondre), ou l'espace créateur
+    final subject = data['subject_id']?.toString() ?? '';
+    final comment = data['comment_id']?.toString() ?? '';
+    if (type == 'CINEMA_CREATOR') {
+      await nav.storeScreenNavigation('cinema_creator');
+    } else {
+      await nav.storeScreenNavigation(subject.isEmpty ? 'cinema' : comment.isEmpty ? 'cinema:$subject' : 'cinema:$subject:$comment');
+    }
   } else if (type == 'NEWS' && hasPost) {
     // article d'actualité : sa page de détail
     await nav.storeScreenNavigation('news:$postId');

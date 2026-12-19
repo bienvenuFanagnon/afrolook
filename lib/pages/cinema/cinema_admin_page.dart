@@ -8,6 +8,8 @@ import '../../services/api/cinema_api.dart';
 import '../../theme/app_colors.dart';
 import '../admin/stats_periods.dart';
 import 'cinema_widgets.dart';
+import 'cinema_channel_page.dart';
+import 'cinema_creators_admin_page.dart';
 
 /// Gestion de Cartoon Cinéma par l'équipe (21/11/2026), dans l'application et dans la version web : séries et films, épisodes, vidéo sans voix,
 /// voix off et sous-titres par langue, accès (gratuit, ou 15 s puis pubs ou Gold), nombres de pubs, sortie programmée, mesures. Chaque bouton n'apparaît qu'avec le droit
@@ -150,6 +152,7 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
         elevation: 0,
         title: const Text('Gestion du cinéma', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
+          if (r.edit || r.delete || r.manage) IconButton(tooltip: 'Créateurs', icon: const Icon(Icons.video_camera_front_rounded), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CinemaCreatorsAdminPage()))),
           if (r.stats) IconButton(tooltip: 'Mesures', icon: const Icon(Icons.insights_rounded), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CinemaStatsPage()))),
         ],
       ),
@@ -381,6 +384,9 @@ class _CinemaEpisodeEditorState extends State<CinemaEpisodeEditor> {
     final Uint8List? bytes = f?.bytes;
     final String? path = kIsWeb ? null : f?.path;
     if (f == null || (bytes == null && path == null)) return;
+    // publication sur le profil Afrolook quand la vidéo sera en ligne
+    final createPost = kind == 'video' && await askCinemaPost(context);
+    if (!mounted) return;
     final size = f.size;
     final ext = (f.extension ?? '').toLowerCase();
     final type = switch (kind) {
@@ -393,7 +399,7 @@ class _CinemaEpisodeEditorState extends State<CinemaEpisodeEditor> {
       _progress = 0;
     });
     try {
-      final out = await CinemaApi.uploadFile('${e['id']}', kind: kind, lang: lang, label: label, bytes: bytes, path: path, size: size, contentType: type, onProgress: (p) => mounted ? setState(() => _progress = p) : null);
+      final out = await CinemaApi.uploadFile('${e['id']}', kind: kind, lang: lang, label: label, bytes: bytes, path: path, size: size, contentType: type, createPost: createPost, onProgress: (p) => mounted ? setState(() => _progress = p) : null);
       setState(() => e = {...e, ...out});
       _toast(kind == 'video' ? 'Vidéo reçue : la préparation des qualités commence (plusieurs minutes).' : 'Fichier reçu : la piste se prépare.');
     } catch (err) {

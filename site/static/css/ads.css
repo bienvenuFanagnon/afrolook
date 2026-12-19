@@ -792,3 +792,5 @@ div.adsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;m
 @media (max-width:1100px){.dx-api{grid-template-columns:1fr}}
 @media (max-width:860px){.dx-in{grid-template-columns:1fr;padding:0 16px}.dx-side{display:none}.dx-cards,.dx-fmts{grid-template-columns:1fr 1fr}}
 @media (max-width:540px){.dx-cards,.dx-fmts{grid-template-columns:1fr}.dparams>div{grid-template-columns:1fr}.dcode-h{flex-wrap:wrap;overflow:visible}.dcode-h .copy{margin:6px 0 6px auto}}
+.rg-media{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.rg-media a{display:block;max-width:100%}.rg-media video,.rg-media img{display:block;max-width:min(100%,280px);max-height:420px;border-radius:14px;border:1px solid var(--line);background:#000}
+.coverrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.coverrow img{display:block;width:120px;height:160px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#000}.coverrow>div{display:grid;gap:6px;justify-items:start}.coverrow label{cursor:pointer}

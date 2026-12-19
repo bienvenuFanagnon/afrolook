@@ -950,7 +950,10 @@ Future<void> _loadCanalData() async {
     final reposterImageUrl = widget.post.reposterImageUrl;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+      Row(
         children: [
           if (reposterImageUrl != null && reposterImageUrl.isNotEmpty)
             ClipOval(
@@ -963,6 +966,13 @@ Future<void> _loadCanalData() async {
           Text(
             tr('@{p} a republié', {'p': reposterPseudo}),
             style: TextStyle(fontSize: 12, color: colors.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+        if ((widget.post).reposterComment != null && (widget.post).reposterComment!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(widget.post.reposterComment!, style: TextStyle(fontSize: 13, color: colors.textPrimary)),
           ),
         ],
       ),

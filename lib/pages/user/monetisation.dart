@@ -23,6 +23,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../l10n/tr.dart';
 import '../../services/currency_service.dart';
 import '../../widgets/offerwall_earnings_card.dart';
+import '../cinema/cinema_earnings_card.dart';
 
 // Barème : config/monetization (MonetizationConfig), partagé avec les Cloud Functions.
 const _tierColors = [0xFF22C55E, 0xFF3B82F6, 0xFFF97316, 0xFFF59E0B, 0xFF94A3B8];
@@ -137,6 +138,7 @@ class _MonetisationPageState extends State<MonetisationPage> {
                 _buildWallet(user, colors),
                 const SizedBox(height: 20),
                 _buildViewEarningsCard(creatorScore, totalViews, creditedViews, colors),
+                CinemaEarningsCard(onCashed: refreshUser),
                 const SizedBox(height: 24),
                 _buildTransactionHeader(colors, t),
                 const SizedBox(height: 10),

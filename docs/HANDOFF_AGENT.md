@@ -35,7 +35,7 @@ Les sessions sont des conteneurs temporaires : **rien de local ne survit**. Au d
 7. **SMTP LWS (e-mails d'Afrolook)** : `functions/.env` (`SMTP_USER`, `SMTP_PASS`), **ignoré par git**. Un clone neuf ne l'a pas : copier `functions/.env.example` et demander les valeurs. **Ne jamais déployer les fonctions Afrolook sans ce fichier** (les e-mails casseraient). Le serveur n'accepte que l'adresse du compte SMTP comme expéditeur. Le port 587 est bloqué depuis les conteneurs : impossible de tester l'envoi d'ici.
 8. **Codemagic** (builds iOS/Android), **Shorebird** (correctifs Dart sans store, `shorebird.yaml`), **Google Play Console** : accès du propriétaire uniquement. Un agent prépare le code et `codemagic.yaml`, le propriétaire lance les builds.
 9. **Compte administrateur du site** : `jorbienvenu@gmail.com` (hub `/admin/`).
-10. **Environnement** : Flutter 3.47 / Dart 3.13 installables dans un dossier temporaire (`flutter pub get`, `flutter analyze`). Pas d'Android SDK : impossible de reproduire un build Android ici. Playwright + Chromium dans `/opt/pw-browsers` pour tester le site (`cd slashatlas/dist && python3 -m http.server 8099`).
+10. **Environnement** : Flutter 3.47 / Dart 3.13 installables dans un dossier temporaire (`flutter pub get`, `flutter analyze`). Pas d'Android SDK : impossible de reproduire un build Android ici. Playwright + Chromium dans `/opt/pw-browsers` pour tester le site (SlashAtlas est dans son propre dossier : `cd ../../SlashAtlas/dist && python3 -m http.server 8099`).
 
 ---
 

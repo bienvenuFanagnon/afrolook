@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../contact.dart';
 
 import '../../l10n/tr.dart';
 import '../../theme/app_colors.dart';
+import 'cinema_creator_page.dart';
 
 /// Éléments communs de Cartoon Cinéma (21/11/2026) : étiquettes, affiches, impressions, formats de nombres et de durées.
 
@@ -198,7 +198,7 @@ class CinemaLogo extends StatelessWidget {
       );
 }
 
-/// Appel aux créateurs (21/11/2026) : films, séries, cartoons mis en ligne et monétisés chez nous ; le bouton ouvre la page de contact.
+/// Appel aux créateurs (21/11/2026) : films, séries, cartoons mis en ligne et monétisés chez nous ; le bouton ouvre l'espace créateur (19/12/2026).
 class CinemaCreatorsCard extends StatelessWidget {
   const CinemaCreatorsCard({super.key});
 
@@ -220,14 +220,14 @@ class CinemaCreatorsCard extends StatelessWidget {
           Expanded(child: Text(context.tr('Vous créez des films, séries ou cartoons ?'), style: TextStyle(color: c.textPrimary, fontSize: 15, fontWeight: FontWeight.w900))),
         ]),
         const SizedBox(height: 8),
-        Text(context.tr('Mettez-les en ligne sur Cartoon Cinéma et gagnez de l\'argent avec vos vues. Contactez-nous pour en parler.'),
+        Text(context.tr('Créez votre profil créateur, publiez vos vidéos sur Cartoon Cinéma et gagnez de l\'argent avec vos vues.'),
             style: TextStyle(color: c.textSecondary, fontSize: 13)),
         const SizedBox(height: 10),
         SizedBox(width: double.infinity, child: FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD400), foregroundColor: const Color(0xFF121212), padding: const EdgeInsets.symmetric(vertical: 12)),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ContactPage())),
-          icon: const Icon(Icons.mail_outline_rounded),
-          label: Text(context.tr('Nous contacter'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CinemaCreatorPage())),
+          icon: const Icon(Icons.video_camera_front_rounded),
+          label: Text(context.tr('Devenir créateur'), style: const TextStyle(fontWeight: FontWeight.w800)),
         )),
       ]),
     );

@@ -5,6 +5,7 @@ import { onRequest } from "firebase-functions/v2/https";
  * le site garde son adresse et ses habitudes, et les opérations passent par l'API (serveur api.afrolookmedia.com).
  *   /v1/...        -> https://api.afrolookmedia.com/v1/...
  *   /ads/api/...   -> https://api.afrolookmedia.com/v1/ads/...   (adresses publiques stables de la régie)
+ *   /share/<type>/<id> -> https://api.afrolookmedia.com/share/... (aperçu des liens partagés et lien profond ; remplace la fonction Firestore sharePostLink)
  *   /p/<code>/     -> https://api.afrolookmedia.com/p/<code>/      (lien suivi de Partage et gagne : page d'aperçu, comptage, redirection ; POST = clic)
  * L'adresse et le pays du VISITEUR (lus dans les en-têtes de Cloudflare) sont transmis dans X-Edge-IP et X-Edge-Country avec un secret partagé (EDGE_SECRET,
  * le même dans functions/.env et dans le .env du serveur de l'API) : sans lui, l'API ne croit jamais ces en-têtes (EdgeClient).
@@ -20,7 +21,7 @@ const SKIP_RESPONSE = new Set(["content-encoding", "content-length", "transfer-e
 export const apiProxy = onRequest({ region: "us-central1", memory: "256MiB", timeoutSeconds: 60, maxInstances: 40, cors: false }, async (req, res) => {
   let path = req.originalUrl || req.url;
   if (path.startsWith("/ads/api/")) path = "/v1/ads/" + path.slice("/ads/api/".length);
-  if (!path.startsWith("/v1/") && !path.startsWith("/p/")) { res.status(404).json({ error: "not_found" }); return; }
+  if (!path.startsWith("/v1/") && !path.startsWith("/p/") && !path.startsWith("/share/")) { res.status(404).json({ error: "not_found" }); return; }
 
   const headers: Record<string, string> = {};
   for (const [k, v] of Object.entries(req.headers)) {

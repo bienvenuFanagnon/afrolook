@@ -7,6 +7,7 @@ import '../../l10n/tr.dart';
 import '../../services/api/cinema_api.dart';
 import '../../theme/app_colors.dart';
 import 'cinema_player_page.dart';
+import 'cinema_channel_page.dart';
 import 'cinema_widgets.dart';
 
 /// Page d'une série ou d'un film de Cartoon Cinéma (21/11/2026) : chiffres visibles par tous (vues, j'aime, commentaires), résumé, saisons et épisodes
@@ -77,6 +78,13 @@ class _CinemaTitlePageState extends State<CinemaTitlePage> {
             expandedHeight: 220,
             backgroundColor: c.surface,
             foregroundColor: Colors.white,
+            actions: [
+              IconButton(
+                tooltip: context.tr('Partager'),
+                icon: const Icon(Icons.share_rounded),
+                onPressed: () => showCinemaShare(context, type: 'serie', id: widget.titleId.trim(), url: '${t['share_url'] ?? ''}', title: '${t['title']}'),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(background: Stack(fit: StackFit.expand, children: [
               CinemaImage(t['banner_url'] as String? ?? t['poster_url'] as String?, radius: 0),
               const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000), Color(0x99000000)]))),
@@ -94,7 +102,9 @@ class _CinemaTitlePageState extends State<CinemaTitlePage> {
                   if (!film) Text(context.tr('{a} épisodes', {'a': eps.length}), style: TextStyle(color: c.textSecondary, fontSize: 12)),
                   if ((t['age_rating'] as String?)?.isNotEmpty == true) Text('${t['age_rating']}', style: TextStyle(color: c.textSecondary, fontSize: 12)),
                 ]),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
+                if (t['poster'] is Map) CinemaPosterBar(poster: Map<String, dynamic>.from(t['poster'] as Map)),
+                const SizedBox(height: 8),
                 Row(children: [
                   _stat(c, cinemaCount((t['views_count'] as num?) ?? 0), context.tr('VUES')),
                   const SizedBox(width: 6),
