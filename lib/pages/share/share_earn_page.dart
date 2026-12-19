@@ -106,6 +106,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
       CenteredContent(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (h.sharersMoreThan > 0) ...[_community(c, h), const SizedBox(height: 8)],
           _profileCard(c, h),
           const SizedBox(height: 8),
           _infoTile(c, h),
@@ -120,6 +121,18 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       ),
     ]);
   }
+
+  /// Combien de personnes partagent déjà sur Afrolook (palier rond, toujours inférieur au vrai nombre).
+  Widget _community(AppColors c, ShareHome h) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(16), border: Border.all(color: c.primary.withOpacity(0.35))),
+        child: Row(children: [
+          Icon(Icons.groups_rounded, color: c.primary, size: 26),
+          const SizedBox(width: 10),
+          Expanded(child: Text(context.tr('Plus de {n} partageurs sur Afrolook', {'n': _n(h.sharersMoreThan)}), style: TextStyle(color: c.textPrimary, fontSize: 15.5, fontWeight: FontWeight.w900))),
+        ]),
+      );
 
   /// Une seule ligne : tout le détail (gains, parrainage, consigne) s'ouvre au toucher dans une fenêtre.
   Widget _infoTile(AppColors c, ShareHome h) => Material(
@@ -362,6 +375,21 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     ]);
   }
 
+  /// Ce que l'annonce cumule avec TOUT LE MONDE : on voit ainsi que d'autres personnes la partagent aussi.
+  Widget _totals(AppColors c, ShareMission m, {double size = 11.5}) {
+    final sharers = m.totalSharers, views = m.totalViews;
+    if (sharers == null || views == null) return const SizedBox.shrink();
+    Widget item(IconData icon, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: size + 3, color: c.textSecondary),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(color: c.textSecondary, fontSize: size, fontWeight: FontWeight.w700)),
+        ]);
+    return Wrap(spacing: 12, runSpacing: 3, children: [
+      item(Icons.group_rounded, sharers == 0 ? context.tr('Sois le premier à partager') : sharers == 1 ? context.tr('1 personne partage') : context.tr('{n} personnes partagent', {'n': _n(sharers)})),
+      item(Icons.visibility_rounded, views == 1 ? context.tr('1 vue au total') : context.tr('{n} vues au total', {'n': _n(views)})),
+    ]);
+  }
+
   /// Résultats de la mission : publication confirmée, personnes qui ont ouvert le lien, clics valides, vues déclarées.
   Widget _results(AppColors c, ShareMission m) {
     final r = m.results!;
@@ -414,6 +442,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
             if (m.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(m.text, style: TextStyle(color: c.textPrimary, fontSize: 14, height: 1.4))),
             const SizedBox(height: 12),
             Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(99)), child: Text(context.tr('+{f} F par clic', {'f': _n(m.fcfaPerClick)}), style: TextStyle(color: c.primary, fontWeight: FontWeight.w800, fontSize: 13))),
+            if (m.totalSharers != null) Padding(padding: const EdgeInsets.only(top: 10), child: _totals(c, m, size: 13)),
             if (m.results != null) _results(c, m),
             _ad(AdSlotKind.detail),
             SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => Navigator.pop(ctx, true), icon: const Icon(Icons.ios_share_rounded, size: 18), label: Text(context.tr('Partager')))),
@@ -469,6 +498,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
                       Flexible(child: Text(context.tr('{n} clics valides', {'n': _n(valid)}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 11.5))),
                     ],
                   ]),
+                  if (m.totalSharers != null) Padding(padding: const EdgeInsets.only(top: 5), child: _totals(c, m)),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, color: c.textSecondary),
