@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/authProvider.dart';
@@ -25,6 +26,14 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
   bool _acceptLoss = false; // renonciation explicite aux soldes restants
   String? _error;
 
+  /// Le mot de passe n'est demandé que pour un compte e-mail ; les comptes Apple et Google se reconfirment sans mot de passe.
+  bool get _needsPassword {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return true;
+    final ids = u.providerData.map((p) => p.providerId);
+    return ids.isEmpty || ids.contains('password');
+  }
+
   @override
   void dispose() {
     _passwordController.dispose();
@@ -36,7 +45,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
       setState(() => _error = context.tr('Veuillez cocher la case de confirmation.'));
       return;
     }
-    if (_passwordController.text.trim().isEmpty) {
+    if (_needsPassword && _passwordController.text.trim().isEmpty) {
       setState(() => _error = context.tr('Entrez votre mot de passe pour confirmer.'));
       return;
     }
@@ -249,40 +258,42 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
 
             const SizedBox(height: 28),
 
+            if (_needsPassword) ...[
             // ── Mot de passe ───────────────────────────────────────────────
-            Text(
-              context.tr('Confirmez avec votre mot de passe'),
-              style: TextStyle(color: colors.textPrimary, fontWeight: FontWeight.w600, fontSize: 15),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _passwordController,
-              obscureText: _obscure,
-              style: TextStyle(color: colors.textPrimary),
-              decoration: InputDecoration(
-                hintText: context.tr('Mot de passe'),
-                hintStyle: TextStyle(color: colors.textSecondary),
-                filled: true,
-                fillColor: colors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: colors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: colors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: colors.danger, width: 1.5),
-                ),
-                prefixIcon: Icon(Icons.lock_outline, color: colors.textSecondary, size: 20),
-                suffixIcon: IconButton(
-                  icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: colors.textSecondary, size: 20),
-                  onPressed: () => setState(() => _obscure = !_obscure),
+              Text(
+                context.tr('Confirmez avec votre mot de passe'),
+                style: TextStyle(color: colors.textPrimary, fontWeight: FontWeight.w600, fontSize: 15),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscure,
+                style: TextStyle(color: colors.textPrimary),
+                decoration: InputDecoration(
+                  hintText: context.tr('Mot de passe'),
+                  hintStyle: TextStyle(color: colors.textSecondary),
+                  filled: true,
+                  fillColor: colors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: colors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: colors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: colors.danger, width: 1.5),
+                  ),
+                  prefixIcon: Icon(Icons.lock_outline, color: colors.textSecondary, size: 20),
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: colors.textSecondary, size: 20),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
                 ),
               ),
-            ),
+            ],
 
             const SizedBox(height: 20),
 

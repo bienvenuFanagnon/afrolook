@@ -16,6 +16,7 @@ import 'tr_card.dart';
 import 'tr_tuto.dart';
 import 'tr_offerwall.dart';
 import 'tr_share.dart';
+import 'tr_creator.dart';
 import 'tr_b2.dart';
 import 'tr_restes.dart';
 import 'tr_audit.dart';
@@ -48,7 +49,7 @@ import 'tr_fetes.dart';
 /// Les dictionnaires sont rangés par zone (tr_menu.dart, tr_money.dart…),
 /// avec pour chaque texte français ses traductions en, es, de, ar, pt, zh, sw.
 /// Repli : langue demandée → anglais → texte français.
-const List<Map<String, Map<String, String>>> _dictionaries = [kTrFetes, kTrModeration, kTrCinema, kTrOfferwall, kTrShare, kTrPromo, kTrMenu, kTrMoney, kTrCanaux, kTrTuto, kTrSocial, kTrRewards, kTrQuiz, kTrQuizChallenge, kTrEtude, kTrDefi, kTrTemplates, kTrCard, kTrB2, kTrRestes, kTrAudit, kTrPartnerTasks, kTrRefonte, kTrLive, kTrExtra, kTrExtra2, kTrExtra3, kTrExtra4, kTrExtra5, kTrCreation, kTrReplies, kTrTexte, kTrAmis, kTrBeaute, kTrVideos, kTrMontage, kTrQuiz2];
+const List<Map<String, Map<String, String>>> _dictionaries = [kTrFetes, kTrModeration, kTrCinema, kTrOfferwall, kTrShare, kTrCreator, kTrPromo, kTrMenu, kTrMoney, kTrCanaux, kTrTuto, kTrSocial, kTrRewards, kTrQuiz, kTrQuizChallenge, kTrEtude, kTrDefi, kTrTemplates, kTrCard, kTrB2, kTrRestes, kTrAudit, kTrPartnerTasks, kTrRefonte, kTrLive, kTrExtra, kTrExtra2, kTrExtra3, kTrExtra4, kTrExtra5, kTrCreation, kTrReplies, kTrTexte, kTrAmis, kTrBeaute, kTrVideos, kTrMontage, kTrQuiz2];
 
 final Map<String, Map<String, String>> _all = {
   for (final d in _dictionaries) ...d,

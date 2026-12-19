@@ -176,6 +176,7 @@ String _legacyTransactionType(String kind, String descriptionKey) {
     case 'withdrawal':
       return 'RETRAIT';
     case 'view_cashout':
+    case 'cinema_cashout':
     case 'shop_sale':
       return 'GAIN';
     case 'shop_payment':
@@ -235,6 +236,10 @@ String _legacyKindLabel(String kind) {
       return tr('Achat de pièces');
     case 'view_cashout':
       return tr('Gains des vues encaissés');
+    case 'cinema_cashout':
+      return tr('Gains du Cinéma encaissés');
+    case 'content_purchase':
+      return tr('Achat de contenu');
     case 'opening':
       return tr("Solde d'ouverture (repris de l'ancien système)");
   }
@@ -293,6 +298,10 @@ String _transactionDescription(String key, Map<String, dynamic> params) {
       return tr('Retrait annulé : remboursement');
     case 'wallet.view_cashout':
       return tr('Gains des vues encaissés');
+    case 'wallet.cinema_cashout':
+      return tr('Gains du Cinéma encaissés');
+    case 'wallet.cinema_purchase':
+      return '${tr('Cinéma : achat')} · ${params['title'] ?? ''}';
     case 'wallet.quiz_hearts':
       return tr('Cœurs du quiz');
     case 'wallet.opening':

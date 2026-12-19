@@ -1,3 +1,4 @@
+import 'package:afrotok/services/auth/apple_auth_service.dart';
 import 'package:afrotok/services/read_meter.dart';
 import 'package:afrotok/services/afrolook_ads_pool.dart';
 import 'package:afrotok/services/api/api_identity.dart';
@@ -169,11 +170,15 @@ Future<bool> changeStateUser({required UserData user, required String state, req
     if (firebaseUser == null) return 'Utilisateur non connecté';
 
     try {
-      // Ré-authentification obligatoire avant suppression Firebase
+      // Ré-authentification obligatoire avant suppression Firebase : mot de passe pour un compte e-mail ;
+      // les comptes Apple et Google n'ont pas de mot de passe (Apple : l'autorisation donnée à l'application est aussi retirée, exigence de l'App Store)
+      final providers = firebaseUser.providerData.map((p) => p.providerId).toSet();
       final email = firebaseUser.email;
-      if (email != null && email.isNotEmpty) {
+      if (providers.contains('password') && email != null && email.isNotEmpty) {
         final credential = EmailAuthProvider.credential(email: email, password: password);
         await firebaseUser.reauthenticateWithCredential(credential);
+      } else if (providers.contains('apple.com')) {
+        await AppleAuthService.reauthenticateAndRevoke();
       }
 
       // Le serveur vérifie les soldes, coupe l'accès et planifie l'effacement (J+15)

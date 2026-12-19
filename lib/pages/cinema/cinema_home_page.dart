@@ -114,13 +114,13 @@ class _CinemaHomePageState extends State<CinemaHomePage> {
             const SizedBox(height: 12),
             Text(ctx.tr('Ne ratez aucun épisode'), textAlign: TextAlign.center, style: TextStyle(color: c.textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
-            Text(ctx.tr('Activez les notifications : vous serez prévenu à chaque nouvel épisode et chaque nouveau film de Cartoon Cinéma.'),
+            Text(ctx.tr('Abonnez-vous à Afrolook : vous serez prévenu à chaque nouvel épisode et film que nous publions. Pour les créateurs, abonnez-vous à leur profil.'),
                 textAlign: TextAlign.center, style: TextStyle(color: c.textSecondary, fontSize: 13)),
             const SizedBox(height: 16),
             SizedBox(width: double.infinity, child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD400), foregroundColor: const Color(0xFF121212), padding: const EdgeInsets.symmetric(vertical: 13)),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(ctx.tr('Activer les notifications'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: Text(ctx.tr('S\'abonner à Afrolook'), style: const TextStyle(fontWeight: FontWeight.w800)),
             )),
             const SizedBox(height: 6),
             SizedBox(width: double.infinity, child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Plus tard'), style: TextStyle(color: c.textSecondary)))),
@@ -136,7 +136,7 @@ class _CinemaHomePageState extends State<CinemaHomePage> {
       await CinemaApi.setNotifications(true);
       if (mounted) {
         setState(() => _data?['notifications_on'] = true);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Notifications activées : vous serez prévenu à chaque nouvel épisode.'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Abonné : vous serez prévenu à chaque nouvelle publication.'))));
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
@@ -167,7 +167,7 @@ class _CinemaHomePageState extends State<CinemaHomePage> {
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CinemaSearchPage())),
           ),
           IconButton(
-            tooltip: context.tr('Notifications'),
+            tooltip: context.tr('S\'abonner à Afrolook'),
             icon: Icon(_data?['notifications_on'] == true ? Icons.notifications_active_rounded : Icons.notifications_none_rounded),
             onPressed: () async {
               if (_data?['notifications_on'] == true) {

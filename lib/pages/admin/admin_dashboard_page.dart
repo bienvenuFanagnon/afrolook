@@ -42,6 +42,7 @@ import '../intro/tutos/tuto_scene_card.dart';
 import '../studio/artist_marketplace.dart';
 import 'community_templates_admin_page.dart';
 import '../cinema/cinema_admin_page.dart';
+import '../cinema/cinema_creators_admin_page.dart';
 
 /// Tableau de bord admin unique (fusion de l'ancien « Tableau de bord » et de l'« ADMIN HUB » / AppData).
 /// Les données se chargent à l'ouverture de la page et via le bouton « Actualiser » uniquement,
@@ -61,6 +62,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _totalUsers = 0;
   int _newUsersToday = 0;
   int _officialPending = 0;
+  int _creatorsPending = 0;
   int _influencerPending = 0;
   int _activeWeek = 0;
   int _moderationPending = 0;
@@ -108,6 +110,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         _stickersPending = n(pending['sticker_packs']);
         _retraitsPending = n(pending['withdrawals']);
         _officialPending = n(pending['official_accounts']);
+        _creatorsPending = n(pending['cinema_creators']);
         _influencerPending = n(pending['influencer_requests']);
         _coinsDeposit = n(money['coins_deposit']);
         _coinsEarned = n(money['coins_earned']);
@@ -229,6 +232,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           () => _push(const AdvertisementManagementPage())),
       _TodoItem(Icons.verified_rounded, 'Comptes officiels à traiter', _officialPending, c.info,
           () => _push(const OfficialAccountsPage())),
+      _TodoItem(Icons.video_camera_front_rounded, 'Créateurs du Cinéma à valider', _creatorsPending, const Color(0xFFE5484D),
+          () => _push(const CinemaCreatorsAdminPage())),
       _TodoItem(Icons.star_rounded, 'Demandes influenceur', _influencerPending, c.supportAccent,
           () => _push(const InfluencerRequestsPage())),
     ].where((i) => i.count > 0).toList();
@@ -416,6 +421,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       _Module(Icons.school_rounded, 'Étude', const Color(0xFF1FAA59), 0, const EtudeAdminPage()),
       _Module(Icons.auto_stories_rounded, 'Contes', const Color(0xFFB07A1F), 0, const ContesAdminPage()),
       _Module(Icons.movie_rounded, 'Cartoon Cinéma', const Color(0xFFE5484D), 0, const CinemaAdminEntry()),
+      _Module(Icons.video_camera_front_rounded, 'Créateurs du Cinéma', const Color(0xFFE5484D), _creatorsPending, const CinemaCreatorsAdminPage()),
       _Module(Icons.newspaper_rounded, 'Actualités', c.info, 0, const NewsAdminPage()),
       _Module(Icons.pie_chart_rounded, 'Commissions', c.primary, 0, const CommissionsAdminPage()),
       _Module(Icons.admin_panel_settings_rounded, 'Équipe', c.danger, 0, const TeamAdminPage()),

@@ -138,7 +138,10 @@
         },
         {
           "source": "/share/**",
-          "function": "sharePostLink"
+          "function": {
+            "functionId": "apiProxy",
+            "region": "us-central1"
+          }
         },
         {
           "source": "/media/**",

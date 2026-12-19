@@ -1,6 +1,0 @@
-dist/
-node_modules/
-functions/node_modules/
-functions/service-account.json
-functions/.env
-static/videos/promo-slashatlas.mp4

@@ -169,6 +169,9 @@ import '../../l10n/tr.dart';
 import '../../widgets/share_app_sheet.dart';
 import '../../services/google_play_iap_service.dart';
 import '../../services/currency_service.dart';
+import '../cinema/cinema_creator_page.dart';
+import '../cinema/cinema_title_page.dart';
+import '../cinema/cinema_player_page.dart';
 
 class MyHomePage extends StatefulWidget {
 
@@ -1279,6 +1282,19 @@ class _MyHomePageState extends State<MyHomePage>
     }
     if (screen == 'consultation_home') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const ConsultationExpertsPage()));
+      return;
+    }
+    // « cinema:<épisode>[:<commentaire>] », « cinema_serie:<titre> », « cinema_creator » (19/12/2026)
+    if (screen != null && screen.startsWith('cinema')) {
+      final parts = screen.split(':');
+      final Widget page = parts.first == 'cinema_creator'
+          ? const CinemaCreatorPage()
+          : parts.first == 'cinema_serie' && parts.length > 1
+              ? CinemaTitlePage(titleId: parts[1])
+              : parts.length > 1
+                  ? CinemaPlayerPage(episodeId: parts[1], replyTo: parts.length > 2 ? parts[2] : null)
+                  : const CinemaHomePage();
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
       return;
     }
     // « news:<identifiant> » : un article d'actualité (notification)

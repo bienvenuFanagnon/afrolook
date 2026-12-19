@@ -115,7 +115,7 @@ const FAQ = [
   ['Faut-il créer un compte Afrolook Ads ?', 'Non. Ton compte Google suffit : pas de mot de passe de plus.'],
   ['Quelles annonces sont acceptées ?', 'Les entreprises, startups, sites web, applications, projets, événements et affiches. Chaque annonce est relue par notre équipe : les contenus trompeurs, illégaux ou choquants sont refusés.'],
   ['Où mon annonce est-elle diffusée ?', 'Automatiquement sur Afrolook, SlashAtlas, Pronoflash et Épargne+, dès qu\'elle est validée.'],
-  ['Combien d\'annonces, et pendant combien de temps ?', 'Tu peux publier 1 annonce gratuite. Elle reste en ligne 2 semaines (14 jours) et n\'est pas renouvelable : pour diffuser davantage, choisis l\'offre Réseau (payante) ou une campagne Partage.'],
+  ['Combien d\'annonces, et pendant combien de temps ?', 'Tu peux publier 1 annonce gratuite. Elle reste en ligne 5 jours et n\'est pas renouvelable : pour diffuser davantage, choisis l\'offre Réseau (payante) ou une campagne Partage.'],
   ['Comment suivre mes résultats ?', 'Ton espace annonceur affiche les vues et les clics de chaque annonce, et tu reçois un e-mail à chaque palier de 100 vues.'],
 ];
 export const adsFaqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -140,7 +140,7 @@ const FAQ_EN = [
   ['Do I need an Afrolook Ads account?', 'No. Your Google account is enough: no extra password.'],
   ['Which ads are accepted?', 'Businesses, startups, websites, apps, projects, events and posters. Every ad is reviewed by our team: misleading, illegal or shocking content is refused.'],
   ['Where is my ad displayed?', 'Automatically on Afrolook, SlashAtlas, Pronoflash and Épargne+, as soon as it is approved.'],
-  ['How many ads, and for how long?', 'You can post 1 free ad. It stays online for 2 weeks (14 days) and cannot be renewed: to keep advertising, choose the Network offer (paid) or a Share campaign.'],
+  ['How many ads, and for how long?', 'You can post 1 free ad. It stays online for 5 days and cannot be renewed: to keep advertising, choose the Network offer (paid) or a Share campaign.'],
 ];
 export const adsFaqLdEn = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ_EN.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 
@@ -153,7 +153,7 @@ export function adsLandingEn(api) {
   <p class="lead">You choose the audience to reach. It is <b>measured by real openings of your link</b>, protected by an anti-fraud system, and the campaign never exceeds your budget. Business, website, app, event: bring in real visits.</p>
   <div class="cta"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Launch a campaign</a><a class="btn btn-line adbig" href="#simulateur">Simulate my audience</a></div>
   <ul class="adh-pts"><li>${ico('check', 18)} Measured audience</li><li>${ico('check', 18)} Valid visits only</li><li>${ico('check', 18)} Anti-fraud</li><li>${ico('check', 18)} Live tracking</li></ul>
-  <a class="adshare" href="#annonces-gratuites"><b>No budget?</b><span>Post a free ad, shown on Afrolook, SlashAtlas, Pronoflash and Épargne+ (3 ads, 14 days each).</span><i>See the free offer →</i></a>
+  <a class="adshare" href="#annonces-gratuites"><b>No budget?</b><span>Post a free ad, shown on Afrolook, SlashAtlas, Pronoflash and Épargne+ (1 ad, 5 days, not renewable).</span><i>See the free offer →</i></a>
  </div>
  <div class="adh-r"><div class="adh-glow"></div><div class="chm-hero">${waPhone('en')}</div>
   <div class="adh-chip c1">${ico('check', 16)} Valid visit</div><div class="adh-chip c2">${ico('shield', 16)} Anti-fraud</div><div class="adh-chip c3">Shared on WhatsApp</div></div>
@@ -168,12 +168,12 @@ ${networkSection('en', ico)}
 
 <section class="adstats"><div class="wrap"><div class="adst-row">
  ${stat(`<span data-aud>${AUDIENCE_EN}</span>`, 'people in the audience', 'across our platforms and our partners\' platforms')}
- ${stat('0 FCFA', 'to advertise', '1 free ad of 14 days, not renewable')}
+ ${stat('0 FCFA', 'to advertise', '1 free ad of 5 days, not renewable')}
  ${stat('4', 'platforms', 'one ad, shown everywhere')}
 </div></div></section>
 
 <section class="adsec" id="annonces-gratuites"><div class="wrap"><span class="kicker">Launch offer · 100% free ads</span><h2 class="h2">No budget? Post a free ad on our platforms.</h2>
-<p class="sub">With your Google account: 1 free ad of 14 days (not renewable), approved by our team, shown automatically on Afrolook, SlashAtlas, Pronoflash and Épargne+, to <span data-aud>${AUDIENCE_EN}</span> people.</p>
+<p class="sub">With your Google account: 1 free ad of 5 days (not renewable), approved by our team, shown automatically on Afrolook, SlashAtlas, Pronoflash and Épargne+, to <span data-aud>${AUDIENCE_EN}</span> people.</p>
 <div class="cta" style="margin:0 0 22px"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Post my free ad</a></div>
 <div class="adp3">
  <article class="adp"><div class="adp-top"><img src="/img/logo.webp" width="46" height="46" alt=""><div><h3>Afrolook</h3><small>The social network of African creators</small></div></div><p>Your ad appears in the feed, between creators' posts. An action button leads to your site, app or WhatsApp.</p></article>
@@ -256,7 +256,7 @@ export function adsLanding(api) {
   <p class="lead">Tu choisis l'audience à atteindre. Elle est <b>mesurée par de vraies ouvertures de ton lien</b>, protégée par un système anti-fraude, et la campagne ne dépasse jamais ton budget. Entreprise, site, application, événement : amène de vraies visites.</p>
   <div class="cta"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Lancer une campagne</a><a class="btn btn-line adbig" href="#simulateur">Simuler mon audience</a></div>
   <ul class="adh-pts"><li>${ico('check', 18)} Audience mesurée</li><li>${ico('check', 18)} Visites valides seulement</li><li>${ico('check', 18)} Anti-fraude</li><li>${ico('check', 18)} Suivi en direct</li></ul>
-  <a class="adshare" href="#annonces-gratuites"><b>Pas de budget ?</b><span>Publie une annonce gratuite, diffusée sur Afrolook, SlashAtlas, Pronoflash et Épargne+ (1 annonce, 14 jours, non renouvelable).</span><i>Voir l'offre gratuite →</i></a>
+  <a class="adshare" href="#annonces-gratuites"><b>Pas de budget ?</b><span>Publie une annonce gratuite, diffusée sur Afrolook, SlashAtlas, Pronoflash et Épargne+ (1 annonce, 5 jours, non renouvelable).</span><i>Voir l'offre gratuite →</i></a>
  </div>
  <div class="adh-r"><div class="adh-glow"></div><div class="chm-hero">${waPhone('fr')}</div>
   <div class="adh-chip c1">${ico('check', 16)} Visite valide</div><div class="adh-chip c2">${ico('shield', 16)} Anti-fraude</div><div class="adh-chip c3">Partagé sur WhatsApp</div></div>
@@ -271,7 +271,7 @@ ${networkSection('fr', ico)}
 
 <section class="adstats"><div class="wrap"><div class="adst-row">
  ${stat(`<span data-aud>${AUDIENCE}</span>`, 'personnes d\'audience', 'sur nos plateformes et celles de nos partenaires')}
- ${stat('0 FCFA', 'pour annoncer', '1 annonce gratuite de 14 jours, non renouvelable')}
+ ${stat('0 FCFA', 'pour annoncer', '1 annonce gratuite de 5 jours, non renouvelable')}
  ${stat('4', 'plateformes', 'une seule annonce, diffusée partout')}
 </div></div></section>
 
@@ -280,7 +280,7 @@ ${networkSection('fr', ico)}
 <div class="adwall" id="adpartners">${PARTNERS.map((p) => `<div class="adpart" title="${p.n}">${p.img ? `<img src="${p.img}" alt="${p.n}" width="56" height="56" loading="lazy">` : `<i class="adp-logo plus">${p.mark}</i>`}<span>${p.n}</span></div>`).join('')}<span id="adpartners-dyn" data-api="${api}/ads/api/partners" data-audience="${api}/ads/api/audience" style="display:contents"></span></div></div></section>
 
 <section class="adsec" id="annonces-gratuites"><div class="wrap"><span class="kicker">Offre de lancement · annonces 100 % gratuites</span><h2 class="h2">Pas de budget ? Publie une annonce gratuite sur nos plateformes.</h2>
-<p class="sub">Avec ton compte Google : 1 annonce gratuite de 14 jours (non renouvelable), validée par notre équipe, diffusée automatiquement sur Afrolook, SlashAtlas, Pronoflash et Épargne+, auprès de <span data-aud>${AUDIENCE}</span> de personnes.</p>
+<p class="sub">Avec ton compte Google : 1 annonce gratuite de 5 jours (non renouvelable), validée par notre équipe, diffusée automatiquement sur Afrolook, SlashAtlas, Pronoflash et Épargne+, auprès de <span data-aud>${AUDIENCE}</span> de personnes.</p>
 <div class="cta" style="margin:0 0 22px"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Publier mon annonce gratuite</a></div>
 <div class="adp3">
  <article class="adp"><div class="adp-top"><img src="/img/logo.webp" width="46" height="46" alt=""><div><h3>Afrolook</h3><small>Réseau social des créateurs africains</small></div></div><p>Ton annonce apparaît dans le fil, entre les publications des créateurs. Un bouton d'action mène vers ton site ou ton application.</p><span class="adp-tag">Dans l'application et sur le web</span></article>
@@ -314,7 +314,7 @@ ${networkSection('fr', ico)}
 <section class="adsec" id="diffuser"><div class="wrap"><span class="kicker">Comment diffuser ?</span><h2 class="h2">Trois façons de diffuser, que tu peux cumuler.</h2>
 <p class="sub">Un seul solde annonceur, une enveloppe par option. Ce qui n'est pas dépensé te revient à la fin de l'annonce, et si notre équipe refuse ton annonce, tu es remboursé en entier.</p>
 <div class="adp3">
- <article class="adp"><div class="adp-top"><i class="adp-logo plus">1</i><div><h3>Gratuit sur nos plateformes</h3><small>Une seule annonce, 14 jours</small></div></div><p>Ton annonce est diffusée sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle n'est pas renouvelable et devient payante dès que tu actives une option.</p><span class="adp-tag">Sans budget</span></article>
+ <article class="adp"><div class="adp-top"><i class="adp-logo plus">1</i><div><h3>Gratuit sur nos plateformes</h3><small>Une seule annonce, 5 jours</small></div></div><p>Ton annonce est diffusée sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle n'est pas renouvelable et devient payante dès que tu actives une option.</p><span class="adp-tag">Sans budget</span></article>
  <article class="adp"><div class="adp-top"><i class="adp-logo plus">2</i><div><h3>Dans Afrolook et chez les partenaires</h3><small>Au prix pour 1 000 vues</small></div></div><p>Tu fixes un budget par option : dans Afrolook, et chez les sites et applications partenaires (bannière, carte, vidéo, plein écran…). Chaque vue valide est comptée par nos serveurs, au prix de son format.</p><span class="adp-tag">Budget au choix</span></article>
  <article class="adp"><div class="adp-top"><i class="adp-logo plus">3</i><div><h3>Partage au clic</h3><small>500 F pour 1 000 personnes</small></div></div><p>Des personnes partagent ton annonce sur WhatsApp, Telegram et Facebook et gagnent à chaque clic valide. Le lien ouvre une page avec le bouton de ton annonce. Tu paies l'audience à atteindre.</p><span class="adp-tag">Audience à atteindre</span></article>
 </div>
@@ -342,12 +342,12 @@ ${formatsSection()}
 <section class="adsec soft"><div class="wrap adtwo">
  <div><span class="kicker">Ton espace annonceur</span><h2 class="h2">Suis tes annonces en direct.</h2>
  <p class="sub">Vues, clics, statut de validation, jours restants : tout se gère dans ton espace, avec ton compte Google.</p>
- <ul class="adlist"><li>${ico('check', 18)} Crée ou arrête une annonce quand tu veux</li><li>${ico('check', 18)} Vois le nombre de vues et de clics, jour après jour</li><li>${ico('check', 18)} Reçois un e-mail à la validation, puis à chaque palier de 100 vues</li><li>${ico('check', 18)} Annonce gratuite : une seule, 14 jours, non renouvelable</li></ul>
+ <ul class="adlist"><li>${ico('check', 18)} Crée ou arrête une annonce quand tu veux</li><li>${ico('check', 18)} Vois le nombre de vues et de clics, jour après jour</li><li>${ico('check', 18)} Reçois un e-mail à la validation, puis à chaque palier de 100 vues</li><li>${ico('check', 18)} Annonce gratuite : une seule, 5 jours, non renouvelable</li></ul>
  <div class="cta"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Ouvrir mon espace</a></div></div>
  <div class="addash"><div class="addash-h"><b>Mes annonces <small class="adcount">Aperçu</small></b><span class="btn btn-primary adsm">+ Nouvelle annonce</span></div>
-  <div class="addash-r"><div><b>Kofi Studio</b><small>Visiter le site · 14 jours</small></div><span class="st ok">En ligne</span><span class="n">${ico('eye', 14)} 2 480</span><span class="n">${ico('click', 14)} 186</span></div>
-  <div class="addash-r"><div><b>Festival Afro Beats</b><small>En savoir plus · 14 jours</small></div><span class="st wait">En validation</span><span class="n">—</span><span class="n">—</span></div>
-  <div class="addash-r"><div><b>App Taxi Lomé</b><small>Télécharger · 14 jours</small></div><span class="st end">Terminée</span><span class="n">${ico('eye', 14)} 1 946</span><span class="n">${ico('click', 14)} 158</span></div>
+  <div class="addash-r"><div><b>Kofi Studio</b><small>Visiter le site · 5 jours</small></div><span class="st ok">En ligne</span><span class="n">${ico('eye', 14)} 2 480</span><span class="n">${ico('click', 14)} 186</span></div>
+  <div class="addash-r"><div><b>Festival Afro Beats</b><small>En savoir plus · 5 jours</small></div><span class="st wait">En validation</span><span class="n">—</span><span class="n">—</span></div>
+  <div class="addash-r"><div><b>App Taxi Lomé</b><small>Télécharger · 5 jours</small></div><span class="st end">Terminée</span><span class="n">${ico('eye', 14)} 1 946</span><span class="n">${ico('click', 14)} 158</span></div>
  </div></div></section>
 
 <section class="adsec"><div class="wrap adcontact">
@@ -380,7 +380,7 @@ export function adsSpace(fbConfig, api) {
 
  <div class="adgate" id="adgate"><div class="adgate-c">${ico('shield', 34)}<h2>Connecte-toi pour annoncer gratuitement</h2>
   <p>Ton compte Google suffit : pas de mot de passe de plus. Tu renseignes ensuite ta marque et ton logo, une seule fois. Nous n'utilisons que ton nom et ton adresse e-mail pour te prévenir quand ton annonce est validée.</p>
-  <button class="btn btn-primary adbig" id="signin" type="button">${G} Continuer avec Google</button><small>Offre de lancement : 1 annonce gratuite de 14 jours, non renouvelable.</small></div></div>
+  <button class="btn btn-primary adbig" id="signin" type="button">${G} Continuer avec Google</button><small>Offre de lancement : 1 annonce gratuite de 5 jours, non renouvelable.</small></div></div>
 
  <div id="adapp" hidden>
   <div class="profban" id="profban" role="status" hidden></div>
@@ -406,6 +406,9 @@ export function adsSpace(fbConfig, api) {
        <button type="button" data-acc="image/gif" data-multi="1"><b>GIF animé</b><small>petite vidéo muette, 4 Mo au plus</small></button>
        <button type="button" data-acc="video/mp4,video/quicktime"><b>Vidéo</b><small>MP4, 50 secondes au plus</small></button>
       </div>
+      <div class="imgtips coverbox" id="f-cover-box" hidden><b>Image d'aperçu de la vidéo</b><small>Les gens la voient avant de lancer la vidéo. Nous en prenons une dans ta vidéo ; tu peux mettre la tienne.</small>
+       <div class="coverrow"><img id="f-cover-img" alt="Image d'aperçu de la vidéo" hidden><div><label class="adlinkbtn" for="f-cover">Choisir une autre image</label><button type="button" class="adlinkbtn" id="f-cover-auto" hidden>Reprendre celle de la vidéo</button></div></div>
+       <input id="f-cover" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="imgtips" data-adsonly><b>Image idéale : carrée, 1080 × 1080 px</b><small>Sujet et texte au centre, gros et lisibles. Ton image s'affiche toujours entière : dans une petite bannière (carré), un rectangle (paysage) ou une carte (portrait), le reste se remplit d'un fond flouté. Évite les images très allongées et le texte minuscule.</small><b id="f-file-tip" class="imgtip" hidden></b>
       <div class="imgex" aria-hidden="true">
         <figure><div class="ex ex-ok"><b>-30 %</b><span>Boutique Kofi</span><u>Commande</u></div><figcaption><i class="y">✓</i> Bon : carré, texte gros au centre</figcaption></figure>

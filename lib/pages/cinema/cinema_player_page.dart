@@ -12,6 +12,7 @@ import '../../services/api/cinema_api.dart';
 import '../../theme/app_colors.dart';
 import '../user/userAbonnementPage.dart';
 import 'cinema_ads.dart';
+import 'cinema_channel_page.dart';
 import 'cinema_end_promo.dart';
 import 'cinema_widgets.dart';
 
@@ -29,9 +30,12 @@ import 'cinema_widgets.dart';
 ///    (annulable) ; après le dernier, la première recommandation. Les épisodes à débloquer restent visibles, avec un cadenas.
 ///  - Impressions (une par personne), commentaires courts, progression envoyée régulièrement (vue comptée à 10 secondes).
 class CinemaPlayerPage extends StatefulWidget {
-  const CinemaPlayerPage({super.key, required this.episodeId});
+  const CinemaPlayerPage({super.key, required this.episodeId, this.replyTo});
 
   final String episodeId;
+
+  /// Commentaire auquel répondre (ouverture depuis une notification).
+  final String? replyTo;
 
   @override
   State<CinemaPlayerPage> createState() => _CinemaPlayerPageState();
@@ -67,7 +71,9 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
   String? _commentsCursor;
   bool _loadingComments = false;
   final _commentCtrl = TextEditingController();
+  final _commentFocus = FocusNode();
   bool _sending = false;
+  Map<String, dynamic>? _replyTo;   // commentaire auquel on répond
 
   @override
   void initState() {
@@ -247,6 +253,46 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
     }
   }
 
+  /// Achat d'un épisode ou d'une saison en pièces : débloque la lecture complète, qui reprend où elle s'était arrêtée.
+  Future<bool> _buy(String scope) async {
+    final c = _video;
+    final at = c != null && c.value.isInitialized ? c.value.position : Duration.zero;
+    try {
+      await CinemaApi.buy(widget.episodeId, scope);
+      final p = await CinemaApi.play(widget.episodeId);
+      _play = p;
+      _locked = false;
+      await _openStream('${p['master_url']}', at: at);
+      _scheduleHide();
+      return true;
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
+      return false;
+    }
+  }
+
+  Future<void> _report() async {
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('Signaler cette vidéo')),
+        content: TextField(controller: reason, maxLength: 300, maxLines: 3, decoration: InputDecoration(labelText: ctx.tr('Que se passe-t-il ?'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Annuler'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Signaler'))),
+        ],
+      ),
+    );
+    if (ok != true || reason.text.trim().length < 3 || !mounted) return;
+    try {
+      await CinemaApi.reportEpisode(widget.episodeId, reason.text.trim());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Merci, notre équipe va regarder.'))));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
+    }
+  }
+
   Future<void> _sendProgress() async {
     final c = _video;
     if (c == null || !c.value.isInitialized) return;
@@ -312,6 +358,7 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
     _video?.removeListener(_onTick);
     _video?.dispose();
     _commentCtrl.dispose();
+    _commentFocus.dispose();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -407,6 +454,27 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
                 icon: Icon(Icons.workspace_premium_rounded, color: c.accentText),
                 label: Text(ctx.tr('Passer à Gold : plus aucune pub')),
               )),
+              if (_play?['creator'] is Map && (_play!['creator'] as Map)['mine'] != true) ...[
+                const SizedBox(height: 10),
+                Text(ctx.tr('Ou achetez en pièces, sans pub et pour toujours. Vous soutenez le créateur.'), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
+                const SizedBox(height: 6),
+                for (final (scope, label, coins) in [
+                  ('episode', ctx.tr('Acheter l\'épisode'), (_play!['creator'] as Map)['episode_coins']),
+                  ('season', ctx.tr('Acheter la saison'), (_play!['creator'] as Map)['season_coins']),
+                ])
+                  SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            setSheet(() => busy = true);
+                            final ok = await _buy(scope);
+                            if (ok && ctx.mounted) return Navigator.pop(ctx);
+                            if (ctx.mounted) setSheet(() => busy = false);
+                          },
+                    icon: const Icon(Icons.shopping_bag_outlined),
+                    label: Text(ctx.tr('{a} · {n} pièces', {'a': label, 'n': coins})),
+                  )),
+              ],
             ]),
           ),
         );
@@ -485,6 +553,9 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
         _comments = more ? [..._comments, ...r.items] : r.items;
         _commentsCursor = r.next;
       });
+      if (!more && widget.replyTo != null && mounted) {
+        setState(() => _replyTo = _comments.where((x) => '${x['id']}' == widget.replyTo).firstOrNull ?? {'id': widget.replyTo});
+      }
     } catch (_) {
     } finally {
       _loadingComments = false;
@@ -496,9 +567,13 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     try {
-      final cm = await CinemaApi.comment(widget.episodeId, text);
+      final to = _replyTo;
+      final cm = await CinemaApi.comment(widget.episodeId, text, parentId: to == null ? null : '${to['id']}');
       _commentCtrl.clear();
-      setState(() => _comments = [cm, ..._comments]);
+      setState(() {
+        _comments = [{...cm, if (to != null) 'reply_to': (to['author'] as Map?)?['username']}, ..._comments];
+        _replyTo = null;
+      });
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
     } finally {
@@ -747,9 +822,17 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
   Widget _commentBar(AppColors c) => Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
         decoration: BoxDecoration(color: c.background, border: Border(top: BorderSide(color: c.border))),
-        child: Row(children: [
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (_replyTo != null)
+            Row(children: [
+              Expanded(child: Text(context.tr('En réponse à @{a}', {'a': (_replyTo!['author'] as Map?)?['username'] ?? '…'}), style: TextStyle(color: c.textSecondary, fontSize: 12))),
+              GestureDetector(onTap: () => setState(() => _replyTo = null), child: Icon(Icons.close_rounded, size: 18, color: c.textSecondary)),
+            ]),
+          Row(children: [
           Expanded(child: TextField(
             controller: _commentCtrl,
+            focusNode: _commentFocus,
+            autofocus: widget.replyTo != null,
             maxLength: 200,
             minLines: 1,
             maxLines: 3,
@@ -767,6 +850,7 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
             ),
           )),
           IconButton(onPressed: _sending ? null : _sendComment, icon: Icon(Icons.send_rounded, color: c.primary)),
+          ]),
         ]),
       );
 
@@ -797,6 +881,17 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
           cinemaAccessTag(context, ep),
         ]),
         if ((ep['synopsis'] as String?)?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${ep['synopsis']}', style: TextStyle(color: c.textSecondary, fontSize: 12.5))),
+        const SizedBox(height: 10),
+        if (ep['poster'] is Map) CinemaPosterBar(poster: Map<String, dynamic>.from(ep['poster'] as Map)),
+        Row(children: [
+          OutlinedButton.icon(
+            onPressed: () => showCinemaShare(context, type: 'episode', id: widget.episodeId.trim(), url: '${ep['share_url'] ?? ''}', title: '${title['title'] ?? ''} · ${ep['name'] ?? ''}'),
+            icon: const Icon(Icons.share_rounded, size: 18),
+            label: Text(context.tr('Partager')),
+          ),
+          const Spacer(),
+          TextButton.icon(onPressed: _report, icon: Icon(Icons.flag_outlined, size: 18, color: c.textSecondary), label: Text(context.tr('Signaler'), style: TextStyle(color: c.textSecondary))),
+        ]),
         const SizedBox(height: 14),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           for (final (kind, icon, color, label) in kCinemaReactions)
@@ -832,7 +927,15 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
                 onLongPress: () => _commentMenu(cm),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('@${(cm['author'] as Map?)?['username'] ?? ''}', style: TextStyle(color: c.textPrimary, fontSize: 12, fontWeight: FontWeight.w800)),
+                  if (cm['reply_to'] != null) Text(context.tr('En réponse à @{a}', {'a': cm['reply_to']}), style: TextStyle(color: c.textSecondary, fontSize: 11)),
                   Text('${cm['body']}', style: TextStyle(color: c.textPrimary, fontSize: 13)),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() => _replyTo = cm);
+                      _commentFocus.requestFocus();
+                    },
+                    child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(context.tr('Répondre'), style: TextStyle(color: c.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w800))),
+                  ),
                 ]),
               )),
               GestureDetector(

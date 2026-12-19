@@ -1,6 +1,8 @@
 import 'package:afrotok/services/read_meter.dart';
 import 'package:afrotok/widgets/language_selector.dart';
+import 'package:afrotok/pages/auth/authTest/components/apple_sign_in_button.dart';
 import 'package:afrotok/pages/auth/authTest/components/google_sign_in_button.dart';
+import 'package:afrotok/services/auth/apple_auth_service.dart';
 import 'package:afrotok/services/auth/google_auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:afrotok/widgets/name_preview.dart';
@@ -147,17 +149,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: primaryGreen.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
         child: Text(
-          'Connecté avec Google (${widget.googleUser!.email ?? ''}). Il ne reste qu’à créer votre profil Afrolook : pas de mot de passe à choisir.',
+          'Connecté avec ${AppleAuthService.isAppleAccount(widget.googleUser) ? 'Apple' : 'Google'} (${widget.googleUser!.email ?? ''}). Il ne reste qu’à créer votre profil Afrolook : pas de mot de passe à choisir.',
           style: TextStyle(fontSize: 13, color: colors.textPrimary),
         ),
       );
     }
-    if (!GoogleAuthService.isAvailable) return const SizedBox.shrink();
+    if (!GoogleAuthService.isAvailable && !AppleAuthService.isAvailable) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         children: [
-          const GoogleSignInButton(),
+          if (AppleAuthService.isAvailable) ...[const AppleSignInButton(), const SizedBox(height: 10)],
+          if (GoogleAuthService.isAvailable) const GoogleSignInButton(),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(child: Divider(color: colors.textSecondary.withOpacity(0.3))),

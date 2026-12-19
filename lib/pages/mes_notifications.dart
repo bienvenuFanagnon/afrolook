@@ -56,6 +56,10 @@ import 'LiveAgora/livesAgora.dart';
 import 'component/showUserDetails.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import 'cinema/cinema_player_page.dart';
+import 'cinema/cinema_home_page.dart';
+import 'cinema/cinema_creator_page.dart';
+import '../services/api/cinema_api.dart';
 
 class MesNotification extends StatefulWidget {
   const MesNotification({super.key});
@@ -378,7 +382,12 @@ class _MesNotificationState extends State<MesNotification> {
         return _buildIconContainer(Icons.favorite, _colors.danger, iconSize);
       case 'COMMENT':
       case 'COMMENTAIRE':
+      case 'CINEMA_COMMENT':
+      case 'CINEMA_REPLY':
         return _buildIconContainer(Icons.comment, _colors.info, iconSize);
+      case 'CINEMA_EPISODE':
+      case 'CINEMA_CREATOR':
+        return _buildIconContainer(Icons.movie_rounded, _colors.warning, iconSize);
       default:
         // MENTION, COMMENT_LIKE, REPOST, SUPPORT, FOLLOW_CANAL, LIKE, REPLY
         final look = NotificationText.look(notification.type);
@@ -555,6 +564,33 @@ class _MesNotificationState extends State<MesNotification> {
   }
 
   /// Page ouverte depuis une notification, puis retour à l'état normal.
+  Future<void> _replyCinema(NotificationData notification) async {
+    final episode = (notification.post_id ?? '').trim();
+    final comment = notification.comment_id;
+    if (episode.isEmpty) return;
+    final text = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('Répondre au commentaire')),
+        content: TextField(controller: text, autofocus: true, maxLength: 200, maxLines: 3, minLines: 1, decoration: InputDecoration(hintText: notification.description)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Annuler'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Répondre'))),
+        ],
+      ),
+    );
+    if (ok != true || text.text.trim().isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = context.tr('Réponse envoyée.');
+    try {
+      await CinemaApi.comment(episode, text.text.trim(), parentId: comment);
+      messenger.showSnackBar(SnackBar(content: Text(sent)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
+    }
+  }
+
   Future<void> _openPage(Widget page) async {
     _hideLoadingOverlay();
     if (!mounted) return;
@@ -623,6 +659,17 @@ class _MesNotificationState extends State<MesNotification> {
           break;
         case 'MUSIC':
           await _openPage(const MusicPage());
+          break;
+        case 'CINEMA_EPISODE':
+        case 'CINEMA_COMMENT':
+        case 'CINEMA_REPLY':
+          // contenu du Cinéma : sa page, avec la réponse prête pour un commentaire
+          await _openPage((notification.post_id ?? '').isEmpty
+              ? const CinemaHomePage()
+              : CinemaPlayerPage(episodeId: notification.post_id!.trim(), replyTo: notification.type == 'CINEMA_EPISODE' ? null : notification.comment_id));
+          break;
+        case 'CINEMA_CREATOR':
+          await _openPage(const CinemaCreatorPage());
           break;
         case 'REPOST':
         case 'VIRAL':
@@ -1301,6 +1348,15 @@ class _MesNotificationState extends State<MesNotification> {
             padding: EdgeInsets.only(top: 4),
             child: Row(
               children: [
+                // commentaire sur une vidéo du Cinéma : répondre sans quitter la page (19/12/2026)
+                if (notification.type == 'CINEMA_COMMENT' || notification.type == 'CINEMA_REPLY')
+                  GestureDetector(
+                    onTap: () => _replyCinema(notification),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Text(context.tr('Répondre'), style: TextStyle(color: _colors.info, fontSize: 12, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
                 if (isCanalNotification)
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),

@@ -1681,6 +1681,7 @@ class Post {
   String? reposterUserId;     // ID de l'utilisateur qui a republié
   String? reposterPseudo;     // Pseudo du reposter (stocké pour éviter re-fetch)
   String? reposterImageUrl;   // Avatar du reposter (stocké pour éviter re-fetch)
+  String? reposterComment;    // Commentaire facultatif du reposter (18/12/2026), affiché sous le bandeau « a republié »
   String? originalPostId;     // ID du post original (pour référence)
 
   // ── Score système ────────────────────────────────────────────────────────────
