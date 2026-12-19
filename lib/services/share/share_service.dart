@@ -80,6 +80,8 @@ class ShareService {
           'coinsPerClick': m['gain_coins_per_click'],
           'joined': m['joined'] == true,
           'results': m['results'],
+          'totalSharers': m['total_sharers'],
+          'totalViews': m['total_views'],
         },
     ];
     final coins = items.isEmpty ? 0.0 : ((items.first['coinsPerClick'] as num?)?.toDouble() ?? 0);
@@ -96,6 +98,7 @@ class ShareService {
       'expectedCtr': cfg['expected_ctr'] ?? 0.02,
       'retainedAudience': p is Map ? (p['retained_audience'] ?? 0) : 0,
       'items': items,
+      'sharersMoreThan': missions['sharers_more_than'],
       'me': {
         'pendingFcfa': ((earn['held_coins'] as num?) ?? 0) / 2.5,
         'blockedCoins': earn['blocked_coins'] ?? 0,
@@ -204,6 +207,10 @@ class ShareMission {
   /// Gain par clic valide en FCFA (2,5 pièces = 1 F).
   double get fcfaPerClick => coinsPerClick / 2.5;
 
+  /// Totaux de tout le monde sur cette annonce (null avec un serveur qui ne les envoie pas encore : rien n'est affiché).
+  int? get totalSharers => (json['totalSharers'] as num?)?.toInt();
+  int? get totalViews => (json['totalViews'] as num?)?.toInt();
+
   /// Résultats du partageur sur cette mission (null s'il n'a pas encore partagé) : ouvertures du lien, clics valides, vues déclarées, publication prouvée.
   Map<String, dynamic>? get results => json['results'] is Map ? Map<String, dynamic>.from(json['results'] as Map) : null;
 }
@@ -231,6 +238,7 @@ class ShareHome {
     required this.enabled, required this.status, required this.perClickFcfa, required this.coinsPerClick, required this.dailyCapFcfa, required this.holdHours,
     required this.sponsorPct, required this.expectedCtr, required this.retained, required this.todayFcfa, required this.pendingFcfa, required this.paidCoins,
     required this.validClicks, required this.missions, required this.profile, required this.rulesVersion, required this.rules, this.blockedCoins = 0, this.blockedReasons = const [],
+    this.sharersMoreThan = 0,
   });
 
   factory ShareHome.fromJson(Map<String, dynamic> list, Map<String, dynamic> prof) {
@@ -248,6 +256,7 @@ class ShareHome {
       sponsorPct: n(list['sponsorPct']).toInt(),
       expectedCtr: n(list['expectedCtr']).toDouble(),
       retained: n(list['retainedAudience']).toInt(),
+      sharersMoreThan: n(list['sharersMoreThan']).toInt(),
       todayFcfa: n(me['todayFcfa']).toDouble(),
       pendingFcfa: n(me['pendingFcfa']).toDouble(),
       blockedCoins: n(me['blockedCoins']).toInt(),
@@ -268,6 +277,8 @@ class ShareHome {
       );
 
   final bool enabled;
+  /// « Plus de N partageurs » sur l'application (palier rond envoyé par le serveur ; 0 = rien à afficher).
+  final int sharersMoreThan;
   final String status; // none, pending, active, refused, suspended
   final double perClickFcfa;
   final double coinsPerClick;

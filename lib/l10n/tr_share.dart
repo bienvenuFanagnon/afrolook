@@ -127,4 +127,10 @@ const Map<String, Map<String, String>> kTrShare = {
   'Gains, parrainage et consigne': {'en': 'Earnings, referrals and rules'},
   'environ {f} F par clic valide, jusqu\'à {m} F par jour · parrainage +{p} % · seuls les clics valides sont payés': {'en': 'about {f} F per valid click, up to {m} F a day · referrals +{p} % · only valid clicks are paid'},
   'Consigne': {'en': 'Rules'},
+  'Sois le premier à partager': {'en': 'Be the first to share', 'es': 'Sé el primero en compartir', 'de': 'Teile als Erste', 'ar': 'كن أول من يشارك', 'pt': 'Seja o primeiro a partilhar', 'zh': '成为第一个分享的人', 'sw': 'Kuwa wa kwanza kushiriki'},
+  '1 personne partage': {'en': '1 person is sharing', 'es': '1 persona comparte', 'de': '1 Person teilt', 'ar': 'شخص واحد يشارك', 'pt': '1 pessoa partilha', 'zh': '1人正在分享', 'sw': 'Mtu 1 anashiriki'},
+  '{n} personnes partagent': {'en': '{n} people are sharing', 'es': '{n} personas comparten', 'de': '{n} Personen teilen', 'ar': '{n} أشخاص يشاركون', 'pt': '{n} pessoas partilham', 'zh': '{n}人正在分享', 'sw': 'Watu {n} wanashiriki'},
+  '1 vue au total': {'en': '1 view in total', 'es': '1 vista en total', 'de': '1 Aufruf insgesamt', 'ar': 'مشاهدة واحدة في المجموع', 'pt': '1 visualização no total', 'zh': '共1次浏览', 'sw': 'Mtazamo 1 kwa jumla'},
+  '{n} vues au total': {'en': '{n} views in total', 'es': '{n} vistas en total', 'de': '{n} Aufrufe insgesamt', 'ar': '{n} مشاهدة في المجموع', 'pt': '{n} visualizações no total', 'zh': '共{n}次浏览', 'sw': 'Mitazamo {n} kwa jumla'},
+  'Plus de {n} partageurs sur Afrolook': {'en': 'More than {n} sharers on Afrolook', 'es': 'Más de {n} personas comparten en Afrolook', 'de': 'Mehr als {n} Teilende auf Afrolook', 'ar': 'أكثر من {n} مشارك على Afrolook', 'pt': 'Mais de {n} partilhadores no Afrolook', 'zh': 'Afrolook上已有超过{n}位分享者', 'sw': 'Zaidi ya washiriki {n} kwenye Afrolook'},
 };
