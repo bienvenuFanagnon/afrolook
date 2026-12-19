@@ -89,4 +89,7 @@ const Map<String, Map<String, String>> kTrCreator = {
   'Votre solde Cinéma est gelé.': {'en': 'Your Cinema balance is frozen.'},
   'Encaissement à partir de {n} F': {'en': 'Cash out from {n} F'},
   'Mon espace créateur': {'en': 'My creator space'},
+  'Contactez-nous pour la validation': {'en': 'Contact us to get validated'},
+  'Pour faire valider votre profil, contactez-nous.': {'en': 'To get your profile approved, contact us.'},
+  'Dernière étape : contactez-nous': {'en': 'Last step: contact us'},
 };
