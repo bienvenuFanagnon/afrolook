@@ -120,7 +120,7 @@ Future<void> showCinemaShare(BuildContext context, {required String type, requir
           );
       return SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          line(Icons.post_add_rounded, ctx.tr('Publier sur Afrolook'), () async => toast(await CinemaApi.sharePost(type, id) ? posted : already)),
+          line(Icons.library_add_rounded, ctx.tr('Publier sur Afrolook'), () async => toast(await CinemaApi.sharePost(type, id) ? posted : already)),
           line(Icons.share_rounded, ctx.tr('Partager le lien'), () => Share.share('$text\n$url')),
           line(Icons.link_rounded, ctx.tr('Copier le lien'), () async {
             await Clipboard.setData(ClipboardData(text: url));
