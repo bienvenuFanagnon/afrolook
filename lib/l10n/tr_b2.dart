@@ -1,6 +1,8 @@
 // Traductions du lot B2 de l'API (republication, soutien par pub, notifications, épisodes de séries, codes promo, groupes, blocage par l'équipe).
 // Ce dictionnaire est lu EN DERNIER (voir tr.dart) : ses entrées complètent ou remplacent celles, incomplètes, des autres fichiers.
 const Map<String, Map<String, String>> kTrB2 = {
+  'Ajoute ton commentaire (facultatif)': {'en': 'Add your comment (optional)', 'es': 'Añade tu comentario (opcional)', 'de': 'Füge deinen Kommentar hinzu (optional)', 'ar': 'أضف تعليقك (اختياري)', 'pt': 'Adicione seu comentário (opcional)', 'zh': '添加你的评论（可选）', 'sw': 'Ongeza maoni yako (si lazima)'},
+  'Tu as atteint la limite de republications pour aujourd\'hui.': {'en': 'You have reached today\'s repost limit.', 'es': 'Has alcanzado el límite de republicaciones de hoy.', 'de': 'Du hast das Limit für Reposts von heute erreicht.', 'ar': 'لقد بلغت حدّ إعادة النشر لهذا اليوم.', 'pt': 'Você atingiu o limite de republicações de hoje.', 'zh': '你已达到今天的转发上限。', 'sw': 'Umefikia kikomo cha kuchapisha tena cha leo.'},
   '@{p} a republié': {'en': '@{p} reposted', 'es': '@{p} ha republicado', 'de': '@{p} hat repostet', 'ar': '@{p} أعاد النشر', 'pt': '@{p} republicou', 'zh': '@{p} 转发了', 'sw': '@{p} amechapisha tena'},
   'Republier': {'en': 'Repost', 'es': 'Republicar', 'de': 'Reposten', 'ar': 'إعادة النشر', 'pt': 'Republicar', 'zh': '转发', 'sw': 'Chapisha tena'},
   'Abonnés de canal': {'en': 'Channel followers', 'es': 'Seguidores del canal', 'de': 'Kanal-Follower', 'ar': 'متابعو القناة', 'pt': 'Seguidores do canal', 'zh': '频道关注者', 'sw': 'Wafuasi wa kituo'},

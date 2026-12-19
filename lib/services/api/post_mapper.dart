@@ -90,7 +90,8 @@ Post postFromApi(Map<String, dynamic> j) {
       ..isRepost = true
       ..reposterUserId = by.id
       ..reposterPseudo = by.username
-      ..reposterImageUrl = by.avatarUrl.isEmpty ? null : by.avatarUrl;
+      ..reposterImageUrl = by.avatarUrl.isEmpty ? null : by.avatarUrl
+      ..reposterComment = by.comment;
   }
   final sound = j['sound'];
   if (sound is Map) {

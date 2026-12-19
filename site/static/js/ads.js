@@ -849,7 +849,8 @@ async function initSpace() {
         const draw = () => {
           const b = [];
           if (['pending', 'active', 'paused', 'ended'].includes(c.status)) b.push(h('button', { class: 'btn adsm' + (c.budgetState === 'ok' ? ' btn-line' : ''), type: 'button', text: 'Ajouter du budget', onclick: topUp }));
-          if (['pending', 'active', 'paused'].includes(c.status)) b.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => ask('Arrêter la diffusion ? La campagne ne sera plus proposée aux partageurs. Ce qui a déjà été diffusé n’est pas remboursé.', 'Oui, arrêter', act('adsShareCampaignStop', 'Campagne arrêtée.')) }));
+          if (['pending', 'active', 'paused'].includes(c.status)) b.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => ask('Arrêter la diffusion ? Les liens déjà partagés afficheront « Campagne terminée ». Aucun remboursement : vous pourrez relancer la campagne sur le budget restant.', 'Oui, arrêter', act('adsShareCampaignStop', 'Campagne arrêtée.')) }));
+          if (c.canResume) b.push(h('button', { class: 'btn adsm', type: 'button', text: 'Relancer la diffusion', onclick: () => ask('Relancer la diffusion sur le budget restant ? Rien de plus n’est débité.', 'Oui, relancer', act('adsShareCampaignResume', 'Campagne relancée.')) }));
           b.push(h('button', { class: 'btn adsm adred-o', type: 'button', text: 'Supprimer', onclick: () => ask('Supprimer cette campagne ? Elle sera retirée de ta liste et de la diffusion. Aucun remboursement n’est possible.', 'Oui, supprimer', act('adsShareCampaignDelete', 'Campagne supprimée.')) }));
           zone.replaceChildren(...b);
         };

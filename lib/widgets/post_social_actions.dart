@@ -26,6 +26,29 @@ class PostSocialActions {
 
   // ── Republier ──
 
+  /// Demande le commentaire facultatif (500 caractères au plus). Renvoie null si la personne annule, une chaîne vide si elle republie sans texte.
+  static Future<String?> _askComment(BuildContext context) {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Republier')),
+        content: TextField(
+          controller: controller,
+          maxLength: 500,
+          maxLines: 4,
+          minLines: 2,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: tr('Ajoute ton commentaire (facultatif)')),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(tr('Annuler'))),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(controller.text.trim()), child: Text(tr('Republier'))),
+        ],
+      ),
+    );
+  }
+
   /// Republie [post] auprès de mes abonnés. Renvoie vrai si la republication existe (nouvelle ou déjà faite).
   /// [onDone] est appelé après une republication réussie (pour rafraîchir le compteur de l'écran).
   static Future<bool> repost(BuildContext context, Post post, {required String? myId, VoidCallback? onDone}) async {
@@ -40,8 +63,11 @@ class PostSocialActions {
       _say(context, tr('Tu as déjà republié cette publication.'));
       return true;
     }
+    // Commentaire facultatif, comme sur LinkedIn : null = la personne a renoncé à republier
+    final comment = await _askComment(context);
+    if (comment == null) return false;
     try {
-      final r = await PostSocialApi.repost(id);
+      final r = await PostSocialApi.repost(id, comment: comment);
       // Déjà republiée avant : la personne est déjà dans le compteur (entrée vide), on la nomme sans compter deux fois.
       final slot = r.already ? post.users_republier_id!.indexOf('') : -1;
       if (slot >= 0) {

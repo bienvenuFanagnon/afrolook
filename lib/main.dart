@@ -370,6 +370,12 @@ class _MyAppState extends State<MyApp> {
       case 'article':
         await NavigationCacheService().storeArticleNavigation();
         break;
+      case 'episode': // épisode du Cinéma partagé (19/12/2026)
+        await NavigationCacheService().storeScreenNavigation('cinema:$id');
+        break;
+      case 'serie':
+        await NavigationCacheService().storeScreenNavigation('cinema_serie:$id');
+        break;
       case 'news': // article d'actualité partagé : ouvre sa page de détail
         await NavigationCacheService().storeScreenNavigation('news:$id');
         break;

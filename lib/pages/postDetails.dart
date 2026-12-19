@@ -108,6 +108,7 @@ import 'package:afrotok/widgets/post_coins_earned.dart';
 import '../utils/platform_guard.dart';
 import '../l10n/tr.dart';
 import 'news/news_detail_page.dart';
+import 'cinema/cinema_channel_page.dart';
 
 // Couleurs migrées vers AppColors (_colors.*) dans _DetailsPostState
 
@@ -1493,6 +1494,14 @@ class _DetailsPostState extends State<DetailsPost>
     // Écouter les mises à jour des suggestions pour forcer un rebuild quand elles chargent
     postProvider.addListener(_onSuggestionsUpdated);
 
+    // publication d'un épisode ou d'une série du Cinéma : on ouvre directement la vidéo (19/12/2026)
+    final cinema = cinemaPageForLink(widget.post.urlLink);
+    if (cinema != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => cinema));
+      });
+    }
+
     // Marquer le post comme vu (Tier 1) si l'utilisateur l'ouvre consciemment
     final _pid = widget.post.id;
     if (_pid != null &&
@@ -1603,7 +1612,10 @@ class _DetailsPostState extends State<DetailsPost>
     final reposterImageUrl = post.reposterImageUrl;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+      Row(
         children: [
           if (reposterImageUrl != null && reposterImageUrl.isNotEmpty)
             ClipOval(
@@ -1619,6 +1631,13 @@ class _DetailsPostState extends State<DetailsPost>
           Text(
             tr('@{p} a republié', {'p': reposterPseudo}),
             style: TextStyle(fontSize: 12, color: _colors.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+        if ((post).reposterComment != null && (post).reposterComment!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(post.reposterComment!, style: TextStyle(fontSize: 13, color: _colors.textPrimary)),
           ),
         ],
       ),
