@@ -172,6 +172,7 @@ import '../../services/currency_service.dart';
 import '../cinema/cinema_creator_page.dart';
 import '../cinema/cinema_title_page.dart';
 import '../cinema/cinema_player_page.dart';
+import '../../widgets/share_promo_sheet.dart';
 
 class MyHomePage extends StatefulWidget {
 
@@ -1036,7 +1037,9 @@ class _MyHomePageState extends State<MyHomePage>
         while (mounted && GreetingService.isShowing) {
           await Future.delayed(const Duration(seconds: 1));
         }
-        if (mounted) CardEvents.maybeShow(context);
+        if (mounted) await CardEvents.maybeShow(context);
+        // campagnes récentes à partager pour gagner (de temps en temps, après les autres fenêtres)
+        if (mounted) await SharePromo.maybeShow(context);
       });
       // Web : retour de la page de paiement par carte → annonce du résultat (pièces créditées ou paiement échoué)
       if (kIsWeb) {

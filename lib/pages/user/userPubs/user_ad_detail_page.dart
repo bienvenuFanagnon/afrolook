@@ -1,4 +1,5 @@
-﻿import 'package:afrotok/services/ad_config_service.dart';
+﻿import '../../../l10n/tr.dart';
+import 'package:afrotok/services/ad_config_service.dart';
 import 'package:afrotok/services/api/boosts_api.dart';
 import 'package:afrotok/services/api/compte_api.dart';
 import 'package:afrotok/services/coin_checkout.dart';
@@ -71,7 +72,9 @@ class _UserAdDetailPageState extends State<UserAdDetailPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Supprimer la publicité ?'),
-        content: const Text('La publicité s\'arrête et disparaît de ta liste. Les pièces déjà payées ne sont pas remboursées. Ta publication reste publiée.'),
+        content: Text(_ad?['status'] == 'pending'
+            ? ctx.tr('La publicité n\'est pas encore validée : tes pièces te sont rendues. Ta publication reste publiée.')
+            : ctx.tr('La publicité s\'arrête et disparaît de ta liste. Les pièces déjà payées ne sont pas remboursées. Ta publication reste publiée.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Supprimer')),

@@ -229,7 +229,7 @@ class _AdvertisementManagementPageState extends State<AdvertisementManagementPag
         backgroundColor: c.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Supprimer cette publicité ?', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.bold)),
-        content: Text('Action irréversible. Seule la publicité est supprimée : l\'élément relié (post, profil, canal ou groupe) reste en place. Aucun remboursement.', style: TextStyle(color: c.textSecondary)),
+        content: Text('Action irréversible. Seule la publicité est supprimée : l\'élément relié (post, profil, canal ou groupe) reste en place. La personne récupère ses pièces (toutes si elle n\'était pas validée, sinon pour le temps restant).', style: TextStyle(color: c.textSecondary)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Annuler', style: TextStyle(color: c.textSecondary))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white), child: const Text('Supprimer')),
