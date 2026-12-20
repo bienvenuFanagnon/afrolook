@@ -144,7 +144,12 @@ class CinemaApi {
   static Future<Map<String, dynamic>> channel(String userId) async => _map(await _c.get('/cinema/channels/$userId'));
 
   /// « Publier sur Afrolook » : publication sur mon compte qui mène à l'épisode (`episode`) ou à la série (`serie`).
-  static Future<bool> sharePost(String type, String id) async => _map(await _c.post('/cinema/share-post', body: {'type': type, 'id': id}))['created'] == true;
+  /// [start] : début (en secondes) de l'extrait vidéo de 15 s joint à la publication ; le serveur découpe la vidéo, d'où le délai long.
+  static Future<bool> sharePost(String type, String id, {int? start}) async =>
+      _map(await _c.post('/cinema/share-post', body: {'type': type, 'id': id, if (start != null) 'start': start}, longJob: start != null))['created'] == true;
+
+  /// Avant de publier : déjà fait ? de quel épisode vient l'extrait et jusqu'où il peut commencer.
+  static Future<Map<String, dynamic>> shareOptions(String type, String id) async => _map(await _c.get('/cinema/share-options', query: {'type': type, 'id': id}));
 
   /// Fiche d'un créateur pour l'équipe : profil, gains, mouvements, signalements.
   static Future<Map<String, dynamic>> adminCreator(String userId) async => _map(await _c.get('/admin/cinema/creators/$userId'));

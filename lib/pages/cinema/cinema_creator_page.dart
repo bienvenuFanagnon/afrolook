@@ -1,3 +1,5 @@
+import '../../widgets/busy_dialog.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -29,6 +31,10 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
   String? _busy;
   double _progress = 0;
   bool _sending = false;
+  Timer? _refresh;   // tant qu'une vidéo se prépare, la page se met à jour toute seule
+
+  /// Vrai tant que la vidéo envoyée n'est ni en ligne ni en échec.
+  bool _preparing(Map e) => e['has_source'] == true && e['blocked'] != true && e['status'] != 'ready' && e['status'] != 'failed';
 
   final _name = TextEditingController();
   final _about = TextEditingController();
@@ -38,6 +44,12 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
   bool _okTerms = false, _okReview = false, _okPayment = false;
 
   Map<String, dynamic>? get _profile => _me?['profile'] is Map ? Map<String, dynamic>.from(_me!['profile'] as Map) : null;
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -51,6 +63,8 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       final approved = me['profile'] is Map && (me['profile'] as Map)['status'] == 'approved';
       final titles = approved ? await CinemaApi.creatorTitles() : const <Map<String, dynamic>>[];
       if (!mounted) return;
+      _refresh?.cancel();
+      if (titles.any((t) => ((t['episodes'] as List?) ?? const []).whereType<Map>().any(_preparing))) _refresh = Timer(const Duration(seconds: 15), _load);
       final p = me['profile'] is Map ? me['profile'] as Map : null;
       if (p != null && _name.text.isEmpty) {
         _name.text = '${p['display_name'] ?? ''}';
@@ -254,7 +268,15 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
   Widget _episodeRow(AppColors c, Map<String, dynamic> e, bool film) => ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(context.tr('Saison {s} · Ép. {n} · {t}', {'s': '${e['season']}', 'n': '${e['number']}', 't': '${e['name']}'}), style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700)),
-        subtitle: Text(_state(e), style: TextStyle(color: e['blocked'] == true ? c.danger : c.textSecondary, fontSize: 12)),
+        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            if (_preparing(e)) ...[SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: c.primary)), const SizedBox(width: 6)],
+            Expanded(child: Text(_state(e), style: TextStyle(color: e['blocked'] == true ? c.danger : c.textSecondary, fontSize: 12))),
+          ]),
+          if (e['post'] == 'pending' && e['blocked'] != true)
+            Text(context.tr('Publication sur votre profil en préparation : elle apparaîtra quelques heures après la mise en ligne.'), style: TextStyle(color: c.accentText, fontSize: 11.5)),
+          if (e['post'] == 'done') Text(context.tr('Publication créée sur votre profil.'), style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
+        ]),
         trailing: Wrap(children: [
           if (e['has_source'] != true || e['status'] == 'failed') TextButton(onPressed: _busy == null ? () => _upload('${e['id']}', film) : null, child: Text(context.tr('Envoyer'))),
           IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: _busy == null ? () => _delete('${e['id']}') : null),
@@ -285,7 +307,9 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
     );
     if (ok != true || name.text.trim().isEmpty || !mounted) return;
     try {
-      final e = await CinemaApi.creatorCreateEpisode('${t['id']}', {'name': name.text.trim(), 'season': int.tryParse(season.text.trim()) ?? 1});
+      final body = {'name': name.text.trim(), 'season': int.tryParse(season.text.trim()) ?? 1};
+      final e = await withBusyDialog(context, context.tr('Création de l\'épisode…'), (_) => CinemaApi.creatorCreateEpisode('${t['id']}', body));
+      if (!mounted) return;
       await _upload('${e['id']}', t['kind'] == 'film');
     } catch (err) {
       if (mounted) _toast(CinemaApi.message(err));
@@ -316,7 +340,7 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       _toast(context.tr('Vidéo trop lourde : {n} Mo au maximum.', {'n': '$max'}));
       return;
     }
-    final seconds = path == null ? null : await _duration(path);
+    final seconds = path == null ? null : await withBusyDialog(context, context.tr('Lecture de la vidéo…'), (_) => _duration(path));
     if (!mounted) return;
     if (seconds != null && seconds < (film ? _minFilm : _minEpisode)) {
       _toast(film
@@ -333,7 +357,16 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       _progress = 0;
     });
     try {
-      await CinemaApi.creatorUpload(episodeId, bytes: f.bytes, path: path, size: f.size, contentType: type, createPost: createPost, onProgress: (v) => mounted ? setState(() => _progress = v) : null);
+      final sending = context.tr('Envoi de la vidéo…');
+      final checking = context.tr('Vérification de la vidéo…');
+      await withBusyDialog(context, sending, hideLabel: context.tr('Masquer'), (update) => CinemaApi.creatorUpload(episodeId, bytes: f.bytes, path: path, size: f.size, contentType: type, createPost: createPost, onProgress: (v) {
+            if (v < 1) {
+              update(sending, v);
+            } else {
+              update(checking);
+            }
+            if (mounted) setState(() => _progress = v);
+          }));
       if (mounted) _toast(context.tr('Vidéo reçue : elle sera en ligne après sa préparation (plusieurs minutes).'));
     } catch (e) {
       if (mounted) _toast(CinemaApi.message(e));
@@ -358,7 +391,8 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
     );
     if (ok != true) return;
     try {
-      await CinemaApi.creatorDeleteEpisode(episodeId);
+      if (!mounted) return;
+      await withBusyDialog(context, context.tr('Suppression…'), (_) => CinemaApi.creatorDeleteEpisode(episodeId));
     } catch (e) {
       if (mounted) _toast(CinemaApi.message(e));
     }
@@ -436,9 +470,9 @@ class _CreatorTitleFormState extends State<_CreatorTitleForm> {
         TextField(controller: _synopsis, maxLines: 3, maxLength: 2000, decoration: InputDecoration(labelText: context.tr('Résumé'))),
         TextField(controller: _genre, maxLength: 60, decoration: InputDecoration(labelText: context.tr('Genre (comédie, aventure…)'))),
         const SizedBox(height: 6),
-        OutlinedButton.icon(onPressed: _busy ? null : _pickPoster, icon: Icon(_poster == null ? Icons.image_outlined : Icons.check_circle_rounded), label: Text(_poster == null ? context.tr('Choisir l\'affiche (image verticale)') : context.tr('Affiche choisie'))),
+        OutlinedButton.icon(onPressed: _busy ? null : _pickPoster, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(_poster == null ? Icons.image_outlined : Icons.check_circle_rounded), label: Text(_poster == null ? context.tr('Choisir l\'affiche (image verticale)') : context.tr('Affiche choisie'))),
         const SizedBox(height: 8),
-        FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? context.tr('Envoi…') : context.tr('Créer'))),
+        FilledButton(onPressed: _busy ? null : _save, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.tr('Créer'))),
       ])),
     );
   }

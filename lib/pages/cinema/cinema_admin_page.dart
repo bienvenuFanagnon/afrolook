@@ -1,3 +1,4 @@
+import '../../widgets/busy_dialog.dart';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -128,11 +129,13 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
     );
     if (ok != true) return;
     try {
-      final e = await CinemaApi.createEpisode('${t['id']}', {
+      if (!mounted) return;
+      final body = {
         'name': ctrl.text.trim().isEmpty ? (t['kind'] == 'film' ? '${t['title']}' : 'Épisode') : ctrl.text.trim(),
         if (int.tryParse(seasonCtrl.text) != null) 'season': int.parse(seasonCtrl.text),
         if (int.tryParse(numCtrl.text) != null) 'number': int.parse(numCtrl.text),
-      });
+      };
+      final e = await withBusyDialog(context, 'Création de l\'épisode…', (_) => CinemaApi.createEpisode('${t['id']}', body));
       if (!mounted) return;
       await Navigator.push(context, MaterialPageRoute(builder: (_) => CinemaEpisodeEditor(episode: e, rights: r)));
       _load();
@@ -399,7 +402,15 @@ class _CinemaEpisodeEditorState extends State<CinemaEpisodeEditor> {
       _progress = 0;
     });
     try {
-      final out = await CinemaApi.uploadFile('${e['id']}', kind: kind, lang: lang, label: label, bytes: bytes, path: path, size: size, contentType: type, createPost: createPost, onProgress: (p) => mounted ? setState(() => _progress = p) : null);
+      final sending = kind == 'video' ? 'Envoi de la vidéo…' : 'Envoi du fichier…';
+      final out = await withBusyDialog(context, sending, hideLabel: 'Masquer', (update) => CinemaApi.uploadFile('${e['id']}', kind: kind, lang: lang, label: label, bytes: bytes, path: path, size: size, contentType: type, createPost: createPost, onProgress: (p) {
+            if (p < 1) {
+              update(sending, p);
+            } else {
+              update('Vérification du fichier…');
+            }
+            if (mounted) setState(() => _progress = p);
+          }));
       setState(() => e = {...e, ...out});
       _toast(kind == 'video' ? 'Vidéo reçue : la préparation des qualités commence (plusieurs minutes).' : 'Fichier reçu : la piste se prépare.');
     } catch (err) {
