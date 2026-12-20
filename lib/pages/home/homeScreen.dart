@@ -169,6 +169,7 @@ import '../../l10n/tr.dart';
 import '../../widgets/share_app_sheet.dart';
 import '../../services/google_play_iap_service.dart';
 import '../../services/currency_service.dart';
+import '../cinema/cinema_channel_page.dart';
 import '../cinema/cinema_creator_page.dart';
 import '../cinema/cinema_title_page.dart';
 import '../cinema/cinema_player_page.dart';
@@ -1369,6 +1370,12 @@ class _MyHomePageState extends State<MyHomePage>
 
 // Implémentations des méthodes de navigation (vous les avez probablement déjà)
   void _navigateToPostWidget(Post post) {
+    // notification d'un partage du Cinéma : la vidéo elle-même
+    final cinema = cinemaPageForNotification(post.urlLink);
+    if (cinema != null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => cinema));
+      return;
+    }
     if (AppLayout.isDesktop(context)) {
       if (post.dataType == PostDataType.VIDEO.name) {
         _setDesktopSection(

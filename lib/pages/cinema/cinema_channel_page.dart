@@ -164,6 +164,9 @@ Widget? cinemaPageForLink(String? url) {
   return m.group(1) == 'serie' ? CinemaTitlePage(titleId: m.group(2)!) : CinemaPlayerPage(episodeId: m.group(2)!);
 }
 
+/// Notification qui parle d'un partage du Cinéma : on va droit à la vidéo (sauf avis de contrôle `POST_…`, qui montre la publication).
+Widget? cinemaPageForNotification(String? url, [String? type]) => (type ?? '').startsWith('POST_') ? null : cinemaPageForLink(url);
+
 /// Question posée à la mise en ligne d'une vidéo : faut-il aussi créer une publication ?
 Future<bool> askCinemaPost(BuildContext context) async {
   final ok = await showDialog<bool>(

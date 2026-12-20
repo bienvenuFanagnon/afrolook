@@ -56,6 +56,7 @@ import 'LiveAgora/livesAgora.dart';
 import 'component/showUserDetails.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import 'cinema/cinema_channel_page.dart';
 import 'cinema/cinema_player_page.dart';
 import 'cinema/cinema_home_page.dart';
 import 'cinema/cinema_creator_page.dart';
@@ -997,9 +998,15 @@ class _MesNotificationState extends State<MesNotification> {
           notification.type == 'COMMENT' ||
           notification.type == 'COMMENTAIRE';
 
+      final cinema = cinemaPageForNotification(post.urlLink, notification.type);
       if (isComment) {
         Navigator.push(context, MaterialPageRoute(
           builder: (_) => PostComments(post: post),
+        )).then((_) => setState(() => _isHandlingNotification = false));
+      } else if (cinema != null) {
+        // partage d'un épisode ou d'une série : la vidéo elle-même, pas la publication
+        Navigator.push(context, MaterialPageRoute(
+          builder: (_) => cinema,
         )).then((_) => setState(() => _isHandlingNotification = false));
       } else if (isVideo) {
         Navigator.push(context, MaterialPageRoute(

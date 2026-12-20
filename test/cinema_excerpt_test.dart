@@ -1,5 +1,8 @@
 import 'package:afrotok/models/model_data.dart';
+import 'package:afrotok/pages/cinema/cinema_channel_page.dart';
 import 'package:afrotok/pages/cinema/cinema_excerpt_page.dart';
+import 'package:afrotok/pages/cinema/cinema_player_page.dart';
+import 'package:afrotok/pages/cinema/cinema_title_page.dart';
 import 'package:afrotok/theme/app_theme.dart';
 import 'package:afrotok/widgets/cinema_post_cta.dart';
 import 'package:flutter/material.dart';
@@ -49,5 +52,13 @@ void main() {
     expect(find.text('Watch the series'), findsOneWidget);
     await t.pumpWidget(app(Column(children: [CinemaPostCta(post: post('https://exemple.com/article'))])));
     expect(find.byType(FilledButton), findsNothing);
+  });
+
+  test('notification d\'un partage : droit à la vidéo, sauf avis de contrôle et publications ordinaires', () {
+    const link = 'https://afrolookmedia.com/share/episode/e1';
+    expect(cinemaPageForNotification(link, 'NEWPOST'), isA<CinemaPlayerPage>());
+    expect(cinemaPageForNotification('https://afrolookmedia.com/share/serie/trio'), isA<CinemaTitlePage>());
+    expect(cinemaPageForNotification(link, 'POST_REFUSED'), isNull);
+    expect(cinemaPageForNotification('https://exemple.com/article', 'NEWPOST'), isNull);
   });
 }
