@@ -1,3 +1,4 @@
+import 'package:afrotok/widgets/cinema_post_cta.dart';
 import 'package:afrotok/services/post_orientation.dart';
 import 'package:afrotok/services/authenticity_watcher.dart';
 import 'package:afrotok/services/watch_tracker.dart';
@@ -2669,6 +2670,7 @@ class _YouTubeVideoCardState extends State<YouTubeVideoCard>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (_isLockedContent) _buildPostContent() else _buildEventBadge(),
+                  CinemaPostCta(post: widget.post),
                   if (widget.post.artistSoundId != null && widget.post.artistSoundId!.isNotEmpty)
                     PostSoundCredit(soundId: widget.post.artistSoundId!, title: widget.post.artistSoundTitle ?? ''),
                     PostTemplateTry(post: widget.post),
@@ -2719,6 +2721,7 @@ class _YouTubeVideoCardState extends State<YouTubeVideoCard>
                         const SizedBox(height: 8),
                       ],
                       _buildVideoContent(),
+                      CinemaPostCta(post: widget.post),
                       if (widget.post.artistSoundId != null && widget.post.artistSoundId!.isNotEmpty)
                         PostSoundCredit(soundId: widget.post.artistSoundId!, title: widget.post.artistSoundTitle ?? ''),
                         PostTemplateTry(post: widget.post),

@@ -1,3 +1,4 @@
+import 'busy_dialog.dart';
 import 'package:afrolook_api_client/afrolook_api_client.dart';
 import 'package:afrotok/ads/rewarded_ads.dart';
 import 'package:afrotok/l10n/tr.dart';
@@ -65,9 +66,9 @@ class PostSocialActions {
     }
     // Commentaire facultatif, comme sur LinkedIn : null = la personne a renoncé à republier
     final comment = await _askComment(context);
-    if (comment == null) return false;
+    if (comment == null || !context.mounted) return false;
     try {
-      final r = await PostSocialApi.repost(id, comment: comment);
+      final r = await withBusyDialog(context, tr('Republication en cours…'), (_) => PostSocialApi.repost(id, comment: comment));
       // Déjà republiée avant : la personne est déjà dans le compteur (entrée vide), on la nomme sans compter deux fois.
       final slot = r.already ? post.users_republier_id!.indexOf('') : -1;
       if (slot >= 0) {

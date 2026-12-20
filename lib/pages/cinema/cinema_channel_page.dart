@@ -1,3 +1,4 @@
+import '../../widgets/busy_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -6,6 +7,7 @@ import '../../l10n/tr.dart';
 import '../../services/api/cinema_api.dart';
 import '../../services/api/users_api.dart';
 import '../../theme/app_colors.dart';
+import 'cinema_excerpt_page.dart';
 import 'cinema_player_page.dart';
 import 'cinema_title_page.dart';
 import 'cinema_widgets.dart';
@@ -94,7 +96,8 @@ class _CinemaPosterBarState extends State<CinemaPosterBar> {
 }
 
 /// Partager un épisode (`episode`) ou une série (`serie`) : publication sur Afrolook, ou lien envoyé ailleurs.
-Future<void> showCinemaShare(BuildContext context, {required String type, required String id, required String url, required String title}) {
+/// [onExcerpt] : appelé avant le choix de l'extrait (le lecteur s'en sert pour se mettre en pause).
+Future<void> showCinemaShare(BuildContext context, {required String type, required String id, required String url, required String title, VoidCallback? onExcerpt}) {
   final c = AppColors.of(context);
   final messenger = ScaffoldMessenger.of(context);
   void toast(String m) => messenger.showSnackBar(SnackBar(content: Text(m)));
@@ -102,6 +105,8 @@ Future<void> showCinemaShare(BuildContext context, {required String type, requir
   final already = context.tr('Vous l\'avez déjà publié.');
   final copied = context.tr('Lien copié.');
   final text = context.tr('À voir sur Cartoon Cinéma : {t}', {'t': title});
+  final publishing = context.tr('Publication sur Afrolook en cours…');
+  final preparing = context.tr('Préparation du partage…');
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: c.surface,
@@ -120,7 +125,27 @@ Future<void> showCinemaShare(BuildContext context, {required String type, requir
           );
       return SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          line(Icons.library_add_rounded, ctx.tr('Publier sur Afrolook'), () async => toast(await CinemaApi.sharePost(type, id) ? posted : already)),
+          line(Icons.library_add_rounded, ctx.tr('Publier sur Afrolook'), () async {
+            final options = await withBusyDialog(context, preparing, (_) => CinemaApi.shareOptions(type, id));
+            if (options['already'] == true) return toast(already);
+            int? start;
+            final episode = options['episode_id'] as String?;
+            if (episode != null) {
+              if (!context.mounted) return;
+              onExcerpt?.call();
+              start = await Navigator.of(context).push<int>(MaterialPageRoute(
+                builder: (_) => CinemaExcerptPage(
+                  episodeId: episode,
+                  maxStart: (options['max_start'] as num?)?.toInt() ?? 0,
+                  seconds: (options['seconds'] as num?)?.toInt() ?? 15,
+                ),
+              ));
+              if (start == null) return;   // retour sans partager
+            }
+            if (!context.mounted) return;
+            final created = await withBusyDialog(context, publishing, (_) => CinemaApi.sharePost(type, id, start: start));
+            toast(created ? posted : already);
+          }),
           line(Icons.share_rounded, ctx.tr('Partager le lien'), () => Share.share('$text\n$url')),
           line(Icons.link_rounded, ctx.tr('Copier le lien'), () async {
             await Clipboard.setData(ClipboardData(text: url));

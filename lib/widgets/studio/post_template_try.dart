@@ -1,6 +1,7 @@
 // « Essayer ce template » sous un post fait avec un template du Studio ou une carte Afrolook (comme sur TikTok) :
 // la personne ouvre le même template, déjà rempli, et publie son propre post.
 
+import '../cinema_post_cta.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -49,8 +50,10 @@ class PostCtaRow extends StatelessWidget {
     if (post.isAdvertisement == true) return const SizedBox.shrink();
     final hasSound = post.artistSoundId != null && post.artistSoundId!.isNotEmpty;
     final hasTemplate = TemplateTry.available(post);
-    if (!hasSound && !hasTemplate) return const SizedBox.shrink();
+    final hasCinema = CinemaPostCta.available(post);
+    if (!hasSound && !hasTemplate && !hasCinema) return const SizedBox.shrink();
     final col = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      if (hasCinema) CinemaPostCta(post: post, dark: dark),
       if (hasSound) PostSoundCredit(soundId: post.artistSoundId!, title: post.artistSoundTitle ?? '', dark: dark),
       if (hasTemplate) PostTemplateTry(post: post, dark: dark),
     ]);

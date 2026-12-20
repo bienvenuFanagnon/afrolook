@@ -137,6 +137,7 @@ const Map<String, Map<String, String>> kTrShare = {
   'Nouvelles campagnes : chaque clic valide sur votre lien est payé. Les premiers à partager en profitent le plus.': {'en': 'New campaigns: every valid click on your link is paid. The first to share benefit the most.'},
   'Partager et gagner': {'en': 'Share and earn'},
   '{n} personnes la partagent déjà': {'en': '{n} people are already sharing it'},
+  '1 personne la partage déjà': {'en': '1 person is already sharing it'},
   'Une fois la publicité validée, aucun remboursement. Tes pièces te sont rendues seulement si elle est refusée, si tu la supprimes avant validation, ou pour le temps restant si notre équipe la retire.': {'en': 'Once your ad is approved there is no refund. Your coins come back only if it is refused, if you delete it before approval, or for the remaining time if our team removes it.'},
   'La publicité n\'est pas encore validée : tes pièces te sont rendues. Ta publication reste publiée.': {'en': 'The ad is not approved yet: your coins come back to you. Your post stays published.'},
   'La publicité s\'arrête et disparaît de ta liste. Les pièces déjà payées ne sont pas remboursées. Ta publication reste publiée.': {'en': 'The ad stops and leaves your list. Coins already paid are not refunded. Your post stays published.'},

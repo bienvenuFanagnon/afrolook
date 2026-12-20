@@ -130,7 +130,7 @@ class SharePromoSheet extends StatelessWidget {
                 Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textPrimary, fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(context.tr('{f} F par clic valide', {'f': _f(i.fcfaPerClick)}), style: TextStyle(color: c.primary, fontSize: 13, fontWeight: FontWeight.w900)),
-                if (i.totalSharers > 0) Text(context.tr('{n} personnes la partagent déjà', {'n': '${i.totalSharers}'}), style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
+                if (i.totalSharers > 0) Text(i.totalSharers == 1 ? context.tr('1 personne la partage déjà') : context.tr('{n} personnes la partagent déjà', {'n': '${i.totalSharers}'}), style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
               ]),
             ),
           ]),

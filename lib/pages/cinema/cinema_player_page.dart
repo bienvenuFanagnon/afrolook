@@ -885,7 +885,7 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
         if (ep['poster'] is Map) CinemaPosterBar(poster: Map<String, dynamic>.from(ep['poster'] as Map)),
         Row(children: [
           OutlinedButton.icon(
-            onPressed: () => showCinemaShare(context, type: 'episode', id: widget.episodeId.trim(), url: '${ep['share_url'] ?? ''}', title: '${title['title'] ?? ''} · ${ep['name'] ?? ''}'),
+            onPressed: () => showCinemaShare(context, onExcerpt: () => _video?.pause(), type: 'episode', id: widget.episodeId.trim(), url: '${ep['share_url'] ?? ''}', title: '${title['title'] ?? ''} · ${ep['name'] ?? ''}'),
             icon: const Icon(Icons.share_rounded, size: 18),
             label: Text(context.tr('Partager')),
           ),

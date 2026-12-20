@@ -1,3 +1,4 @@
+import 'package:afrotok/widgets/cinema_post_cta.dart';
 import 'package:afrotok/widgets/post_menu_sheet.dart';
 import 'package:afrotok/services/api/api_identity.dart';
 import '../../../ads/gold_gate.dart';
@@ -872,6 +873,7 @@ Future<void> _loadCanalData() async {
                       ],
                       if (isLocked && _showCanalLockCta) _buildSubscribeButton(),
                       if (!widget.isAdContext) ...[
+                        CinemaPostCta(post: widget.post),
                         if (widget.post.artistSoundId != null && widget.post.artistSoundId!.isNotEmpty)
                           PostSoundCredit(soundId: widget.post.artistSoundId!, title: widget.post.artistSoundTitle ?? ''),
                           PostTemplateTry(post: widget.post),
