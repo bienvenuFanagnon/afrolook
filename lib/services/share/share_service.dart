@@ -61,6 +61,9 @@ class ShareService {
     }
   }
 
+  /// Campagnes récentes à mettre en avant (fenêtre de promotion) : ouvertes à tous, avec ou sans profil de partageur.
+  static Future<List<SharePromoItem>> highlights() async => [for (final m in WalletApi.list(await _c.get('/share/highlights'))) SharePromoItem(m)];
+
   static Future<ShareHome> load() async {
     final r = await Future.wait<dynamic>([_c.get('/share/missions'), _c.get('/share/profile'), _c.get('/share/earnings').catchError((_) => <String, dynamic>{} as dynamic)]);
     final missions = r[0] is Map ? Map<String, dynamic>.from(r[0] as Map) : <String, dynamic>{};
@@ -191,6 +194,18 @@ class ShareService {
     if (m.contains('compte')) return accountReason(m, tr) ?? tr('Ton compte ne peut pas faire cette mission pour le moment.');
     return tr('Impossible pour le moment. Réessaie plus tard.');
   }
+}
+
+class SharePromoItem {
+  SharePromoItem(this.json);
+  final Map<String, dynamic> json;
+  String get id => '${json['id']}';
+  String get brand => '${json['brand'] ?? ''}';
+  String get title => '${json['title'] ?? ''}';
+  String get image => '${json['image'] ?? ''}';
+  bool get video => json['video'] == true;
+  double get fcfaPerClick => ((json['coins_per_click'] as num?)?.toDouble() ?? 0) / 2.5;
+  int get totalSharers => (json['total_sharers'] as num?)?.toInt() ?? 0;
 }
 
 class ShareMission {

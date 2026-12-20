@@ -225,8 +225,10 @@ function openDetail(a, opt = {}) {
     const buttons = [];
     if (a.renew === 'free') buttons.push(h('button', { class: 'btn btn-primary adsm', type: 'button', text: 'Renouveler gratuitement', onclick: () => run(opt.onRenew) }));
     if (a.renew === 'paid') buttons.push(h('span', { class: 'adnote', text: 'Limite de prolongations gratuites atteinte : l’offre payante Afrolook Ads arrive bientôt' }));
-    if (a.status === 'validation' || a.status === 'ligne') buttons.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => confirmBox('Arrêter la diffusion ? L\'annonce ne sera plus visible. Tu pourras ensuite la supprimer.', 'Oui, arrêter', opt.onStop) }));
-    buttons.push(h('button', { class: 'btn adsm adred-o', type: 'button', text: 'Supprimer', onclick: () => confirmBox('Supprimer cette annonce ? Elle sera retirée de la diffusion et de ta liste. Elle restera comptée dans tes annonces gratuites.', 'Oui, supprimer', opt.onDelete) }));
+    if (a.canStop || a.status === 'validation' || a.status === 'ligne') buttons.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => confirmBox(a.status === 'validation' ? 'Annuler cette annonce ? Elle n’est pas encore validée : le budget payé revient sur ton solde.' : 'Arrêter la diffusion ? Aucun remboursement. Tu pourras la relancer quand tu veux, sur le budget restant.', 'Oui, arrêter', opt.onStop) }));
+    if (a.canResume) buttons.push(h('button', { class: 'btn btn-primary adsm', type: 'button', text: 'Relancer la diffusion', onclick: () => run(opt.onResume) }));
+    if (a.blocked) buttons.push(h('span', { class: 'adnote', text: 'Bloquée par notre équipe : tu ne peux pas la relancer toi-même.' }));
+    buttons.push(h('button', { class: 'btn adsm adred-o', type: 'button', text: 'Supprimer', onclick: () => confirmBox(a.status === 'validation' ? 'Supprimer cette annonce ? Elle n’est pas encore validée : le budget payé revient sur ton solde.' : 'Supprimer cette annonce ? Elle sera retirée de la diffusion et de ta liste, sans aucun remboursement : le budget restant est perdu. Elle restera comptée dans tes annonces gratuites.', 'Oui, supprimer', opt.onDelete) }));
     zone.append(...buttons);
   }
   if (!dlg.open) dlg.showModal();
@@ -753,7 +755,8 @@ async function initSpace() {
       : 'Ton annonce sera diffusée ' + [d.app.on ? 'dans <b>Afrolook</b>' : '', d.net.on ? 'chez nos <b>sites et applications partenaires</b>' : '', d.sh.on ? 'par le <b>partage au clic</b>' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1') + ' après validation.';
     $('#f-sum-t').textContent = !d.paid ? 'Gratuit' : IS_OFFERED ? 'Offert par l’équipe' : nf(d.total) + ' F';
     $('#f-sum-n').textContent = !d.paid ? 'Une seule annonce gratuite, 5 jours, sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle devient payante dès qu\u2019une option est cochée.'
-      : IS_OFFERED ? 'Offert par l’équipe : rien n’est débité de ton solde.' : 'Débité de ton solde annonceur' + (wal.data ? ' (solde actuel : ' + nf(bal) + ' F)' : '') + '. Ton annonce est diffusée jusqu\u2019à ce que ce budget soit dépensé ; si notre équipe la refuse, tu es remboursé en entier.';
+      : IS_OFFERED ? 'Offert par l’équipe : rien n’est débité de ton solde.' : 'Débité de ton solde annonceur' + (wal.data ? ' (solde actuel : ' + nf(bal) + ' F)' : '') + '. Ton annonce est diffusée jusqu\u2019à ce que ce budget soit dépensé. Une fois validée, aucun remboursement.';
+    $('#f-nr-l').hidden = $('#f-subrow').hidden || !d.paid || IS_OFFERED;
     $('#f-send').textContent = !d.paid ? 'Envoyer pour validation' : IS_OFFERED ? 'Lancer l’annonce' : 'Payer et envoyer';
     $('#f-quota').textContent = !d.paid ? (!st.mine ? 'Validation par notre équipe avant diffusion' : !st.open ? 'L\u2019offre gratuite est terminée.' : st.left ? `${st.left} annonce${st.left > 1 ? 's' : ''} gratuite${st.left > 1 ? 's' : ''} restante${st.left > 1 ? 's' : ''} · validation par notre équipe avant diffusion` : 'Tu as utilisé ton annonce gratuite : coche au moins une option de diffusion.')
       : 'Démarre après validation par notre équipe';
@@ -776,7 +779,7 @@ async function initSpace() {
     step = n;
     $$('.adstep').forEach((e) => { e.hidden = Number(e.dataset.step) !== n; });
     $$('#f-steps span').forEach((x, i) => { x.classList.toggle('on', i + 1 === n); x.classList.toggle('done', i + 1 < n); });
-    $('#f-prev').hidden = n === 1; $('#f-next').hidden = n === 4; $('#f-subrow').hidden = n !== 4;
+    $('#f-prev').hidden = n === 1; $('#f-next').hidden = n === 4; $('#f-subrow').hidden = n !== 4; $('#f-nr-l').hidden = n !== 4 || !diffusion().paid || IS_OFFERED;
     if (n === 4) refreshMode(); else $('#f-need').hidden = true;
     $('#f-steps').scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
@@ -848,10 +851,12 @@ async function initSpace() {
         };
         const draw = () => {
           const b = [];
-          if (['pending', 'active', 'paused', 'ended'].includes(c.status)) b.push(h('button', { class: 'btn adsm' + (c.budgetState === 'ok' ? ' btn-line' : ''), type: 'button', text: 'Ajouter du budget', onclick: topUp }));
-          if (['pending', 'active', 'paused'].includes(c.status)) b.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => ask('Arrêter la diffusion ? Les liens déjà partagés afficheront « Campagne terminée ». Aucun remboursement : vous pourrez relancer la campagne sur le budget restant.', 'Oui, arrêter', act('adsShareCampaignStop', 'Campagne arrêtée.')) }));
+          if (['pending', 'active', 'ended'].includes(c.status) && !(c.refundedXof > 0)) b.push(h('button', { class: 'btn adsm' + (c.budgetState === 'ok' ? ' btn-line' : ''), type: 'button', text: 'Ajouter du budget', onclick: topUp }));
+          if (['pending', 'active'].includes(c.status)) b.push(h('button', { class: 'btn btn-line adsm', type: 'button', text: 'Arrêter la diffusion', onclick: () => ask(c.status === 'pending' ? 'Annuler cette campagne ? Elle n’est pas encore validée : le prix payé revient sur ton solde.' : 'Arrêter la diffusion ? Les liens déjà partagés afficheront « Campagne terminée ». Aucun remboursement : vous pourrez relancer la campagne sur le budget restant.', 'Oui, arrêter', act('adsShareCampaignStop', 'Campagne arrêtée.')) }));
           if (c.canResume) b.push(h('button', { class: 'btn adsm', type: 'button', text: 'Relancer la diffusion', onclick: () => ask('Relancer la diffusion sur le budget restant ? Rien de plus n’est débité.', 'Oui, relancer', act('adsShareCampaignResume', 'Campagne relancée.')) }));
-          b.push(h('button', { class: 'btn adsm adred-o', type: 'button', text: 'Supprimer', onclick: () => ask('Supprimer cette campagne ? Elle sera retirée de ta liste et de la diffusion. Aucun remboursement n’est possible.', 'Oui, supprimer', act('adsShareCampaignDelete', 'Campagne supprimée.')) }));
+          b.push(h('button', { class: 'btn adsm adred-o', type: 'button', text: 'Supprimer', onclick: () => ask(c.status === 'pending' ? 'Supprimer cette campagne ? Elle n’est pas encore validée : le prix payé revient sur ton solde.' : 'Supprimer cette campagne ? Elle sera retirée de ta liste et de la diffusion. Aucun remboursement n’est possible.', 'Oui, supprimer', act('adsShareCampaignDelete', 'Campagne supprimée.')) }));
+          if (c.status === 'paused') b.push(h('span', { class: 'adnote', text: 'Bloquée par notre équipe : tu ne peux pas la relancer toi-même.' }));
+          if (c.refundedXof > 0) b.push(h('span', { class: 'adnote', text: nf(c.refundedXof) + ' F rendus sur ton solde.' }));
           zone.replaceChildren(...b);
         };
         draw();
@@ -918,6 +923,7 @@ async function initSpace() {
     if (!IS_ADMIN && pst.profile.logoStatus !== 'approved') { tab('profil'); return err(pst.profile.logoStatus === 'rejected' ? 'Ton profil a été refusé : corrige-le puis renvoie-le.' : 'Ton profil est en cours de validation : tu pourras publier ta première annonce dès qu’il est validé (tu recevras un e-mail).'); }
     for (const n of [2, 3, 4]) { const m = validate(n); if (m) { showStep(n); return err(m); } }
     const title = $('#f-title').value.trim(), text = $('#f-text').value.trim(), link = $('#f-link').value.trim(), dif = diffusion();
+    if (dif.paid && !IS_OFFERED && !$('#f-nr').checked) { $('#f-nr-l').scrollIntoView({ block: 'center', behavior: 'smooth' }); return err('Coche la case « J’ai compris » : après validation, il n’y a pas de remboursement.'); }
     if (dif.paid && !IS_OFFERED) {   // solde annonceur : si le total dépasse le solde, on propose la recharge du montant manquant
       const need = dif.total - (wal.data ? wal.data.balanceXof : 0);
       if (need > 0) { err(''); refreshMode(); $('#f-need').scrollIntoView({ block: 'center', behavior: 'smooth' }); openTopup(need); return; }
@@ -1149,7 +1155,7 @@ async function initSpace() {
           h('div', { class: 'addash-main' }, thumb, h('div', {}, h('b', { text: a.title }), imgCount(a) > 1 ? h('span', { class: 'adc-tag-s adsl-mine', text: `${imgCount(a)} photos` }) : null, h('small', { text: meta }), h('small', { class: 'st-m', text: a.status === 'validation' ? 'Pas encore de statistiques' : `${n(a.views)} vues · ${n(a.clicks)} clics` }))),
           h('span', { class: `st ${cls}`, text: lab }),
           h('span', { class: 'n', text: a.status === 'validation' ? '—' : `${n(a.views)} vues` }), h('span', { class: 'n', text: a.status === 'validation' ? '—' : `${n(a.clicks)} clics` }));
-        const opt = { mine: true, onRenew: doAct('adsWebRenew', a.id, 'Annonce renouvelée : elle est de nouveau en ligne pour 5 jours.'), onStop: doAct('adsWebStop', a.id, 'Annonce arrêtée.'), onDelete: doAct('adsWebDelete', a.id, 'Annonce supprimée.') };
+        const opt = { mine: true, onRenew: doAct('adsWebRenew', a.id, 'Annonce renouvelée : elle est de nouveau en ligne pour 5 jours.'), onStop: doAct('adsWebStop', a.id, 'Annonce arrêtée.'), onResume: doAct('adsWebResume', a.id, 'Annonce relancée : elle est de nouveau en ligne.'), onDelete: doAct('adsWebDelete', a.id, 'Annonce supprimée.') };
         row.addEventListener('click', () => openDetail(a, opt));
         row.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openDetail(a, opt); } });
         box.append(row);
@@ -1619,6 +1625,7 @@ async function initRegieAdmin() {
       specs.push({ label: 'Suspendre', ask: 'Motif de la suspension', fn: 'adsPubAdminReview', data: d('suspend') });
     }
     if (a.status === 'suspended') specs.push({ label: 'Réactiver', primary: true, fn: 'adsPubAdminReview', data: d('reactivate') });
+    if (a.status === 'active' || a.status === 'suspended') specs.push({ label: 'Terminer et rembourser', ask: 'Motif (envoyé par e-mail). Le budget non dépensé retourne à l’annonceur.', fn: 'adsPubAdminReview', data: d('end') });
     if (specs.length) decide(c, specs);
     return c;
   }
@@ -1743,7 +1750,7 @@ async function initRegieAdmin() {
     const l = lnk('Voir le lien de l’annonceur', p.actionUrl); if (l) c.append(l);
     const d = (decision) => ({ target: 'campaign', id: p.id, decision }), specs = [];
     if (p.status === 'pending') specs.push({ label: (p.free || p.fromBalance) ? 'Valider' : 'Valider (paiement reçu)', primary: true, ...((p.free || p.fromBalance) ? {} : { ask: 'Référence du paiement reçu (virement, Mobile Money…)' }), fn: 'adsPubAdminReview', data: d('approve') }, { label: 'Refuser', ask: 'Motif du refus (envoyé par e-mail)', fn: 'adsPubAdminReview', data: d('refuse') });
-    if (p.status === 'active') specs.push({ label: 'Mettre en pause', ask: 'Motif (gardé dans le journal)', fn: 'adsPubAdminReview', data: d('pause') }, { label: 'Terminer', ask: 'Motif (gardé dans le journal)', fn: 'adsPubAdminReview', data: d('end') });
+    if (p.status === 'active') specs.push({ label: 'Mettre en pause', ask: 'Motif (gardé dans le journal)', fn: 'adsPubAdminReview', data: d('pause') }, { label: 'Terminer et rembourser', ask: 'Motif (gardé dans le journal). Le budget non dépensé est rendu à l’annonceur et la campagne ne repartira plus.', fn: 'adsPubAdminReview', data: d('end') });
     if (p.status === 'paused') specs.push({ label: 'Reprendre', primary: true, fn: 'adsPubAdminReview', data: d('resume') });
     // campagne terminée par l'équipe : remise en diffusion sur le budget restant
     if (p.status === 'ended' && p.canRelaunch) specs.push({ label: 'Relancer', primary: true, fn: 'adsPubAdminReview', data: d('relaunch') });

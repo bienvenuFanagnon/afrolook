@@ -181,7 +181,7 @@ class _AdsRegieAdminPageState extends State<AdsRegieAdminPage> {
   Future<void> _campDecision(Map<String, dynamic> p, String decision) async {
     String? reason;
     if (decision == 'refuse' || decision == 'pause' || decision == 'end') {
-      reason = await _askReason(switch (decision) { 'refuse' => 'Refuser cette campagne', 'pause' => 'Mettre la campagne en pause', _ => 'Terminer la campagne' },
+      reason = await _askReason(switch (decision) { 'refuse' => 'Refuser cette campagne', 'pause' => 'Mettre la campagne en pause', _ => 'Terminer et rembourser (la campagne ne repartira plus)' },
           label: decision == 'refuse' ? 'Motif (envoyé par e-mail)' : 'Motif (gardé dans le journal)');
       if (reason == null) return;
     }
@@ -479,7 +479,7 @@ class _AdsRegieAdminPageState extends State<AdsRegieAdminPage> {
             if (p['status'] == 'pending') ('Valider (référence du paiement exigée)', () => _campDecision(p, 'approve'), c.primary),
             if (p['status'] == 'pending') ('Refuser', () => _campDecision(p, 'refuse'), null),
             if (p['status'] == 'active') ('Mettre en pause', () => _campDecision(p, 'pause'), null),
-            if (p['status'] == 'active') ('Terminer', () => _campDecision(p, 'end'), null),
+            if (p['status'] == 'active') ('Terminer et rembourser', () => _campDecision(p, 'end'), null),
             if (p['status'] == 'paused') ('Reprendre', () => _campDecision(p, 'resume'), c.primary),
           ]),
         ]),

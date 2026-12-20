@@ -1,3 +1,4 @@
+import '../../../l10n/tr.dart';
 import 'package:afrotok/models/model_data.dart';
 import 'package:afrotok/providers/authProvider.dart';
 import 'package:afrotok/services/ad_config_service.dart';
@@ -178,6 +179,9 @@ class _UserProfileBoostPageState extends State<UserProfileBoostPage> {
           onAllChanged: (v) => setState(() => _allCountries = v),
           onCountriesChanged: (s) => setState(() => _countries = s),
         ),
+        const SizedBox(height: 12),
+        Text(context.tr('Une fois la publicité validée, aucun remboursement. Tes pièces te sont rendues seulement si elle est refusée, si tu la supprimes avant validation, ou pour le temps restant si notre équipe la retire.'),
+            style: TextStyle(color: AppColors.of(context).textSecondary, fontSize: 12.5)),
         const SizedBox(height: 18),
         SizedBox(
           width: double.infinity,
