@@ -85,8 +85,9 @@
 
   /* ---------- consentement (UE et Royaume-Uni) ---------- */
   var NON_UE = /^Europe\/(Moscow|Istanbul|Minsk|Kiev|Kyiv|Chisinau|Belgrade|Skopje|Sarajevo|Tirane|Podgorica|Zurich|Simferopol|Volgograd|Samara|Kaliningrad|Saratov|Astrakhan|Ulyanovsk|Kirov)$/;
-  /* Plus aucun réseau publicitaire tiers (seulement Afrolook Ads, sans cookie ni suivi) : le bandeau de consentement n'est plus nécessaire. */
-  var needsConsent = false;
+  /* Adsterra (réseau tiers) est de nouveau chargé en premier : les visiteurs de l'UE et du Royaume-Uni doivent d'abord donner leur accord.
+     Tant qu'ils n'ont pas accepté, ou s'ils refusent, seules les annonces d'Afrolook Ads (sans cookie) s'affichent. */
+  var needsConsent = /^Europe\//.test(tz) && !NON_UE.test(tz);
   var consent = store.get('pf_consent');
   /* navigateur de l'administrateur : pubs tierces masquées (aucun affichage ni clic de soi-même, que les réseaux sanctionnent) */
   var ownerBrowser = store.get('pf_noads') === 1;
@@ -248,21 +249,46 @@
     return a;   // aflInit une fois l'encart posé dans la page (fill)
   }
 
-  /* ---------- publicités : uniquement Afrolook Ads (aucun réseau publicitaire tiers) ----------
-     Chaque emplacement reçoit une annonce choisie, signée et comptée par le moteur d'Afrolook Ads (voir aflInit) ; s'il n'y en a aucune, l'encart maison reste. */
-  function fill(el) {
+  /* ---------- publicités : Adsterra d'abord, la régie Afrolook Ads en secours ----------
+     Chaque emplacement essaie d'abord le code du réseau (config/ads ; rien tant qu'un visiteur de l'UE n'a pas consenti). Si le cadre reste vide après 5 s,
+     ou si le réseau est coupé pour cet emplacement, la régie Afrolook Ads prend la place (voir aflInit), puis l'encart maison si elle n'a aucune annonce. */
+  var cfg = null, cfgP = null;
+  function getCfg() { if (!cfgP) cfgP = fetch('/api/config').then(function (r) { return r.json(); }).catch(function () { return null; }); return cfgP; }
+  /* le code du réseau tourne dans un cadre isolé (srcdoc) : les scripts publicitaires écrivent leur annonce avec document.write, impossible sur la page elle-même */
+  function frameFill(el, code, wd, ht) {
+    var f = d.createElement('iframe'); f.width = wd; f.height = ht; f.scrolling = 'no'; f.setAttribute('loading', 'lazy'); f.title = L.adTitle;
+    f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style></head><body>' + code + '</body></html>';
+    el.appendChild(f); return f;
+  }
+  /* « rempli » : le cadre contient une annonce (image, cadre, lien, élément ins…) d'au moins 20 px de haut ; sinon on passe à la régie Afrolook Ads */
+  function filled(f) { try { var b = f.contentDocument && f.contentDocument.body; return !!(b && b.querySelector('iframe,img,ins,a,video,canvas') && b.scrollHeight > 20); } catch (e) { return true; } }
+  function afrolookFill(el) {
     var id = el.getAttribute('data-ad');
-    if (el.getAttribute('data-done')) return; el.setAttribute('data-done', '1');
     el.innerHTML = ''; el.style.minHeight = '0';
     var nd = aflNode('pub-' + id, parseInt(el.getAttribute('data-k'), 10) || 0); el.appendChild(nd); aflInit(nd);
     el.style.width = '100%';
   }
+  function fill(el, c) {
+    if (el.getAttribute('data-done')) return; el.setAttribute('data-done', '1');
+    var id = el.getAttribute('data-ad'), e = c && c.emplacements && c.emplacements[id];
+    var wd = +el.getAttribute('data-w'), ht = +el.getAttribute('data-h'), mobile = el.getAttribute('data-v') === 'mo';
+    var net = e && e.actif && (e.reseaux || []).filter(function (r) { return mobile && r.codeMobile ? r.codeMobile : r.code; })[0];
+    if (!net || !adsAllowed()) return afrolookFill(el);
+    var code = mobile && net.codeMobile ? net.codeMobile : net.code;
+    el.innerHTML = '';
+    var f = frameFill(el, code, wd, ht);
+    send({ t: 'adview', n: id + ':' + net.reseau });
+    setTimeout(function () { if (!filled(f)) afrolookFill(el); }, 5000);
+  }
   function loadAds(retry) {
     var slots = $$('.ad[data-ad]').filter(function (s) { return s.offsetParent !== null && (retry || !s.getAttribute('data-done')); });
     if (!slots.length) return;
-    if (!('IntersectionObserver' in w)) { slots.forEach(fill); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); fill(en.target); } }); }, { rootMargin: '300px' });
-    slots.forEach(function (s) { if (retry) { s.removeAttribute('data-done'); s.innerHTML = ''; s.style.minHeight = (s.getAttribute('data-h') || 0) + 'px'; s.style.width = ''; } io.observe(s); });
+    getCfg().then(function (c) {
+      cfg = c;
+      if (!('IntersectionObserver' in w)) { slots.forEach(function (s) { fill(s, c); }); return; }
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); fill(en.target, c); } }); }, { rootMargin: '300px' });
+      slots.forEach(function (s) { if (retry) { s.removeAttribute('data-done'); s.innerHTML = ''; s.style.minHeight = (s.getAttribute('data-h') || 0) + 'px'; s.style.width = ''; } io.observe(s); });
+    });
   }
   /* bannière collante : fermable, reste fermée pendant la visite */
   var stk = $('#pf-stk');
