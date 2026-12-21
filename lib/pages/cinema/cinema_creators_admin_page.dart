@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'cinema_money.dart';
 
 import '../../services/api/cinema_api.dart';
 import '../../services/api/users_api.dart';
@@ -60,7 +61,7 @@ class _CinemaCreatorsAdminPageState extends State<CinemaCreatorsAdminPage> {
                 for (final p in _items!)
                   ListTile(
                     title: Text('${p['display_name']} · @${p['username'] ?? ''}', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
-                    subtitle: Text('${_status('${p['status']}')} · ${p['titles']} titre(s) · solde ${p['balance_xof']} F', style: TextStyle(color: p['status'] == 'pending' ? c.primary : c.textSecondary, fontSize: 12.5)),
+                    subtitle: Text('${_status('${p['status']}')} · ${p['titles']} titre(s) · solde ${cinemaCoinsText(p['balance_xof'])}', style: TextStyle(color: p['status'] == 'pending' ? c.primary : c.textSecondary, fontSize: 12.5)),
                     trailing: Icon(Icons.chevron_right_rounded, color: c.textSecondary),
                     onTap: () async {
                       await Navigator.push(context, MaterialPageRoute(builder: (_) => _CreatorDetailPage(profile: p)));
@@ -210,10 +211,10 @@ class _CreatorDetailPageState extends State<_CreatorDetailPage> {
     return [
       const SizedBox(height: 8),
       head('Gains'),
-      row('Solde Cinéma${e['frozen'] == true ? ' (gelé)' : ''}', '${e['balance_xof']} F'),
-      row('Déjà encaissé', '${e['cashed_total_xof']} F'),
-      row('Gains publicitaires', '${e['ads_total_xof']} F'),
-      row('Gains des achats (${e['sales_count']})', '${e['sales_total_xof']} F'),
+      row('Solde Cinéma${e['frozen'] == true ? ' (gelé)' : ''}', cinemaCoinsText(e['balance_xof'])),
+      row('Déjà encaissé', cinemaCoinsText(e['cashed_total_xof'])),
+      row('Gains publicitaires', cinemaCoinsText(e['ads_total_xof'])),
+      row('Gains des achats (${e['sales_count']})', cinemaCoinsText(e['sales_total_xof'])),
       row('Vues rémunérées : ce mois / au total', '${e['views_month']} / ${e['views_total']}'),
       row('Abonnés', '${profile['followers_count'] ?? 0}'),
       const SizedBox(height: 10),
@@ -226,7 +227,7 @@ class _CreatorDetailPageState extends State<_CreatorDetailPage> {
           leading: Icon(x['kind'] == 'cashout' ? Icons.north_east_rounded : Icons.south_west_rounded, color: x['kind'] == 'cashout' ? c.danger : c.success, size: 20),
           title: Text('${_kind('${x['kind']}')}${x['title'] != null ? ' · ${x['title']}' : ''}', style: TextStyle(color: c.textPrimary, fontSize: 13.5)),
           subtitle: SelectableText('${_when(x['created_at'])}${x['transaction_id'] != null ? ' · transaction ${x['transaction_id']}' : ''}', style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
-          trailing: Text('${x['amount_xof']} F', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
+          trailing: Text(cinemaCoinsText(x['amount_xof']), style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
         ),
       if (reports.isNotEmpty) ...[
         const SizedBox(height: 8),
@@ -347,7 +348,7 @@ class _CinemaCashoutsPageState extends State<CinemaCashoutsPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
           child: Row(children: [
             Expanded(child: Text(label, style: TextStyle(color: c.textSecondary, fontSize: 13))),
-            Text('${value ?? 0} F', style: TextStyle(color: c.textPrimary, fontSize: 15, fontWeight: FontWeight.w900)),
+            Text(cinemaCoinsText(value ?? 0), style: TextStyle(color: c.textPrimary, fontSize: 15, fontWeight: FontWeight.w900)),
           ]),
         );
     return Scaffold(
@@ -367,7 +368,7 @@ class _CinemaCashoutsPageState extends State<CinemaCashoutsPage> {
                   ListTile(
                     title: Text('${x['display_name'] ?? ''} · @${x['username'] ?? ''}', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800, fontSize: 14)),
                     subtitle: SelectableText('${_when(x['created_at'])} · transaction ${x['transaction_id'] ?? ''}', style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
-                    trailing: Text('${x['amount_xof']} F', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w900)),
+                    trailing: Text(cinemaCoinsText(x['amount_xof']), style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w900)),
                   ),
               ]),
             ),
@@ -443,7 +444,7 @@ class _CinemaSettlementPageState extends State<CinemaSettlementPage> {
       backgroundColor: c.background,
       appBar: AppBar(backgroundColor: c.background, iconTheme: IconThemeData(color: c.textPrimary), title: Text('Gains du mois', style: TextStyle(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w800))),
       body: ListView(padding: const EdgeInsets.all(14), children: [
-        Text('Saisissez les revenus réels du Cinéma pour un mois terminé (publicités et part des abonnements Gold). L\'aperçu montre ce que chaque créateur recevra ; rien n\'est crédité avant la validation.',
+        Text('Saisissez les revenus réels du Cinéma pour un mois terminé (publicités). L\'aperçu montre ce que chaque créateur recevra ; rien n\'est crédité avant la validation.',
             style: TextStyle(color: c.textSecondary, fontSize: 13)),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(value: _month, items: [for (final m in months) DropdownMenuItem(value: m, child: Text(m))], onChanged: (v) => setState(() {
@@ -455,14 +456,14 @@ class _CinemaSettlementPageState extends State<CinemaSettlementPage> {
         OutlinedButton(onPressed: _busy ? null : () => _run(preview: true), child: const Text('Voir l\'aperçu')),
         if (_preview != null) ...[
           const SizedBox(height: 8),
-          Text('${_preview!['total_views']} vues rémunérées · ${_preview!['per_thousand_xof']} F pour 1 000 vues', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
-          for (final l in lines) ListTile(contentPadding: EdgeInsets.zero, title: Text('${l['name'] ?? l['creator_id']}', style: TextStyle(color: c.textPrimary)), subtitle: Text('${l['views']} vues', style: TextStyle(color: c.textSecondary)), trailing: Text('${l['amount_xof']} F', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800))),
+          Text('${_preview!['total_views']} vues rémunérées · ${cinemaCoinsText(_preview!['per_thousand_xof'])} pour 1 000 vues', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800)),
+          for (final l in lines) ListTile(contentPadding: EdgeInsets.zero, title: Text('${l['name'] ?? l['creator_id']}', style: TextStyle(color: c.textPrimary)), subtitle: Text('${l['views']} vues', style: TextStyle(color: c.textSecondary)), trailing: Text(cinemaCoinsText(l['amount_xof']), style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800))),
           FilledButton(onPressed: _busy ? null : () => _run(preview: false), child: const Text('Valider et créditer (une seule fois)')),
         ],
         const SizedBox(height: 16),
         Text('Mois déjà réglés', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w900)),
         for (final s in ((_data?['items'] as List?) ?? const []).whereType<Map>())
-          ListTile(contentPadding: EdgeInsets.zero, title: Text('${s['month']}', style: TextStyle(color: c.textPrimary)), subtitle: Text('${s['revenue_xof']} F de revenus · ${s['total_views']} vues · ${s['per_thousand_xof']} F pour 1 000 vues', style: TextStyle(color: c.textSecondary, fontSize: 12.5))),
+          ListTile(contentPadding: EdgeInsets.zero, title: Text('${s['month']}', style: TextStyle(color: c.textPrimary)), subtitle: Text('${s['revenue_xof']} F de revenus · ${s['total_views']} vues · ${cinemaCoinsText(s['per_thousand_xof'])} pour 1 000 vues', style: TextStyle(color: c.textSecondary, fontSize: 12.5))),
       ]),
     );
   }
