@@ -77,6 +77,7 @@ const Map<String, Map<String, String>> kTrCreator = {
   'Créer': {'en': 'Create'},
   'Encaisser mes gains Cinéma': {'en': 'Cash out my Cinema earnings'},
   'Le montant passe sur votre solde de retrait.': {'en': 'The amount moves to your withdrawal balance.'},
+  'Cette image n\'a pas pu être lue. Choisissez-en une autre, plus légère.': {'en': 'This image could not be read. Please choose another, lighter one.'},
   'Montant (pièces)': {'en': 'Amount (coins)'},
   'Encaisser': {'en': 'Cash out'},
   '{n} pièces ajoutées à votre solde de retrait.': {'en': '{n} coins added to your withdrawal balance.'},
