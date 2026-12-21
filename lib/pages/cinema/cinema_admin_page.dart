@@ -119,7 +119,7 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
               Expanded(child: TextField(controller: numCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Numéro (auto)'))),
             ]),
           const SizedBox(height: 8),
-          const Text("Seul l'épisode 1 de la saison 1 est gratuit (avec la pub de 10 s à la fin) ; les autres : 15 secondes gratuites, la pub de 10 s, puis Gold. Modifiable ensuite.", style: TextStyle(fontSize: 12)),
+          const Text("Seul l'épisode 1 de la saison 1 est gratuit (avec la pub de 10 s à la fin) ; les autres : 15 secondes gratuites, la pub de 10 s, puis déblocage par pubs ou achat en pièces. Modifiable ensuite.", style: TextStyle(fontSize: 12)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
@@ -239,7 +239,7 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
   }
 
   static String _epStatus(Map<String, dynamic> e) {
-    final access = e['access'] == 'free' ? 'Gratuit' : 'Gold (15 s gratuites)';
+    final access = e['access'] == 'free' ? 'Gratuit' : 'Payant (15 s gratuites)';
     final st = switch ('${e['status']}') {
       'draft' => 'Vidéo à envoyer',
       'uploaded' => 'En attente de préparation',
@@ -497,7 +497,7 @@ class _CinemaEpisodeEditorState extends State<CinemaEpisodeEditor> {
         if (r.edit) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _patch({'name': _name.text.trim(), 'synopsis': _synopsis.text.trim()}), child: const Text('Enregistrer les textes'))),
         section('ACCÈS'),
         SegmentedButton<String>(
-          segments: const [ButtonSegment(value: 'free', label: Text('Gratuit')), ButtonSegment(value: 'gold', label: Text('Gold · 15 s gratuites'))],
+          segments: const [ButtonSegment(value: 'free', label: Text('Gratuit')), ButtonSegment(value: 'gold', label: Text('Payant · 15 s gratuites'))],
           selected: {'${e['access']}'},
           onSelectionChanged: r.edit ? (s) => _patch({'access': s.first}) : null,
         ),
@@ -720,7 +720,7 @@ class _AdSettingsCardState extends State<_AdSettingsCard> {
           Expanded(child: Text('Pubs du cinéma', style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800))),
         ]),
         const SizedBox(height: 4),
-        Text("Sans Gold : 15 secondes gratuites, puis des pubs pour débloquer l'épisode (24 h), et des pubs au milieu de l'épisode. "
+        Text("15 secondes gratuites, puis des pubs pour débloquer l'épisode (24 h), et des pubs au milieu de l'épisode. "
             "Pubs Appodeal seulement ; quand Appodeal n'a aucune pub, l'épisode est débloqué quand même.",
             style: TextStyle(color: c.textSecondary, fontSize: 12)),
         const SizedBox(height: 6),

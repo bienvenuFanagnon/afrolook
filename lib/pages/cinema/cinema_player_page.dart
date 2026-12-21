@@ -10,7 +10,6 @@ import '../../ads/ad_slot.dart';
 import '../../l10n/tr.dart';
 import '../../services/api/cinema_api.dart';
 import '../../theme/app_colors.dart';
-import '../user/userAbonnementPage.dart';
 import 'cinema_ads.dart';
 import 'cinema_channel_page.dart';
 import 'cinema_end_promo.dart';
@@ -21,7 +20,7 @@ import 'cinema_widgets.dart';
 ///  - Voix off : français par défaut (ou la voix choisie la dernière fois), avec un message qui montre les autres langues ; le changement
 ///    se fait sur place, sans revenir au début. Sous-titres par langue (fichiers WebVTT affichés par l'application).
 ///  - Sans Gold, un épisode à débloquer s'arrête à 15 secondes (le serveur ne donne pas la suite) : fenêtre « Débloquez l'épisode » avec
-///    2 pubs (réglable), ou Gold. Débloqué, l'épisode reprend là où il s'était arrêté et le reste 24 h.
+///    2 pubs (réglable), ou achat en pièces. Débloqué, l'épisode reprend là où il s'était arrêté et le reste 24 h.
 ///  - Au milieu de l'épisode (gratuit compris), sans Gold : « Une pub dans 5 s », puis la pub (réseau, sinon Afrolook Ads), puis la suite.
 ///  - À la fin de chaque épisode, pour tout le monde : la promo de notre formation (vidéo jouée en entier + bouton vers le lien).
 ///  - Seules les pubs du réseau rapportent ; sans aucune pub disponible, l'épisode est débloqué quand même (voir CinemaAds).
@@ -160,7 +159,7 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
     final c = _video;
     if (c == null || !mounted) return;
     final preview = (_play?['preview_seconds'] as num?)?.toInt();
-    // extrait gratuit fini (15 s, ou fin du court extrait servi) : pause et fenêtre de déblocage (pubs ou Gold)
+    // extrait gratuit fini (15 s, ou fin du court extrait servi) : pause et fenêtre de déblocage (pubs ou achat en pièces)
     if (preview != null && !_unlockShown && (c.value.position.inSeconds >= preview || (c.value.isCompleted && c.value.position.inSeconds > 0))) {
       _unlockShown = true;
       _locked = true;
@@ -366,7 +365,7 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
 
   // ── Fenêtres ──
 
-  /// Fenêtre « Débloquez l'épisode » : N pubs (la jauge se remplit pub après pub), ou Gold pour ne plus jamais avoir de pub.
+  /// Fenêtre « Débloquez l'épisode » : N pubs (la jauge se remplit pub après pub), ou achat en pièces.
   Future<void> _showUnlock() async {
     if (!mounted) return;
     final c = AppColors.of(context);
@@ -442,17 +441,6 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFF121212)))
                     : const Icon(Icons.play_circle_fill_rounded),
                 label: Text(ctx.tr('Regarder la pub ({a}/{b})', {'a': watched + 1, 'b': need}), style: const TextStyle(fontWeight: FontWeight.w800)),
-              )),
-              const SizedBox(height: 8),
-              SizedBox(width: double.infinity, child: OutlinedButton.icon(
-                onPressed: busy
-                    ? null
-                    : () {
-                        Navigator.pop(ctx);
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const AbonnementScreen()));
-                      },
-                icon: Icon(Icons.workspace_premium_rounded, color: c.accentText),
-                label: Text(ctx.tr('Passer à Gold : plus aucune pub')),
               )),
               if (_play?['creator'] is Map && (_play!['creator'] as Map)['mine'] != true) ...[
                 const SizedBox(height: 10),
