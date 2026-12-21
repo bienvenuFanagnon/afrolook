@@ -100,6 +100,10 @@ function adSlot(rc, id, { variant = '', cls = '' } = {}) {
   return `<div class="ad ${cls} ${variant}" data-ad="${esc(id)}" data-v="${variant || 'all'}" data-w="${dim[0]}" data-h="${dim[1]}" style="min-height:${dim[1]}px" aria-label="${esc(rc.t.adLabel)}"></div>`;
 }
 
+/** Rectangle 300x250 visible seulement sur téléphone (21/12/2026) : format le mieux payé des bannières, posé dans le contenu là où la colonne de droite n'existe pas.
+ *  Il réutilise l'emplacement « colonne_rect » (et son code 300x250) : rien ne s'affiche si cet emplacement est coupé. */
+const mobRect = (rc) => adSlot(rc, 'colonne_rect', { cls: 'ad-rect', variant: 'mo' });
+
 /** Bannière responsive : deux variantes (ordinateur / téléphone), une seule est visible donc une seule se charge. */
 const adResponsive = (rc, id, cls) => adSlot(rc, id, { variant: 'dk', cls }) + adSlot(rc, id, { variant: 'mo', cls });
 
@@ -195,12 +199,14 @@ function listWithAds(rc, cards, afterAd) {
   let a = 0;
   const ptn = rc.ads.emplacements.smartlink || {};
   const ptnOn = slotOn(rc.ads, 'smartlink') && ptn.url && ptn.every;
-  let nextNat = 3, nextAfl = 2, nextPtn = 5;
+  // décision du 21/12/2026 : une publicité toutes les 3 cartes au plus (la première après la 2e carte), jamais deux d'affilée
+  const everyNat = Math.min(Number(nat.every) || 3, 3);
+  let nextNat = 2, nextAfl = 4, nextPtn = 6;
   cards.forEach((c, i) => {
     out.push(c);
     const n = i + 1;
     if (n >= cards.length) return;
-    if (natOn && n === nextNat) { out.push(adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })); if (afterAd) out.push(afterAd()); nextNat += nat.every; if (nextAfl === n) nextAfl = n + 1; if (nextPtn === n) nextPtn = n + 1; return; }
+    if (natOn && n === nextNat) { out.push(adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })); if (afterAd) out.push(afterAd()); nextNat += everyNat; if (nextAfl === n) nextAfl = n + 1; if (nextPtn === n) nextPtn = n + 1; return; }
     if (aflOn && n === nextAfl) { out.push(aflCard(rc, 'liste', a++)); if (afterAd) out.push(afterAd()); nextAfl += afl.every; if (nextPtn === n) nextPtn = n + 1; return; }
     if (ptnOn && n === nextPtn) { out.push(partnerCard(rc, 'liste')); if (afterAd) out.push(afterAd()); nextPtn += ptn.every; }
   });
@@ -290,5 +296,5 @@ function html(rc, { title, description, path, body, ld, noindex, active, bodyCla
 
 module.exports = {
   AFL_MSGS, STORE_ANDROID, STORE_IOS, url, matchPath, pct, colon, leagueName, leagueLabel, pickLabel, betLabel, famLabel, crest, timeEl, formBadges, matchCard,
-  adSlot, tagSlot, adResponsive, aflCard, partnerCard, channelBanner, shareBox, mailBox, contactBox, advBox, sponsorBox, CHANNEL_RE, listWithAds, listEnd, header, sportTabs, dayRail, leagueRail, footer, sideColumn, stickyBar, html, esc, fr, dateLongue, heure, dateCourte,
+  adSlot, mobRect, tagSlot, adResponsive, aflCard, partnerCard, channelBanner, shareBox, mailBox, contactBox, advBox, sponsorBox, CHANNEL_RE, listWithAds, listEnd, header, sportTabs, dayRail, leagueRail, footer, sideColumn, stickyBar, html, esc, fr, dateLongue, heure, dateCourte,
 };

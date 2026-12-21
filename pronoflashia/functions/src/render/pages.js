@@ -14,7 +14,7 @@ const buzz = require('../push/buzz');
 const CL_MIN = require('../engine/couponLearn').MIN_N;
 const { unpack: unpackMatrix } = require('../engine/matrixStore');
 
-const { matchCard, crest, adSlot, tagSlot, adResponsive, aflCard, partnerCard, channelBanner, listWithAds, listEnd, sideColumn, timeEl, pct, colon, leagueName, pickLabel, betLabel, famLabel } = C;
+const { matchCard, crest, adSlot, mobRect, tagSlot, adResponsive, aflCard, partnerCard, channelBanner, listWithAds, listEnd, sideColumn, timeEl, pct, colon, leagueName, pickLabel, betLabel, famLabel } = C;
 
 const FAMILLES_ORDRE = ['Résultat', 'Buts', 'Mi-temps', 'Handicap', 'Score', 'Corners', 'Tirs', 'Cartons & fautes', 'Joueurs', 'Spéciaux'];
 const lvlClass = (p) => (p >= 75 ? 's' : p >= 60 ? 'e' : 'r');
@@ -142,7 +142,7 @@ function newsAll(rc, { items, page }) {
     ? `<nav class="pgr" aria-label="${esc(t.naPage(pg, pages))}">${pg > 1 ? `<a class="btn sec" href="${rc.u('newsall', pg - 1)}" rel="prev">${t.naPrev}</a>` : '<span></span>'}<span class="note">${t.naPage(pg, pages)}</span>${pg < pages ? `<a class="btn sec" href="${rc.u('newsall', pg + 1)}" rel="next">${t.naNext}</a>` : '<span></span>'}</nav>`
     : '';
   const content = part.length
-    ? `<div class="nwb nbig">${grid(part.slice(0, 6))}</div>${part.length > 6 ? `${adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })}<div class="nwb nbig">${grid(part.slice(6))}</div>` : ''}${pager}`
+    ? `${Array.from({ length: Math.ceil(part.length / 3) }, (_, k) => `<div class="nwb nbig">${grid(part.slice(k * 3, k * 3 + 3))}</div>` + (k < Math.ceil(part.length / 3) - 1 ? (k % 2 === 0 ? adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) : mobRect(rc)) : '')).join('')}${pager}`
     : `<div class="box"><p>${t.naEmpty}</p></div>`;
   const body = `<div class="wrap"><nav class="crumb" aria-label="${esc(t.crumb)}"><a href="${rc.u('home')}">${esc(rc.site.nom)}</a> › ${t.newsTitle}</nav><div class="layout"><div class="col"><div class="hero"><h1>${t.naH1}</h1><p>${t.naP}</p><a class="more-btn" href="${rc.u('news')}" style="margin-top:10px">${t.naRecap} <i aria-hidden="true">→</i></a></div>${C.sponsorBox(rc, 'actus')}${adResponsive(rc, 'haut', 'ad-top')}${content}${listEnd(rc, 'actus-liste-fin')}</div>${sideColumn(rc, {})}</div></div>`;
   return { title: pg > 1 ? `${t.naTitle} · ${t.naPage(pg, pages)}` : t.naTitle, description: t.naDesc, path: rc.u('newsall', pg), alternates: alts(rc, 'newsall'), body, active: 'actus', noindex: true };
@@ -442,7 +442,7 @@ function recapCard(rc, a) {
 function newsIndex(rc, { articles }) {
   const t = rc.t;
   const list = articles.length
-    ? articles.map((a, i) => recapCard(rc, a) + (i === 1 && articles.length > 3 ? adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) : '') + (i === 4 && articles.length > 6 ? tagSlot(rc, 'carrousel', 'carousel') : '')).join('')
+    ? articles.map((a, i) => recapCard(rc, a) + ((articles.length <= 2 ? i === 0 : i % 2 === 1 && i < articles.length - 1) ? adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) : '') + (i === 4 && articles.length > 6 ? tagSlot(rc, 'carrousel', 'carousel') : '')).join('')
     : `<div class="box"><p>${t.pfEmpty}</p></div>`;
   const body = `<div class="wrap"><div class="layout"><div class="col"><div class="hero"><h1>${t.pfIndexH1}</h1><p>${t.pfIndexP}</p>${newsAllBtn(rc)}</div>${adResponsive(rc, 'haut', 'ad-top')}<div class="rcl">${list}</div>${listEnd(rc, 'actus-fin')}</div>${sideColumn(rc, {})}</div></div>`;
   return { title: t.pfIndexTitle, description: t.pfIndexDesc, path: rc.u('news'), alternates: alts(rc, 'news'), body, active: 'actus' };
@@ -461,7 +461,7 @@ function article(rc, { a }) {
   const x = artOf(a, rc.lang);
   const date = artDate(rc, a);
   const path = rc.u('article', a);
-  const sections = x.sections.map((s, i) => `<h2>${esc(s.titre)}</h2>${String(s.texte).split(/\n+/).filter(Boolean).map((para) => `<p>${esc(para)}</p>`).join('')}${i === 0 ? adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) : ''}`).join('');
+  const sections = x.sections.map((s, i) => `<h2>${esc(s.titre)}</h2>${String(s.texte).split(/\n+/).filter(Boolean).map((para) => `<p>${esc(para)}</p>`).join('')}${i % 2 === 0 && i < x.sections.length - 1 ? adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) : ''}`).join('');
   const retain = `<div class="box"><div class="lbl">${t.pfRetain}</div><ul class="ck">${x.retenir.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
   const res = (a.resultats || []).length
     ? `<div class="box"><div class="lbl">${t.pfResults}</div><div class="rl">${a.resultats.map((r) => `<a href="${rc.u('match', r)}"><span>${r.reussi === true ? '✅' : r.reussi === false ? '❌' : '•'}</span><span>${esc(r.dom)} ${r.scoreDom}-${r.scoreExt} ${esc(r.ext)}${r.pick && r.reussi != null ? `<br><em>${t.ourPick}${colon(rc)} ${esc(pickOf(rc, r))}</em>` : ''}</span><i class="chev" aria-hidden="true">›</i></a>`).join('')}</div></div>`
@@ -476,7 +476,7 @@ function article(rc, { a }) {
   const body = `<div class="wrap"><nav class="crumb" aria-label="${esc(t.crumb)}"><a href="${rc.u('home')}">${esc(rc.site.nom)}</a> › <a href="${rc.u('news')}">${t.pfTitle}</a> › ${esc(date)}</nav>` +
     `<div class="layout"><div class="col"><article class="art"><div class="cover" style="${coverStyle(a)}"><i aria-hidden="true">⚡</i><small>${t.pfCoverKicker}</small><b>${esc(date)}</b></div>` +
     `<h1>${esc(x.titre)}</h1><p class="meta">${esc(date)} · ${t.pfBy}</p><p class="chapo">${esc(x.chapo)}</p>${adResponsive(rc, 'haut', 'ad-top')}` +
-    `${sections}${retain}${res}${watch}${aflCard(rc, 'article', 0)}${src}` +
+    `${sections}${mobRect(rc)}${retain}${res}${adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })}${watch}${aflCard(rc, 'article', 0)}${src}` +
     `<div class="sh"><a class="wa" href="${wa}" target="_blank" rel="noopener">${t.pfShare}</a><button type="button" data-copy="${esc(C.url(rc, path))}">${t.copyLink}</button></div><p class="note">${t.pfDisclaimer}</p></article>${listEnd(rc, 'article-fin')}</div>${sideColumn(rc, {})}</div></div>`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'NewsArticle', headline: x.titre.slice(0, 110), description: x.chapo, inLanguage: rc.lang,
@@ -523,7 +523,7 @@ function story(rc, { n, matches, related, recap, flash }) {
   const wa = `https://wa.me/?text=${encodeURIComponent(`${n.titre} ${C.url(rc, path)}`)}`;
   const body = `<div class="wrap"><nav class="crumb" aria-label="${esc(t.crumb)}"><a href="${rc.u('home')}">${esc(rc.site.nom)}</a> › <a href="${rc.u('news')}">${t.newsTitle}</a> › ${esc(n.source)}</nav>` +
     `<div class="layout"><div class="col"><article class="art" data-news="${esc(n.id)}">${media}<h1>${esc(n.titre)}</h1><p class="meta">${esc(date)} · ${t.stSource} ${esc(n.source)} · <span class="nvues" data-n="${Number(n.vues) || 0}" data-one="${esc(t.stReads(1).replace(/^1 /, ''))}" data-many="${esc(t.stReads(2).replace(/^2 /, ''))}"${n.vues > 0 ? '' : ' hidden'}>👁 ${t.stReads(Number(n.vues) || 0)}</span></p>${factHtml}${excerpt}${out}${C.sponsorBox(rc, 'actus')}${essential}` +
-    `<p class="note">${t.stNote(esc(n.source))}</p>${adResponsive(rc, 'haut', 'ad-top')}${ours}${more}${adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })}${rel}${pf}${aflCard(rc, 'actu', 0)}` +
+    `<p class="note">${t.stNote(esc(n.source))}</p>${adResponsive(rc, 'haut', 'ad-top')}${ours}${adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })}${more}${mobRect(rc)}${rel}${adSlot(rc, 'native', { cls: 'ad-nat', variant: '' })}${pf}${aflCard(rc, 'actu', 0)}` +
     `<div class="sh"><a class="wa" href="${wa}" target="_blank" rel="noopener">${t.pfShare}</a><button type="button" data-copy="${esc(C.url(rc, path))}">${t.copyLink}</button></div><p class="note">${t.pfDisclaimer}</p></article>${listEnd(rc, 'actu-fin')}</div>${sideColumn(rc, {})}</div></div>`;
   // page d'accompagnement : utile aux lecteurs, mais l'article de référence est celui de la source : pas d'indexation
   return { title: `${n.titre} · ${rc.site.nom}`, description: t.stDesc(n.source), path, alternates: alts(rc, 'article', { slug: `info-${n.id}` }), body, active: 'actus', noindex: true };
@@ -569,9 +569,10 @@ function details(rc, { m, formH, formA, h2h, rates, pool }) {
     notesHtml +
     sec('forme', t.form, `<div class="two"><div><b style="font-family:var(--fd);font-size:18px">${esc(m.domicile.nomCourt)} · ${t.last5}</b>${formList(rc, formH)}</div><div><b style="font-family:var(--fd);font-size:18px">${esc(m.exterieur.nomCourt)} · ${t.last5}</b>${formList(rc, formA)}</div></div>`) +
     aflCard(rc, 'details', 0) +
+    mobRect(rc) +
     (h2h && h2h.length ? sec('h2h', t.h2h, h2hTable(rc, h2h)) : '') +
     sec('fiab', t.ourResults, `<p class="note" style="margin:8px 0">${t.ourResultsP}</p>${calHtml}`) +
-    `${adResponsive(rc, 'haut', 'ad-top')}` +
+    `${adResponsive(rc, 'haut', 'ad-top')}` + adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) +
     (sugg ? sec('coupon', t.readyCoupons, `<div class="sg">${sugg}</div><p class="note" style="margin-top:8px">${t.readyCouponsP}</p><a class="more-btn" href="${rc.u('coupon')}">${t.flashCouponsBtn} <i aria-hidden="true">→</i></a>`) : '') +
     sec('avant', t.beforeValidate, `<ul class="ck">${t.checklist.map((x) => `<li>${esc(x)}</li>`).join('')}<li>${esc(t.checklistLast)} <a href="${rc.u('legal', 'jeu-responsable')}" style="color:var(--cy)">${t.responsible}</a>.</li></ul>`) +
     `<div class="sh"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(`${t.waAnalysis(titre)} ${C.url(rc, path)}`)}" target="_blank" rel="noopener">${t.shareAnalysis}</a><button type="button" data-copy="${esc(C.url(rc, path))}">${t.copyLink}</button></div>` +
@@ -674,7 +675,7 @@ function bilan(rc, { s30, weeks, recent, leagues, familles, learning, coupons, s
       (s30.parConfiance.length ? `<div class="box"><div class="lbl">${t.byConf}</div><div class="hb">${s30.parConfiance.map((r) => row(t.confRange(r.k), r.taux, r.n)).join('')}</div><p class="note" style="margin-top:10px">${t.byConfNote}</p></div>` : '') +
       (leagues.length ? `<div class="box"><div class="lbl">${t.byLeague}</div><div class="hb">${leagues.map((l) => row(l.nom, l.taux, l.n)).join('')}</div></div>` : '') +
       (familles.length ? `<div class="box"><div class="lbl">${t.byFamily}</div><div class="hb">${familles.map((f) => `<div class="row"><span>${esc(famLabel(rc, f.k.replace(/_/g, ' ')))}</span><div class="tk"><i style="width:${f.taux == null ? 0 : f.taux}%"></i></div><span class="num">${esc(t.famRow(f.taux, f.annonce))}</span></div>`).join('')}</div><p class="note" style="margin-top:10px">${t.byFamilyNote}</p></div>` : '')) +
-    couponsBilanLink(rc, coupons) + couponHistoryBox(rc, coupons) + couponLearningBox(rc, couponLearn) + signalBox(rc, signaux) + adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) + learningBox(rc, learning) +
+    couponsBilanLink(rc, coupons) + couponHistoryBox(rc, coupons) + couponLearningBox(rc, couponLearn) + signalBox(rc, signaux) + adSlot(rc, 'native', { cls: 'ad-nat', variant: '' }) + learningBox(rc, learning) + mobRect(rc) +
     (recent.length ? `<div class="box"><div class="lbl">${t.lastResults}</div><div class="rl">${recent.map((m) => `<a href="${rc.u('match', m)}"><span>${m.resultat.reussi === true ? '✅' : m.resultat.reussi === false ? '❌' : '•'}</span><span>${esc(m.domicile.nomCourt)} ${m.resultat.scoreDom}-${m.resultat.scoreExt} ${esc(m.exterieur.nomCourt)}<br><em>${t.ourPick}${colon(rc)} ${esc(m.prono ? pickLabel(rc, m) : '–')}</em></span><em>${esc(dateCourte(m.coupDEnvoi, rc.lang))}</em><i class="chev" aria-hidden="true">›</i></a>`).join('')}</div></div>` : '') +
     `${newsStrip(rc, news)}${listEnd(rc, 'bilan-fin')}</div>${sideColumn(rc, {})}</div></div>`;
   return { title: t.bilanTitle, description: t.bilanDesc, path: rc.u('bilan'), alternates: alts(rc, 'bilan'), body, active: 'bilan' };

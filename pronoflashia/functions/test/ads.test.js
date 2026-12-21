@@ -17,11 +17,15 @@ async function withAds(ads) {
 // ordre des blocs dans la colonne principale : carte, afrolook, pub native…
 const sequence = (html) => [...html.matchAll(/<(a class="mc"|a class="afl"|div class="ad ad-nat|div class="ad ad-end|div class="mob-only"><a class="afl")/g)].map((m) => (m[1].startsWith('a class="mc"') ? 'carte' : m[1].includes('afl') ? 'afl' : m[1].includes('ad-end') ? 'fin' : 'native'));
 
-test('liste : Afrolook après la 2e carte, native après la 3e puis toutes les N, jamais deux pubs d\'affilée ni après la dernière carte', async () => {
+// Règle du 21/12/2026 (demande du propriétaire, plus de pubs) : native après la 2e carte puis toutes les 3 cartes (même si le réglage « every » est plus grand), encart Afrolook après la 4e.
+test('liste : native après la 2e carte puis toutes les 3, Afrolook après la 4e, jamais deux pubs d\'affilée ni après la dernière carte', async () => {
   const db = await withAds({ actif: true, afrolook: { actif: true, every: 6, part: 0 }, emplacements: { native: slot({ every: 4 }), fin: slot({ dk: [728, 90], mo: [320, 100] }) } });
   const full = sequence((await route(db, '/', NOW)).body);
   const seq = full.slice(full.indexOf('carte'), full.indexOf('fin')); // la liste elle-même : après les blocs du haut (pub, encart Afrolook), avant la bannière et l'encart de fin
-  assert.equal(seq.slice(0, 5).join(','), 'carte,carte,afl,carte,native');
+  assert.equal(seq.slice(0, 8).join(','), 'carte,carte,native,carte,carte,afl,carte,native');
+  const natPos = []; let nCards = 0;
+  seq.forEach((x) => { if (x === 'carte') nCards++; else if (x === 'native') natPos.push(nCards); });
+  assert.deepEqual(natPos.slice(0, 3), [2, 5, 8], 'une native après la 2e, 5e, 8e carte');
   for (let i = 1; i < seq.length; i++) assert.ok(seq[i] === 'carte' || seq[i - 1] === 'carte', `deux pubs d'affilée : ${seq.join(',')}`);
   const cards = seq.filter((x) => x === 'carte').length;
   assert.ok(cards >= 8, 'assez de matchs pour le test');
@@ -277,4 +281,18 @@ test('accueil téléphone : la bannière du haut reste dans le premier écran, u
   const b = (await route(db, '/bilan', NOW)).body;
   assert.ok((b.match(/data-ad="/g) || []).length >= 3, 'haut, milieu et fin sur la page Bilan');
   assert.match(b, /data-ad="fin"/);
+});
+
+// Demande du propriétaire du 21/12/2026 : plus de publicités, surtout sur téléphone (la colonne de droite n'y existe pas).
+test('actualités : pub dans la liste même courte, rectangle 300x250 téléphone dans l\'article, aucune pub si l\'emplacement est coupé', async () => {
+  const db = await withAds({ actif: true, afrolook: { actif: true, every: 6, part: 0 }, emplacements: { native: slot({ every: 4 }), colonne_rect: slot({ dk: [300, 250] }) } });
+  const a = db.all('articles')[0];
+  const list = (await route(db, '/actus', NOW)).body;
+  const inList = list.slice(list.indexOf('class="rcl"'));
+  assert.match(inList, /class="ad ad-nat[^"]*" data-ad="native"/, 'une pub dans la liste des articles, même avec 1 ou 2 articles');
+  const page = (await route(db, `/actus/${a.slug}`, NOW)).body;
+  assert.match(page, /class="ad ad-rect mo" data-ad="colonne_rect" data-v="mo" data-w="300" data-h="250"/, 'rectangle téléphone dans le corps de l\'article');
+  assert.ok((page.match(/data-ad="native"/g) || []).length >= 1, 'au moins une native dans le corps de l\'article');
+  const off = await withAds({ actif: true, afrolook: { actif: true, every: 6, part: 0 }, emplacements: { colonne_rect: { actif: false } } });
+  assert.doesNotMatch((await route(off, `/actus/${a.slug}`, NOW)).body, /data-ad="colonne_rect" data-v="mo"/, 'rien si l\'emplacement est coupé');
 });

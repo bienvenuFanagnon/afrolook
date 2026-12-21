@@ -409,10 +409,15 @@
   function selForCalc() { return sel.map(function (s) { return { matchId: s.m, key: s.k, pct: s.p, famille: s.f, fiabilite: s.r === 'h' ? 'haute' : s.r === 'm' ? 'moyenne' : 'faible' }; }); }
   function matrices() { var o = {}; sel.forEach(function (s) { if (s.x) o[s.m] = s.x; }); return o; }
   function calc() { return PFc.couponProbability ? PFc.couponProbability(selForCalc(), matrices()) : { prob: 0, approx: false }; }
+  var panelSeen = false; /* le détail du coupon est-il à l'écran (page coupon, téléphone) */
   function chrome() {
     var n = sel.length; var cpn = $('#pf-cpn'), bar = $('#pf-cbar');
     if (cpn) { cpn.hidden = !n || path === couponPath; cpn.textContent = L.myCoupon + ' (' + n + ')'; }
-    if (bar) { if (!n || path === couponPath) bar.hidden = true; else { var r = calc(); bar.hidden = false; bar.innerHTML = '<span><b class="num">' + n + '</b> ' + L.sel(n) + (n > 1 ? ' · <b class="num">' + Math.round(r.prob * 100) + L.pct + '</b>' : '') + '</span><button type="button" class="bclr" data-bclr="1" aria-label="' + L.clearAria + '" title="' + L.clearAria + '">✕</button><a href="' + esc(couponPath) + '">' + L.view + '</a>'; } }
+    var onCoupon = path === couponPath, phone = !(w.matchMedia && w.matchMedia('(min-width:900px)').matches);
+    if (bar && onCoupon && phone && n && !panelSeen) {
+      var r0 = calc(); bar.hidden = false;
+      bar.innerHTML = '<span><b class="num">' + n + '</b> ' + L.sel(n) + (n > 1 ? ' · <b class="num">' + Math.round(r0.prob * 100) + L.pct + '</b>' : '') + '</span><a href="#pf-cpanel" data-gopanel="1">' + L.view + ' ↑</a>';
+    } else if (bar) { if (!n || onCoupon) bar.hidden = true; else { var r = calc(); bar.hidden = false; bar.innerHTML = '<span><b class="num">' + n + '</b> ' + L.sel(n) + (n > 1 ? ' · <b class="num">' + Math.round(r.prob * 100) + L.pct + '</b>' : '') + '</span><button type="button" class="bclr" data-bclr="1" aria-label="' + L.clearAria + '" title="' + L.clearAria + '">✕</button><a href="' + esc(couponPath) + '">' + L.view + '</a>'; } }
     $$('[data-add]').forEach(function (b) { var p = b.getAttribute('data-add').split('|'); b.setAttribute('aria-pressed', String(sel.some(function (s) { return s.m === p[0] && s.k === p[1]; }))); });
   }
   function toggle(m, k, info) {
@@ -452,8 +457,19 @@
     applyHash();
     var panel = $('#pf-cpanel');
     var mq = w.matchMedia ? w.matchMedia('(min-width:900px)') : null;
-    var placePanel = function () { if (!panel) return; if (mq && !mq.matches) root.appendChild(panel); else { var side = $('.side .sticky'); if (side) side.insertBefore(panel, side.firstChild); } };
+    /* Téléphone : le détail du coupon (« Mon coupon ») est tout en haut de la zone du coupon, sous les combinaisons proposées, et non plus après la longue liste de matchs,
+       où il restait hors de l'écran quand on touchait une combinaison (21/12/2026). Ordinateur : dans la colonne de droite, toujours visible. */
+    var placePanel = function () { if (!panel) return; if (mq && !mq.matches) root.insertBefore(panel, root.firstChild); else { var side = $('.side .sticky'); if (side) side.insertBefore(panel, side.firstChild); } };
     if (mq && mq.addEventListener) mq.addEventListener('change', placePanel); placePanel();
+    /* amène le détail du coupon à l'écran (téléphone) avec un halo jaune, pour comprendre tout de suite que c'est là */
+    var showPanel = function () {
+      if (!panel || !mq || mq.matches) return;
+      setTimeout(function () {
+        var y = panel.getBoundingClientRect().top + (w.pageYOffset || 0) - 64;
+        try { w.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { w.scrollTo(0, Math.max(0, y)); }
+        panel.classList.remove('pf-hl'); void panel.offsetWidth; panel.classList.add('pf-hl');
+      }, 150);
+    };
     /* La liste est un squelette construit une seule fois (un conteneur par match) : seuls les contenus changent à chaque clic.
        Les bannières insérées entre les conteneurs ne sont donc jamais rechargées (pas d'affichages publicitaires en double). */
     var matchBlock = function (m) {
@@ -467,7 +483,7 @@
       if (!pk) {
         pk = d.createElement('div'); pk.id = 'pf-picker';
         pk.innerHTML = '<div class="lbl" style="margin-top:6px">' + L.choose + '</div><div class="mk" id="pf-fk" style="margin-top:8px"></div>' + pool.map(function (m) { return '<div class="cmb" data-m="' + esc(m.id) + '"></div>'; }).join('');
-        root.insertBefore(pk, root.firstChild);
+        root.insertBefore(pk, panel && panel.parentNode === root ? panel.nextSibling : root.firstChild);
       }
       $('#pf-fk', pk).innerHTML = FAMS.map(function (f) { return '<button type="button" data-fk="' + esc(f) + '" aria-pressed="' + (f === fam) + '">' + esc(f) + '</button>'; }).join('');
       var blocks = $$('.cmb', pk);
@@ -517,9 +533,22 @@
       else if (t.getAttribute('data-swap')) { var sp = t.getAttribute('data-swap').split('|'); var mm = pool.filter(function (y) { return y.id === sp[0]; })[0]; var nx = mm && mm.marches.filter(function (y) { return y.k === sp[2]; })[0]; if (nx) { sel = sel.filter(function (s) { return !(s.m === sp[0] && s.k === sp[1]); }); sel.push({ m: mm.id, k: nx.k, l: nx.l, f: nx.f, p: nx.p, r: nx.r, n: mm.nom, u: mm.slug, x: mm.matrice }); saveSel(); } }
       render();
     });
-    w.addEventListener('hashchange', function () { if (applyHash()) render(); });
+    w.addEventListener('hashchange', function () { if (applyHash()) { render(); showPanel(); } });
+    /* toucher une combinaison proposée sur cette page : le coupon se charge et son détail s'affiche (même si c'est la même combinaison qu'avant) */
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-sug]'); if (!a || !root) return;
+      e.preventDefault();
+      try { history.replaceState(null, '', couponPath + '#' + a.getAttribute('data-sug')); } catch (er) { /* tant pis */ }
+      if (applyHash()) { render(); showPanel(); }
+    });
+    /* arrivée depuis une combinaison d'une autre page (accueil, fiche d'un match) : même effet */
+    var arrivedWithCombo = /\|/.test(decodeURIComponent((location.hash || '').slice(1)));
     render();
     insertPickerAds();
+    if (arrivedWithCombo) showPanel();
+    /* téléphone : tant que le détail n'est pas à l'écran, une barre en bas le rappelle et y ramène d'un toucher */
+    if (panel && 'IntersectionObserver' in w) new IntersectionObserver(function (es) { panelSeen = es[0].isIntersecting; chrome(); }).observe(panel);
+    d.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-gopanel]'); if (g) { e.preventDefault(); showPanel(); } });
   }
   /* miniature d'actualité qui ne charge pas : on la retire, le titre reste */
   d.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest) { var w = t.closest('.nwi, .nbi, .stm'); if (w) w.style.display = 'none'; } }, true);

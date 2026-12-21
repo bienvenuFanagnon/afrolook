@@ -625,3 +625,6 @@ table.t td:last-child{font-family:var(--fd);font-weight:700;font-size:16px}
 .afb{display:block;position:relative;margin:0 auto;width:100%}
 .afb img{display:block;width:100%;height:auto;border-radius:8px}
 .afb-sp{position:absolute;top:4px;left:4px;font-size:9px;line-height:1;background:rgba(0,0,0,.65);color:#fff;border-radius:4px;padding:2px 5px}
+
+.pf-hl{animation:pfhl 1.8s ease-out}
+@keyframes pfhl{0%{box-shadow:0 0 0 0 rgba(255,214,10,.95)}60%{box-shadow:0 0 0 14px rgba(255,214,10,.25)}100%{box-shadow:0 0 0 18px rgba(255,214,10,0)}}
