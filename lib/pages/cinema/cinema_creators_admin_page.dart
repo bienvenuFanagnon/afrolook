@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'cinema_money.dart';
 
 import '../../services/api/cinema_api.dart';
@@ -100,6 +102,20 @@ class _CreatorDetailPageState extends State<_CreatorDetailPage> {
   }
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  /// Ouvre le lien d'extrait saisi par le créateur (sans « https:// » on l'ajoute).
+  Future<void> _openSample(String raw) async {
+    var t = raw.trim();
+    if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(t)) t = 'https://$t';
+    final uri = Uri.tryParse(t);
+    var ok = false;
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+      try {
+        ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {}
+    }
+    if (!ok && mounted) _toast("Impossible d'ouvrir ce lien. Utilisez le bouton Copier.");
+  }
 
   Future<void> _load() async {
     try {
@@ -256,7 +272,29 @@ class _CreatorDetailPageState extends State<_CreatorDetailPage> {
         const SizedBox(height: 6),
         if (p['country'] != null) line('Pays : ${p['country']}'),
         if (p['whatsapp'] != null) SelectableText('WhatsApp : ${p['whatsapp']}', style: TextStyle(color: c.textSecondary, fontSize: 13)),
-        if (p['sample_url'] != null) SelectableText('Extrait : ${p['sample_url']}', style: TextStyle(color: c.textSecondary, fontSize: 13)),
+        if (p['sample_url'] != null && '${p['sample_url']}'.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => _openSample('${p['sample_url']}'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text('Extrait : ${p['sample_url']}', style: TextStyle(color: c.accentText, fontSize: 13, decoration: TextDecoration.underline)),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Copier le lien',
+                icon: Icon(Icons.copy_rounded, size: 18, color: c.textSecondary),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: '${p['sample_url']}'));
+                  if (mounted) _toast('Lien copié.');
+                },
+              ),
+            ]),
+          ),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: _openProfile, icon: const Icon(Icons.person_rounded), label: const Text('Voir son profil et lui écrire')),
         Wrap(spacing: 8, children: [
