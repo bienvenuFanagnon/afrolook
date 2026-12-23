@@ -239,7 +239,7 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
         for (final t in _titles) _titleCard(c, t),
       ];
 
-  int get _minEpisode => ((_me?['min_episode_seconds'] as num?) ?? 60).toInt();
+  int get _minEpisode => ((_me?['min_episode_seconds'] as num?) ?? 180).toInt();
 
   int get _minFilm => ((_me?['min_film_seconds'] as num?) ?? 1500).toInt();
 
