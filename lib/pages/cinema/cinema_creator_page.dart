@@ -9,11 +9,11 @@ import 'package:video_player/video_player.dart';
 
 import '../../l10n/tr.dart';
 import '../../services/api/cinema_api.dart';
-import '../../services/api/posts_api.dart';
 import '../../theme/app_colors.dart';
 import '../contact.dart';
 import '../user/monetisation.dart';
 import 'cinema_channel_page.dart';
+import 'cinema_title_form_page.dart';
 
 /// Espace créateur de Cartoon Cinéma (19/12/2026) : profil à créer (conditions à accepter), validation par l'équipe, puis séries,
 /// épisodes et envoi des vidéos. La mise en ligne est automatique ; l'équipe peut retirer une vidéo.
@@ -284,8 +284,8 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       );
 
   Future<void> _newTitle() async {
-    final done = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: AppColors.of(context).surface, builder: (_) => const _CreatorTitleForm());
-    if (done == true) _load();
+    // Une vraie page (et non une fenêtre du bas, trop petite sur certains écrans).
+    if (await CinemaTitleFormPage.open(context, creator: true)) _load();
   }
 
   Future<void> _newEpisode(Map<String, dynamic> t) async {
@@ -397,96 +397,5 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       if (mounted) _toast(CinemaApi.message(e));
     }
     if (mounted) _load();
-  }
-}
-
-class _CreatorTitleForm extends StatefulWidget {
-  const _CreatorTitleForm();
-
-  @override
-  State<_CreatorTitleForm> createState() => _CreatorTitleFormState();
-}
-
-class _CreatorTitleFormState extends State<_CreatorTitleForm> {
-  final _title = TextEditingController();
-  final _synopsis = TextEditingController();
-  final _genre = TextEditingController();
-  String _kind = 'series';
-  String? _poster;
-  bool _busy = false;
-  String? _error;
-
-  /// Message dans la fenêtre même : une notification du bas de page resterait cachée derrière cette fenêtre et le bouton semblerait ne rien faire.
-  void _toast(String m) => setState(() => _error = m);
-
-  Future<void> _pickPoster() async {
-    final pick = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-    final f = pick?.files.firstOrNull;
-    if (pick == null) return;
-    if (f?.bytes == null) {
-      _toast(context.tr('Cette image n\'a pas pu être lue. Choisissez-en une autre, plus légère.'));
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final ext = (f!.extension ?? '').toLowerCase();
-      final url = await UploadsApi.uploadBytes(f.bytes!, contentType: ext == 'png' ? 'image/png' : (ext == 'webp' ? 'image/webp' : 'image/jpeg'));
-      if (mounted) setState(() => _poster = url);
-    } catch (e) {
-      if (mounted) _toast(CinemaApi.message(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _save() async {
-    if (_title.text.trim().isEmpty || _poster == null) {
-      _toast(context.tr('Donnez un titre et choisissez l\'affiche.'));
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await CinemaApi.creatorCreateTitle({
-        'kind': _kind, 'title': _title.text.trim(), 'poster_url': _poster,
-        if (_synopsis.text.trim().isNotEmpty) 'synopsis': _synopsis.text.trim(), if (_genre.text.trim().isNotEmpty) 'genre': _genre.text.trim(),
-      });
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _busy = false);
-        _toast(CinemaApi.message(e));
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-      child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(context.tr('Nouvelle série ou nouveau film'), style: TextStyle(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'series', label: Text(context.tr('Série'))), ButtonSegment(value: 'film', label: Text(context.tr('Film')))],
-          selected: {_kind},
-          onSelectionChanged: (s) => setState(() => _kind = s.first),
-        ),
-        TextField(controller: _title, maxLength: 120, decoration: InputDecoration(labelText: context.tr('Titre'))),
-        TextField(controller: _synopsis, maxLines: 3, maxLength: 2000, decoration: InputDecoration(labelText: context.tr('Résumé'))),
-        TextField(controller: _genre, maxLength: 60, decoration: InputDecoration(labelText: context.tr('Genre (comédie, aventure…)'))),
-        const SizedBox(height: 6),
-        OutlinedButton.icon(onPressed: _busy ? null : _pickPoster, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(_poster == null ? Icons.image_outlined : Icons.check_circle_rounded), label: Text(_poster == null ? context.tr('Choisir l\'affiche (image verticale)') : context.tr('Affiche choisie'))),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: c.danger, fontSize: 13, fontWeight: FontWeight.w700))),
-        const SizedBox(height: 8),
-        FilledButton(onPressed: _busy ? null : _save, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.tr('Créer'))),
-      ])),
-    );
   }
 }

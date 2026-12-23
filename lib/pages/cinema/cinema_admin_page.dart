@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../services/api/cinema_api.dart';
 import '../../theme/app_colors.dart';
 import '../admin/stats_periods.dart';
+import 'cinema_title_form_page.dart';
 import 'cinema_widgets.dart';
 import 'cinema_channel_page.dart';
 import 'cinema_creators_admin_page.dart';
@@ -92,14 +93,8 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
       true;
 
   Future<void> _editTitle([Map<String, dynamic>? t]) async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.of(context).surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (_) => _TitleForm(title: t),
-    );
-    if (saved == true) _load();
+    // Une vraie page (et non une fenêtre du bas, trop petite sur certains écrans) ; plus de liens à coller ni de « à la une ».
+    if (await CinemaTitleFormPage.open(context, title: t)) _load();
   }
 
   Future<void> _newEpisode(Map<String, dynamic> t) async {
@@ -249,80 +244,6 @@ class _CinemaAdminPageState extends State<CinemaAdminPage> {
       _ => '${e['status']}',
     };
     return '$access · $st · ${cinemaCount((e['views_count'] as num?) ?? 0)} vues';
-  }
-}
-
-/// Création ou modification d'une série ou d'un film.
-class _TitleForm extends StatefulWidget {
-  const _TitleForm({this.title});
-
-  final Map<String, dynamic>? title;
-
-  @override
-  State<_TitleForm> createState() => _TitleFormState();
-}
-
-class _TitleFormState extends State<_TitleForm> {
-  late final _title = TextEditingController(text: widget.title?['title'] as String? ?? '');
-  late final _synopsis = TextEditingController(text: widget.title?['synopsis'] as String? ?? '');
-  late final _genre = TextEditingController(text: widget.title?['genre'] as String? ?? '');
-  late final _age = TextEditingController(text: widget.title?['age_rating'] as String? ?? '');
-  late final _poster = TextEditingController(text: widget.title?['poster_url'] as String? ?? '');
-  late final _banner = TextEditingController(text: widget.title?['banner_url'] as String? ?? '');
-  late String _kind = widget.title?['kind'] as String? ?? 'series';
-  late bool _featured = widget.title?['featured'] == true;
-  bool _saving = false;
-
-  Future<void> _save() async {
-    if (_title.text.trim().isEmpty) return;
-    setState(() => _saving = true);
-    final body = {
-      'title': _title.text.trim(), 'synopsis': _synopsis.text.trim().isEmpty ? null : _synopsis.text.trim(), 'genre': _genre.text.trim().isEmpty ? null : _genre.text.trim(),
-      'age_rating': _age.text.trim().isEmpty ? null : _age.text.trim(), 'poster_url': _poster.text.trim().isEmpty ? null : _poster.text.trim(),
-      'banner_url': _banner.text.trim().isEmpty ? null : _banner.text.trim(), 'featured': _featured,
-    };
-    try {
-      if (widget.title == null) {
-        await CinemaApi.createTitle({...body, 'kind': _kind});
-      } else {
-        await CinemaApi.updateTitle('${widget.title!['id']}', body);
-      }
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CinemaApi.message(e))));
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-      child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(widget.title == null ? 'Nouvelle série ou nouveau film' : 'Modifier', style: TextStyle(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
-        if (widget.title == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: SegmentedButton<String>(
-              segments: const [ButtonSegment(value: 'series', label: Text('Série')), ButtonSegment(value: 'film', label: Text('Film'))],
-              selected: {_kind},
-              onSelectionChanged: (s) => setState(() => _kind = s.first),
-            ),
-          ),
-        TextField(controller: _title, decoration: const InputDecoration(labelText: 'Titre')),
-        TextField(controller: _synopsis, maxLines: 3, decoration: const InputDecoration(labelText: 'Résumé')),
-        TextField(controller: _genre, decoration: const InputDecoration(labelText: 'Genre (comédie, aventure…)')),
-        TextField(controller: _age, decoration: const InputDecoration(labelText: 'Public (tous publics, 12 ans et plus…)')),
-        TextField(controller: _poster, decoration: const InputDecoration(labelText: 'Lien de l\'affiche verticale (https://…)')),
-        TextField(controller: _banner, decoration: const InputDecoration(labelText: 'Lien de l\'annonce en image, format large (https://…)')),
-        SwitchListTile(contentPadding: EdgeInsets.zero, value: _featured, onChanged: (v) => setState(() => _featured = v), title: const Text('À la une de l\'accueil du cinéma')),
-        const SizedBox(height: 8),
-        FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Enregistrement…' : 'Enregistrer')),
-      ])),
-    );
   }
 }
 
