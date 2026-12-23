@@ -1,7 +1,10 @@
-import 'dart:io' show File;
+import 'dart:async';
+import 'dart:io' show File, HttpClient, RandomAccessFile;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:afrolook_api_client/afrolook_api_client.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import 'api_gateway.dart';
@@ -111,6 +114,109 @@ class CinemaApi {
     await _put('${u['upload_url']}', contentType: contentType, bytes: bytes, path: path, size: size, onProgress: onProgress);
     await _c.post('/cinema/creator/episodes/$episodeId/uploaded', body: {'key': u['key'], 'create_post': createPost});
     onProgress?.call(1);
+  }
+
+  /// Envoi de la vidéo d'un épisode PAR MORCEAUX (téléphone seulement) : 3 morceaux de 8 Mo à la fois, chacun réessayé tout seul s'il échoue ou se bloque,
+  /// vrai pourcentage, vitesse et temps restant dans [onProgress]. [cancel] arrête l'envoi ([UploadCancelled]) et libère ce qui était déjà déposé.
+  static Future<void> creatorUploadParts(String episodeId, {required String path, required int size, required String contentType, bool createPost = false, void Function(UploadProgress)? onProgress, UploadCancel? cancel}) async {
+    final u = _map(await _c.post('/cinema/creator/episodes/$episodeId/multipart', body: {'content_type': contentType, 'size': size}));
+    final partBytes = (u['part_bytes'] as num).toInt();
+    final parts = (u['parts'] as List).whereType<Map>().toList();
+    final etags = <int, String>{};
+    final meter = _UploadMeter(size, onProgress);
+    var next = 0;
+    var stop = false;
+    bool stopped() => stop || cancel?.cancelled == true;
+    Future<void> worker() async {
+      final raf = await File(path).open();
+      try {
+        while (!stopped()) {
+          final i = next++;
+          if (i >= parts.length) return;
+          final start = i * partBytes;
+          final n = (parts[i]['n'] as num).toInt();
+          etags[n] = await _putPart('${parts[i]['url']}', raf, start, math.min(partBytes, size - start), meter, stopped);
+        }
+      } finally {
+        await raf.close();
+      }
+    }
+
+    try {
+      await Future.wait([for (var w = 0; w < math.min(3, parts.length); w++) worker()], eagerError: true);
+      if (cancel?.cancelled == true) throw UploadCancelled();
+      meter.finish();
+      await _c.post('/cinema/creator/episodes/$episodeId/multipart/complete', body: {
+        'key': u['key'], 'upload_id': u['upload_id'], 'create_post': createPost,
+        'parts': [for (final e in etags.entries) {'n': e.key, 'etag': e.value}],
+      });
+    } catch (_) {
+      stop = true;
+      try {
+        await _c.post('/cinema/creator/episodes/$episodeId/multipart/abort', body: {'key': u['key'], 'upload_id': u['upload_id']});
+      } catch (_) {}
+      rethrow;
+    } finally {
+      meter.dispose();
+    }
+  }
+
+  /// Pour les tests : envoie UN morceau d'un fichier vers [url] avec le même moteur (réessais, délai de blocage, compteur).
+  @visibleForTesting
+  static Future<String> debugPutPart(String url, String path, int start, int len, {required int total, void Function(UploadProgress)? onProgress, UploadCancel? cancel}) async {
+    final raf = await File(path).open();
+    final meter = _UploadMeter(total, onProgress);
+    try {
+      final etag = await _putPart(url, raf, start, len, meter, () => cancel?.cancelled == true);
+      meter.flush();
+      return etag;
+    } finally {
+      meter.dispose();
+      await raf.close();
+    }
+  }
+
+  /// Un morceau : lu et envoyé par tranches de 128 Ko ; chaque tranche doit partir en moins de 45 s (sinon l'envoi est bloqué), 5 essais.
+  static Future<String> _putPart(String url, RandomAccessFile raf, int start, int len, _UploadMeter meter, bool Function() stopped) async {
+    for (var attempt = 1; attempt <= 5; attempt++) {
+      if (stopped()) throw UploadCancelled();
+      var sent = 0;
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+      try {
+        final req = await client.putUrl(Uri.parse(url));
+        req.headers.contentLength = len;
+        await raf.setPosition(start);
+        var left = len;
+        while (left > 0) {
+          if (stopped()) {
+            req.abort();
+            throw UploadCancelled();
+          }
+          final chunk = await raf.read(math.min(131072, left));
+          if (chunk.isEmpty) throw Exception('Fichier illisible.');
+          req.add(chunk);
+          await req.flush().timeout(const Duration(seconds: 45));
+          sent += chunk.length;
+          left -= chunk.length;
+          meter.add(chunk.length);
+        }
+        final res = await req.close().timeout(const Duration(seconds: 60));
+        await res.drain<void>();
+        final etag = res.headers.value('etag');
+        if (res.statusCode < 200 || res.statusCode >= 300 || etag == null || etag.isEmpty) throw Exception('Envoi interrompu (${res.statusCode}).');
+        return etag;
+      } on UploadCancelled {
+        meter.add(-sent);
+        rethrow;
+      } catch (_) {
+        meter.add(-sent);   // ce morceau sera renvoyé : ses octets ne comptent plus
+        if (attempt == 5) rethrow;
+        await Future<void>.delayed(Duration(seconds: 2 * attempt));
+      } finally {
+        client.close(force: true);
+      }
+    }
+    throw Exception('Envoi interrompu. Vérifiez votre connexion et réessayez.');
   }
 
   /// Gains Cinéma (null sans profil créateur).
@@ -249,6 +355,81 @@ class CinemaApi {
     final done = _map(await _c.post('/admin/cinema/episodes/$episodeId/uploaded', body: {'kind': kind, 'key': u['key'], if (lang != null) 'lang': lang, if (label != null) 'label': label, if (kind == 'video') 'create_post': createPost}));
     onProgress?.call(1);
     return done;
+  }
+}
+
+/// Annulation d'un envoi en cours.
+class UploadCancel {
+  bool cancelled = false;
+
+  void cancel() => cancelled = true;
+}
+
+class UploadCancelled implements Exception {
+  @override
+  String toString() => 'Envoi annulé.';
+}
+
+/// Avancement réel d'un envoi : [fraction] de 0 à 1, vitesse moyenne des dernières secondes, temps restant estimé ([secondsLeft] null tant qu'on ne peut pas l'estimer).
+class UploadProgress {
+  const UploadProgress({required this.fraction, required this.sentBytes, required this.totalBytes, required this.bytesPerSecond, required this.secondsLeft});
+
+  final double fraction;
+  final int sentBytes;
+  final int totalBytes;
+  final double bytesPerSecond;
+  final int? secondsLeft;
+}
+
+/// Compte les octets réellement partis et calcule la vitesse sur les 15 dernières secondes ; émet chaque seconde, même à l'arrêt.
+class _UploadMeter {
+  _UploadMeter(this.total, this.onProgress) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _emit());
+    _emit();
+  }
+
+  final int total;
+  final void Function(UploadProgress)? onProgress;
+  int _sent = 0;
+  bool _done = false;
+  late final Timer _timer;
+  final List<(int, int)> _samples = [];
+
+  int _lastEmit = 0;
+
+  void add(int n) {
+    _sent = (_sent + n).clamp(0, total);
+    if (DateTime.now().millisecondsSinceEpoch - _lastEmit >= 300) _emit();   // le pourcentage suit sans attendre la seconde suivante
+  }
+
+  /// Émet l'état courant tout de suite (fin d'un morceau).
+  void flush() => _emit();
+
+  void finish() {
+    _sent = total;
+    _done = true;
+    _emit();
+  }
+
+  void dispose() => _timer.cancel();
+
+  void _emit() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _lastEmit = now;
+    _samples.add((now, _sent));
+    while (_samples.length > 1 && now - _samples.first.$1 > 15000) {
+      _samples.removeAt(0);
+    }
+    final span = (now - _samples.first.$1) / 1000;
+    final speed = span >= 2 ? math.max(0, _sent - _samples.first.$2) / span : 0.0;
+    final left = total - _sent;
+    onProgress?.call(UploadProgress(
+      fraction: _done ? 1 : (_sent / total).clamp(0.0, 0.99),
+      sentBytes: _sent,
+      totalBytes: total,
+      bytesPerSecond: speed,
+      secondsLeft: speed > 1024 && left > 0 ? (left / speed).ceil() : null,
+    ));
   }
 }
 

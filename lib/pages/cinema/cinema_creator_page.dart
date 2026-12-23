@@ -356,18 +356,35 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
       _busy = context.tr('Envoi de la vidéo ({n} Mo)…', {'n': (f.size / 1048576).toStringAsFixed(0)});
       _progress = 0;
     });
+    final cancel = UploadCancel();
     try {
       final sending = context.tr('Envoi de la vidéo…');
       final checking = context.tr('Vérification de la vidéo…');
-      await withBusyDialog(context, sending, hideLabel: context.tr('Masquer'), (update) => CinemaApi.creatorUpload(episodeId, bytes: f.bytes, path: path, size: f.size, contentType: type, createPost: createPost, onProgress: (v) {
-            if (v < 1) {
-              update(sending, v);
-            } else {
+      await withBusyDialog(context, sending, hideLabel: context.tr('Masquer'), cancelLabel: context.tr('Annuler l\'envoi'), onCancel: cancel.cancel, (update) {
+        if (path != null) {
+          // Téléphone : envoi par morceaux, avec le vrai pourcentage, la vitesse et le temps restant.
+          return CinemaApi.creatorUploadParts(episodeId, path: path, size: f.size, contentType: type, createPost: createPost, cancel: cancel, onProgress: (p) {
+            if (p.fraction >= 1) {
               update(checking);
+            } else {
+              update(sending, p.fraction, _uploadDetail(p));
             }
-            if (mounted) setState(() => _progress = v);
-          }));
+            if (mounted) setState(() => _progress = p.fraction);
+          });
+        }
+        // Web : envoi en un seul bloc.
+        return CinemaApi.creatorUpload(episodeId, bytes: f.bytes, path: path, size: f.size, contentType: type, createPost: createPost, onProgress: (v) {
+          if (v < 1) {
+            update(sending, v);
+          } else {
+            update(checking);
+          }
+          if (mounted) setState(() => _progress = v);
+        });
+      });
       if (mounted) _toast(context.tr('Vidéo reçue : elle sera en ligne après sa préparation (plusieurs minutes).'));
+    } on UploadCancelled {
+      if (mounted) _toast(context.tr('Envoi annulé. Touchez « Envoyer » pour recommencer.'));
     } catch (e) {
       if (mounted) _toast(CinemaApi.message(e));
     } finally {
@@ -376,6 +393,23 @@ class _CinemaCreatorPageState extends State<CinemaCreatorPage> {
         _load();
       }
     }
+  }
+
+  /// « 12 / 49 Mo · 1,2 Mo/s · environ 3 min restantes » (ou « connexion très lente » quand plus rien ne part).
+  String _uploadDetail(UploadProgress p) {
+    String mb(num b) => (b / 1048576).toStringAsFixed(b >= 10 * 1048576 ? 0 : 1);
+    final sizes = '${mb(p.sentBytes)} / ${mb(p.totalBytes)} ${context.tr('Mo')}';
+    if (p.bytesPerSecond < 1024) return '$sizes · ${context.tr('connexion très lente, en attente…')}';
+    final speed = p.bytesPerSecond >= 1048576 ? '${(p.bytesPerSecond / 1048576).toStringAsFixed(1)} ${context.tr('Mo/s')}' : '${(p.bytesPerSecond / 1024).round()} ${context.tr('Ko/s')}';
+    final s = p.secondsLeft;
+    final left = s == null
+        ? ''
+        : s < 60
+            ? ' · ${context.tr('moins d\'une minute restante')}'
+            : s < 3600
+                ? ' · ${context.tr('environ {n} min restantes', {'n': '${(s / 60).ceil()}'})}'
+                : ' · ${context.tr('environ {h} h {m} min restantes', {'h': '${s ~/ 3600}', 'm': '${((s % 3600) / 60).ceil()}'})}';
+    return '$sizes · $speed$left';
   }
 
   Future<void> _delete(String episodeId) async {
