@@ -1916,7 +1916,7 @@ class _PostCommentsState extends State<PostComments> with TickerProviderStateMix
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: AdSlot(key: const ValueKey('comments_ad_top'), kind: AdSlotKind.comments, own: () => const AfrolookInlineAd(compact: true)),
+                    child: AdSlot(key: const ValueKey('comments_ad_top'), kind: AdSlotKind.comments, own: () => const AfrolookInlineAd(compact: true, muted: true)),
                   ),
                 ),
                 if (!_isLoading && comments.isEmpty)
@@ -1957,7 +1957,7 @@ class _PostCommentsState extends State<PostComments> with TickerProviderStateMix
                               return AdSlot(
                                 key: ValueKey('comments_ad_$index'),
                                 kind: AdSlotKind.comments,
-                                own: () => const AfrolookInlineAd(compact: true),
+                                own: () => const AfrolookInlineAd(compact: true, muted: true),
                               );
                             }
                             return _buildCommentItem(comments[e]);

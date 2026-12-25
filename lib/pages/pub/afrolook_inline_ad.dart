@@ -41,8 +41,10 @@ class AfrolookInlineAd extends StatefulWidget {
   /// [compact] : format bannière horizontal (pour pages détails).
   /// [compact] = false (défaut) : format carte verticale (feed).
   /// [banner] : format bannière de la maquette (F) : détail d'une publication, musique, groupes.
-  const AfrolookInlineAd({Key? key, this.compact = false, this.banner = false}) : super(key: key);
+  const AfrolookInlineAd({Key? key, this.compact = false, this.banner = false, this.muted = false}) : super(key: key);
   final bool compact;
+  /// Pages de détail des publications et des vidéos : la pub démarre SANS son (demandé le 25/12/2026) ; le bouton du coin le remet.
+  final bool muted;
   final bool banner;
 
   @override
@@ -56,7 +58,7 @@ class _AfrolookInlineAdState extends State<AfrolookInlineAd> with TickerProvider
   Timer? _rotationTimer;
   VideoPlayerController? _adVideoController;
   /// Son des pubs vidéo : TOUJOURS activé au départ, même si le son des autres vidéos est coupé (décision du propriétaire, 19/11/2026).
-  double get _adVolume => 1;
+  double get _adVolume => widget.muted ? 0 : 1;
   bool _adVideoInitialized = false;
   /// Pub visible à plus de moitié : la vidéo ne joue (avec le son) que dans ce cas (19/11/2026 ; avant, elle tournait aussi hors de l'écran, sans son).
   bool _adVisible = false;
@@ -178,7 +180,12 @@ class _AfrolookInlineAdState extends State<AfrolookInlineAd> with TickerProvider
     _adVideoController = null;
   }
 
+  /// Numéro du dernier chargement vidéo : un chargement plus ancien qui finit en retard ne doit jamais installer sa vidéo
+  /// sous la carte d'une autre pub (la vidéo d'une pub s'affichait parfois sur une autre, 25/12/2026).
+  int _initSeq = 0;
+
   Future<void> _initAdVideo(Map<String, dynamic> picked, UserAuthProvider auth) async {
+    final seq = ++_initSeq;
     _releaseAdController();
     // Boost entité sans post → pas de vidéo à lire
     if (picked['isEntityBoost'] == true || picked['post'] == null) return;
@@ -208,15 +215,17 @@ class _AfrolookInlineAdState extends State<AfrolookInlineAd> with TickerProvider
 
       // 2. Fallback : cache disque (file) si dispo, sinon réseau + mise en cache bg
       final ctrl = await MediaCacheService.adVideoController(post.url_media!, networkUrl: cdnUrl);
+      if (seq != _initSeq || !mounted) { ctrl.dispose(); return; }   // une autre pub a pris la place entre-temps
       _adVideoController = ctrl;
       await ctrl.initialize();
+      if (seq != _initSeq || !mounted) return;   // déjà libérée par le chargement suivant
       await ctrl.setVolume(_adVolume);
       ctrl.setLooping(true);
       if (_adVisible) ctrl.play();
       _syncAdSound();
       if (mounted) setState(() => _adVideoInitialized = true);
     } catch (_) {
-      _releaseAdController();
+      if (seq == _initSeq) _releaseAdController();
     }
   }
 

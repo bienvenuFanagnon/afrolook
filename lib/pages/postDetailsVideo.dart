@@ -963,10 +963,9 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
           final ctrl = VideoPlayerController.networkUrl(Uri.parse(cdnUrl));
           _midrollVideoController = ctrl;
           await ctrl.initialize();
-          await ctrl.setVolume(1);   // avec le son (19/11/2026)
+          await ctrl.setVolume(0);   // sans son au départ (25/12/2026) ; le bouton de la carte le remet
           ctrl.setLooping(true);
           ctrl.play();
-          AdSoundFocus.hold(ctrl);
           if (mounted) setState(() => _midrollVideoInitialized = true);
         }
       } catch (_) {
@@ -1179,11 +1178,11 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
   }
 
   Widget _buildAdBanner({required String key}) {
-    return AdSlot(key: ValueKey(key), kind: AdSlotKind.feed, own: () => const AfrolookInlineAd());
+    return AdSlot(key: ValueKey(key), kind: AdSlotKind.feed, own: () => const AfrolookInlineAd(muted: true));
   }
 
   Widget _buildAdNative({required String key}) {
-    return AdSlot(key: ValueKey(key), kind: AdSlotKind.detail, own: () => const AfrolookInlineAd(banner: true));
+    return AdSlot(key: ValueKey(key), kind: AdSlotKind.detail, own: () => const AfrolookInlineAd(banner: true, muted: true));
   }
 
   void _sharePost(Post post) async {
@@ -1339,7 +1338,7 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
     }
 
     // Aucune suggestion : la pub s'affiche quand même
-    if (suggestions.isEmpty) return AdSlot(key: const ValueKey('details_ad_no_suggestion'), kind: AdSlotKind.feed, own: () => const AfrolookInlineAd());
+    if (suggestions.isEmpty) return AdSlot(key: const ValueKey('details_ad_no_suggestion'), kind: AdSlotKind.feed, own: () => const AfrolookInlineAd(muted: true));
 
     final screenSize = MediaQuery.of(context).size;
 

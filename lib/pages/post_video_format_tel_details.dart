@@ -207,7 +207,16 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
   void _applySound() {
     final muted = (_sound ?? Provider.of<SoundProvider>(context, listen: false)).isMuted;
     final c = _currentVideoController;
-    if (c != null && c.value.isInitialized) c.setVolume(muted ? 0 : 1).ignore();
+    if (c != null && c.value.isInitialized) c.setVolume((muted || _adMutedNow) ? 0 : 1).ignore();
+  }
+
+  /// Pubs dont l'utilisateur a activé le son (25/12/2026 : une pub démarre toujours SANS son, même si le son des vidéos est activé).
+  final Set<String> _adSoundOn = {};
+
+  /// Vrai quand la vidéo affichée est une pub dont le son n'a pas été activé.
+  bool get _adMutedNow {
+    final p = _currentPostShown;
+    return p != null && p.isAdvertisement == true && !_adSoundOn.contains(p.id);
   }
 
   /// Vidéo affichée : ses vues et ses interactions (sans les vues) sont montrées à côté du bouton du son (19/11/2026 : vues à part).
@@ -635,7 +644,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
           final ctrl = VideoPlayerController.networkUrl(Uri.parse(cdnUrl));
           _midrollVideoController = ctrl;
           await ctrl.initialize();
-          await ctrl.setVolume(1);   // avec le son (19/11/2026)
+          await ctrl.setVolume(0);   // sans son au départ (25/12/2026) ; le bouton de la carte le remet
           ctrl.setLooping(true);
           // Pas de play() ici — on attend le moment du trigger
           if (mounted) setState(() => _midrollVideoInitialized = true);
@@ -658,7 +667,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
     // Lancer la lecture de la pub vidéo pré-chargée
     _midrollVideoController?.play();
     final mc = _midrollVideoController;
-    if (mc != null) AdSoundFocus.hold(mc);
+    if (mc != null && mc.value.volume > 0) AdSoundFocus.hold(mc);
     // Compte à rebours et bouton « Fermer » gérés par MidrollAdCard
     setState(() { _showMidrollAd = true; });
   }
@@ -3976,10 +3985,22 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
                   GestureDetector(
                     key: const ValueKey('portrait_sound_toggle'),
                     onTap: () async {
-                      await sound.toggleSound();
+                      final cur = _currentPostShown;
+                      if (cur != null && cur.isAdvertisement == true && cur.id != null) {
+                        // sur une pub : le bouton active / coupe le son de CETTE pub (les autres vidéos gardent leur réglage)
+                        if (_adMutedNow) {
+                          _adSoundOn.add(cur.id!);
+                          if (sound.isMuted) await sound.toggleSound();
+                        } else {
+                          _adSoundOn.remove(cur.id);
+                        }
+                        if (mounted) setState(() {});
+                      } else {
+                        await sound.toggleSound();
+                      }
                       _applySound();   // tout de suite, sans attendre la prochaine vidéo
                     },
-                    child: VideoPill(size: 34, child: Icon(sound.isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 18, color: Colors.white)),
+                    child: VideoPill(size: 34, child: Icon((sound.isMuted || _adMutedNow) ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 18, color: Colors.white)),
                   ),
                 ]);
               },

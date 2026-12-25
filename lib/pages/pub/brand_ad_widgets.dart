@@ -391,8 +391,7 @@ class BrandAdCard extends StatefulWidget {
 
 class _BrandAdCardState extends State<BrandAdCard> {
   int _page = 0;
-  // son TOUJOURS activé au départ, même si le son des autres vidéos est coupé (décision du propriétaire, 19/11/2026)
-  bool _muted = false;
+  // le son suit le volume réel de la vidéo (coupé au départ dans les pages de détail, 25/12/2026)
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +432,7 @@ class _BrandAdCardState extends State<BrandAdCard> {
               media,
               if (video && !ready) Center(child: Container(width: 58, height: 58, decoration: const BoxDecoration(color: Color(0x80000000), shape: BoxShape.circle), child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32))),
               if (video && secs > 0) Positioned(left: 10, bottom: 14, child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)), child: Text(_mmss(secs), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700, decoration: TextDecoration.none)))),
-              if (video) Positioned(right: 10, bottom: 14, child: GestureDetector(onTap: () { if (ready) { setState(() { _muted = !_muted; vc.setVolume(_muted ? 0 : 1); }); AdSoundFocus.set(vc, !_muted && vc.value.isPlaying); } else { widget.onOpenDetails(); } }, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Color(0x8C000000), shape: BoxShape.circle), child: Icon(_muted ? Icons.volume_off : Icons.volume_up, color: Colors.white, size: 16)))),
+              if (video) Positioned(right: 10, bottom: 14, child: GestureDetector(onTap: () { if (ready) { final on = vc.value.volume > 0; setState(() { vc.setVolume(on ? 0 : 1); }); AdSoundFocus.set(vc, !on && vc.value.isPlaying); } else { widget.onOpenDetails(); } }, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Color(0x8C000000), shape: BoxShape.circle), child: Icon((ready && vc.value.volume > 0) ? Icons.volume_up : Icons.volume_off, color: Colors.white, size: 16)))),
               if (video) Positioned(left: 0, right: 0, bottom: 0, child: ready ? VideoProgressIndicator(vc, allowScrubbing: false, padding: EdgeInsets.zero, colors: const VideoProgressColors(playedColor: _jaune, bufferedColor: Colors.white30, backgroundColor: Colors.white24)) : const SizedBox(height: 4, child: LinearProgressIndicator(value: 0, backgroundColor: Colors.white24, color: _jaune))),
               if (carousel) Positioned(right: 10, top: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)), child: Text('${_page + 1}/${images.length}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700, decoration: TextDecoration.none)))),
             ]),

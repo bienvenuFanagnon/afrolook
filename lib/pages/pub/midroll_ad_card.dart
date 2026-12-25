@@ -279,15 +279,8 @@ class _MidrollAdCardState extends State<MidrollAdCard> {
                                             ),
                                           ),
                                         // Icône du son : coupé ou activé selon la vidéo (19/11/2026 : la pub a le son des vidéos du fil)
-                                        if (widget.videoInitialized)
-                                          Positioned(
-                                            top: 8, left: 8,
-                                            child: Container(
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                                              child: Icon((widget.videoController?.value.volume ?? 0) == 0 ? Icons.volume_off : Icons.volume_up, color: Colors.white, size: 14),
-                                            ),
-                                          ),
+                                        if (widget.videoInitialized && widget.videoController != null)
+                                          Positioned(top: 4, left: 4, child: AdMiniSoundButton(widget.videoController!)),   // sans son au départ ; touche pour l'activer (25/12/2026)
                                       ],
                                     ),
                                   ),
