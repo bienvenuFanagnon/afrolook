@@ -14,6 +14,8 @@ import 'package:afrotok/services/stall_guard.dart';
 import 'package:afrotok/services/template_link.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:video_compress/video_compress.dart';
 
 /// Accès à l'API pour les publications (création, lecture, réactions, favoris, signalement) : aucun retour à Firebase en cas d'erreur.
 /// Les erreurs sont des [ApiException] (code stable + message en français) : l'écran les affiche et propose « Réessayer ».
@@ -357,10 +359,44 @@ class UploadsApi {
     return _mime[ext] ?? 'application/octet-stream';
   }
 
+  /// Vidéos que l'API n'accepte pas telles quelles pour une publication (iPhone : .mov HEVC…) : converties en MP4 avant l'envoi.
+  static const _videoToConvert = {'mov', 'm4v', '3gp', 'avi', 'mkv', 'wmv', 'mpg', 'mpeg'};
+
+  /// Photos que l'API n'accepte pas telles quelles (iPhone : HEIC…) : converties en JPEG avant l'envoi.
+  static const _imageToConvert = {'heic', 'heif', 'tif', 'tiff', 'bmp', 'avif', 'jfif'};
+
+  static String _ext(String path) {
+    final i = path.lastIndexOf('.');
+    return i < 0 ? '' : path.substring(i + 1).toLowerCase();
+  }
+
+  /// Rend le fichier acceptable par l'API (publications publiques) : .mov et autres vidéos -> MP4, HEIC et autres images -> JPEG.
+  /// Un fichier déjà accepté est renvoyé tel quel ; si la conversion échoue, on garde l'original (l'API dira alors le format refusé).
+  @visibleForTesting
+  static Future<File> normalizeForPost(File file) async {
+    final ext = _ext(file.path);
+    try {
+      if (_videoToConvert.contains(ext)) {
+        final info = await VideoCompress.compressVideo(file.path, quality: VideoQuality.Res1920x1080Quality, deleteOrigin: false, includeAudio: true);
+        final out = info?.file;
+        if (out != null && await out.exists() && await out.length() > 0) return out;
+      } else if (_imageToConvert.contains(ext)) {
+        final target = '${file.path}.jpg';
+        final out = await FlutterImageCompress.compressAndGetFile(file.path, target, format: CompressFormat.jpeg, quality: 92, keepExif: false);
+        if (out != null) return File(out.path);
+      }
+    } catch (e) {
+      debugPrint('Conversion du fichier ($ext) impossible : $e');
+    }
+    return file;
+  }
+
   /// Téléverse un fichier local. [onProgress] : 0.0 à 1.0.
   static Future<String> upload(File file, {String? contentType, bool private = false, void Function(double)? onProgress}) async {
-    final bytes = await file.readAsBytes();
-    return uploadBytes(bytes, contentType: contentType ?? contentTypeFor(file.path), private: private, onProgress: onProgress);
+    // fichiers payants : l'API accepte .mov et autres tels quels ; publications : conversion des formats d'iPhone
+    final f = (private || contentType != null) ? file : await normalizeForPost(file);
+    final bytes = await f.readAsBytes();
+    return uploadBytes(bytes, contentType: contentType ?? contentTypeFor(f.path), private: private, onProgress: onProgress);
   }
 
   static Future<String> uploadBytes(Uint8List bytes, {required String contentType, bool private = false, void Function(double)? onProgress}) async {
