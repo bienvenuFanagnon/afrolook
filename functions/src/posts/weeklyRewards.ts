@@ -436,7 +436,8 @@ async function runCommentatorsReward(
  * Chaque lundi à 00:05 UTC : calcule les 5 meilleurs commentateurs de la
  * semaine écoulée et leur envoie des pièces.
  */
-export const weeklyTopCommentatorsReward = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const weeklyTopCommentatorsReward = onSchedule(
   { schedule: "5 0 * * MON", timeZone: "UTC", memory: "512MiB", cpu: "gcf_gen1", timeoutSeconds: 300 },
   async () => {
     const weekId = getLastWeekId();
@@ -503,7 +504,8 @@ export const forceWeeklyCommentatorsReward = onCall(
  * Chaque lundi à 00:10 UTC : classement des posts de la semaine écoulée (sans récompense).
  * Le calcul est dans weeklyRankings.ts (mêmes champs que les posts réels).
  */
-export const weeklyTopPostsReward = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const weeklyTopPostsReward = onSchedule(
   { schedule: "10 0 * * MON", timeZone: "UTC", memory: "512MiB", cpu: "gcf_gen1", timeoutSeconds: 540 },
   async () => {
     const weekId = lastWeekId();
@@ -511,3 +513,6 @@ export const weeklyTopPostsReward = onSchedule(
     console.log(`[weeklyPosts] ${weekId} : ${count} posts classés`);
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [weeklyTopCommentatorsReward, weeklyTopPostsReward];

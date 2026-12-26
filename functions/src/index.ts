@@ -29,12 +29,10 @@ export * from "./payments/coinConversion";
 export * from "./payments/coinPayments";
 export * from "./payments/coinInteractions";
 export * from "./payments/coinPurchase";
-export { offerwallRelease } from "./offerwall/offerwall";
 export { adsWebCreate, adsWebRenew, adsWebMine, adsWebStop, adsWebDelete, adsWebPublic, adsWebTrack } from "./ads/adsWeb"; // Afrolook Ads : annonceurs sur afrolookmedia.com/ads/
-export { adsServe, adsEvent, adsGo, adsRollup, adsCleanup, adsHealth, adsUniques, adsReverify } from "./ads/adsEngine"; // Afrolook Ads : moteur unique (jeton signé, clic par redirection, compteurs répartis)
+export { adsServe, adsEvent, adsGo } from "./ads/adsEngine"; // Afrolook Ads : moteur unique (jeton signé, clic par redirection, compteurs répartis)
 export { adsAdvMe, adsAdvSaveProfile, adsAdvAdminList, adsAdvAdminReview, adsPartners } from "./ads/adsAdvertisers"; // Afrolook Ads : profil annonceur (logo de marque, partenaires)
-export { adsShareList, adsShareCreate, adsShareGo, adsShareRollup, adsShareFraudScan, adsShareProfileMe, adsShareProfileSave, adsShareCampaignCreate, adsShareCampaignMine, adsShareReport } from "./ads/adsShare"; // Partage et gagne (statut et groupes WhatsApp, liens suivis, gains en pièces)
-export { adsWatch } from "./ads/adsWatch"; // Afrolook Ads : surveillance horaire des plateformes (alertes, blocage des paiements)
+export { adsShareList, adsShareCreate, adsShareGo, adsShareProfileMe, adsShareProfileSave, adsShareCampaignCreate, adsShareCampaignMine, adsShareReport } from "./ads/adsShare"; // Partage et gagne (statut et groupes WhatsApp, liens suivis, gains en pièces)
 export { adsAudience, adsWho, adsPubMe, adsPubSaveProfile, adsPubAddProperty, adsPubVerifyProperty, adsPubUpdateProperty, adsPubDeleteProperty, adsPubAdminList, adsPubAdminReview, adsPubAcceptRules, adsPubStats } from "./ads/adsPublishers"; // Afrolook Ads : diffuseurs (profil, sites et applications, validation)
 export { adTaskStart, adTaskClaim } from "./offerwall/adTask"; // tâche « Regarder une pub » (docs/OFFERWALL_TACHES.md §20)
 export { tapjoyOfferwallCallback } from "./offerwall/tapjoyCallback"; // secrets posés le 27/10/2026 (tool/offerwall/setup_secrets.cjs)
@@ -46,10 +44,9 @@ export { offerwallAdminPartners, offerwallAdminPartnerSave } from "./offerwall/o
 export { r2MirrorSweep } from "./media/r2Mirror";
 export { chroniqueReplyInvite, onInvitationAnswered } from "./chroniques/chroniqueReply";
 export { chroniqueMusicCharge } from "./chroniques/chroniqueMusic";
-export { chroniqueExpiryCleanup } from "./chroniques/chroniqueCleanup";
 export { readStatsReport } from "./monitoring/readStats";
-export { cardCoinQuote, cardCoinStart, cardCoinStatus, cardCoinReconcile, cardCoinAdminConfig, cardCoinAdminChargeback } from "./payments/feexpayCard";
-export { paymentReport, paymentWatchdog } from "./payments/paymentLog";
+export { cardCoinQuote, cardCoinStart, cardCoinStatus, cardCoinAdminConfig, cardCoinAdminChargeback } from "./payments/feexpayCard";
+export { paymentReport } from "./payments/paymentLog";
 
 export * from "./payments/appleIap";
 export * from "./payments/googlePlayIap";
@@ -62,7 +59,6 @@ export * from "./contes/contes";
 export * from "./modules/adFree";
 export * from "./cards/cards";
 export * from "./auth/authEmails";
-export { weeklyTopCreatorsRanking } from "./posts/weeklyRankings";
 export * from "./social/socialClicks";
 export * from "./ads/adFree";
 export * from "./ads/adRevenue";
@@ -94,9 +90,8 @@ export { musicToggleLike } from "./studio/musicLikes";
 // Actualités : agents, publication, outils admin et notifications d'engagement
 export * from "./news/admin";
 export { onNewsCommentCreated } from "./news/engagement";
-export { newsPipelineTick, newsRunPipeline, newsSourcesTest } from "./news/schedule";
-export { newsCleanup } from "./news/cleanup";
-export { newsDigestTick, newsBuildDigests } from "./news/digest";
+export { newsRunPipeline, newsSourcesTest } from "./news/schedule";
+export { newsBuildDigests } from "./news/digest";
 
 // Relais du site afrolookmedia.com vers la nouvelle API (chemins /v1/** et /ads/api/**, voir firebase.json)
 export { apiProxy } from "./edge/apiProxy";

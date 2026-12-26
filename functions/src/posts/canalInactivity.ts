@@ -208,7 +208,8 @@ export const onLiveCreatedCheckAccount = onDocumentCreated("lives/{id}", async (
 });
 
 /** Chaque jour : rappel à 15 jours, blocage à 20 jours d'inactivité. */
-export const checkInactiveCanals = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const checkInactiveCanals = onSchedule(
   { schedule: "every day 03:00", timeZone: "UTC", memory: "512MiB", timeoutSeconds: 540 },
   async () => {
     const now = Date.now();
@@ -318,7 +319,8 @@ export const canalUnlockQuote = onCall({ timeoutSeconds: 15, memory: "256MiB" },
 });
 
 /** Chaque jour : rappel aux comptes créateurs qui approchent des 20 jours sans publication (à partir de 15 jours). */
-export const warnInactiveAccounts = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const warnInactiveAccounts = onSchedule(
   { schedule: "every day 03:30", timeZone: "UTC", memory: "512MiB", timeoutSeconds: 540 },
   async () => {
     const now = Date.now();
@@ -379,3 +381,6 @@ export const recheckBlockedCanals = onCall({ timeoutSeconds: 540, memory: "512Mi
   }
   return { dryRun, checked, unblocked, regrace, uncertain };
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [checkInactiveCanals, warnInactiveAccounts];

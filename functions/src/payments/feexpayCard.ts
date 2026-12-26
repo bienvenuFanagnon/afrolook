@@ -307,7 +307,8 @@ export async function cardWebhookReference(reference: string): Promise<boolean> 
  * Rattrapage toutes les 10 minutes : commandes carte démarrées mais jamais vérifiées (webhook manqué, onglet fermé).
  * Au-delà de 24 h sans confirmation, la commande est marquée expirée (le paiement ne peut plus aboutir).
  */
-export const cardCoinReconcile = onSchedule({ schedule: "every 10 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const cardCoinReconcile = onSchedule({ schedule: "every 10 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
   const snap = await db.collection("CardCoinOrders").where("status", "==", "processing").limit(100).get();
   const now = Date.now();
   for (const doc of snap.docs) {
@@ -376,3 +377,6 @@ export const cardCoinAdminChargeback = onCall({ timeoutSeconds: 30, cors: true }
     return { ok: true };
   });
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [cardCoinReconcile];

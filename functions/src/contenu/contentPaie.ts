@@ -7,7 +7,8 @@ import { db } from "../shared/firebase";
 // Tourne chaque nuit à 02h00 UTC.
 // Désactive les boosts dont boostEndDate < now.
 
-export const expireBoosts = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const expireBoosts = onSchedule(
   { schedule: "0 2 * * *", timeZone: "UTC", memory: "256MiB", cpu: "gcf_gen1" },
   async () => {
     const now = Date.now();
@@ -124,3 +125,6 @@ export const getSecureDownloadUrl = onCall(
     return { url: fileUrl, expiresIn: 0 };
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [expireBoosts];

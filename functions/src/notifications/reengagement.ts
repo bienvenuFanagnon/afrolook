@@ -350,7 +350,11 @@ export async function runReengagementTick(nowMs: number = Date.now()): Promise<R
   return kinds;
 }
 
-export const reengagementTick = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const reengagementTick = onSchedule(
   { schedule: "0,30 * * * *", timeZone: "UTC", memory: "512MiB", timeoutSeconds: 300, maxInstances: 1 }, // pile aux heures pleines et aux demies (les créneaux sont des demi-heures)
   async () => { await runReengagementTick(); },
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [reengagementTick];

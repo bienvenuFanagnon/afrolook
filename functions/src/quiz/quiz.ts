@@ -954,7 +954,8 @@ export const quizMergeCountryBoard = onSchedule(
 );
 
 /** Chaque nuit : supprime les parties de plus de 7 jours (surtout les sessions du quiz du jour, une par joueur et par jour). */
-export const quizCleanupSessions = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const quizCleanupSessions = onSchedule(
   { schedule: "every day 03:30", region: "us-central1", timeZone: "UTC", timeoutSeconds: 300, memory: "256MiB" },
   async () => {
     const limit = Date.now() - 7 * DAY;
@@ -968,3 +969,6 @@ export const quizCleanupSessions = onSchedule(
     }
   },
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [quizCleanupSessions];

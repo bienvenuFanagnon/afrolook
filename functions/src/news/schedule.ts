@@ -15,7 +15,8 @@ import { DEFAULT_SOURCES, NewsSourceDef, activeSources } from "./sources";
  */
 const RUN = { region: "us-central1" as const, timeoutSeconds: 540, memory: "512MiB" as const, secrets: [CF_NEWS_ACCOUNTS] };
 
-export const newsPipelineTick = onSchedule({ ...RUN, schedule: "20 * * * *", timeZone: "UTC" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const newsPipelineTick = onSchedule({ ...RUN, schedule: "20 * * * *", timeZone: "UTC" }, async () => {
   const cfg = readPipelineConfig((await db.collection("AppConfig").doc("news").get()).data());
   if (!cfg.enabled || !cfg.pipelineEnabled) return;
   try {
@@ -54,3 +55,6 @@ export const newsSourcesTest = onCall({ region: "us-central1", timeoutSeconds: 1
   if (!out.length) throw new HttpsError("failed-precondition", "Aucune source");
   return { sources: out.sort((a, b) => Number(b.ok) - Number(a.ok) || a.id.localeCompare(b.id)) };
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [newsPipelineTick];

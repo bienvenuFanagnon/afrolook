@@ -155,7 +155,8 @@ async function purgeAccount(uid: string, user: FirebaseFirestore.DocumentData) {
   await getAuth().deleteUser(uid).catch(() => undefined); // déjà supprimée pour les anciens comptes
 }
 
-export const purgeDeletedAccounts = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const purgeDeletedAccounts = onSchedule(
   { schedule: "every day 03:00", timeZone: "Africa/Abidjan", timeoutSeconds: 540, memory: "1GiB" },
   async () => {
     const now = Date.now();
@@ -176,3 +177,6 @@ export const purgeDeletedAccounts = onSchedule(
     }
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [purgeDeletedAccounts];

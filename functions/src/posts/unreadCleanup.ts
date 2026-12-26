@@ -15,7 +15,8 @@ const VIEWED_KEEP = 300;
  * au-delà du plafond. Même passage pour `Users.viewedPostIds` (liste d'IDs, les plus récents en fin).
  * But : un profil léger = moins de données téléchargées à chaque lecture (coût Firestore).
  */
-export const cleanupUnreadPosts = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const cleanupUnreadPosts = onSchedule(
   { schedule: "30 3 * * *", timeZone: "UTC", timeoutSeconds: 540, memory: "512MiB" },
   async () => {
     const cutoff = Date.now() - MAX_AGE_MS;
@@ -62,3 +63,6 @@ export const cleanupUnreadPosts = onSchedule(
     console.log(`cleanupUnreadPosts — ${removed} entrées retirées sur ${usersTouched} profils`);
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [cleanupUnreadPosts];

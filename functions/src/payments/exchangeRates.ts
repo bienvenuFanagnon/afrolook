@@ -34,7 +34,8 @@ async function refreshRates(): Promise<number> {
 }
 
 /** Mise à jour quotidienne (6 h, heure d'Abidjan). */
-export const updateExchangeRates = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const updateExchangeRates = onSchedule(
   { schedule: "0 6 * * *", timeZone: "Africa/Abidjan", timeoutSeconds: 60 },
   async () => {
     const n = await refreshRates();
@@ -50,3 +51,6 @@ export const refreshExchangeRatesNow = onCall(async (req) => {
   const n = await refreshRates();
   return { currencies: n };
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [updateExchangeRates];

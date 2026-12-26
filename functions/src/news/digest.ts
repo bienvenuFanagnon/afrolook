@@ -189,7 +189,8 @@ export async function runDigestTick(nowMs = Date.now()): Promise<{ day: number; 
 
 const RUN = { region: "us-central1" as const, timeoutSeconds: 300, memory: "256MiB" as const, secrets: [CF_NEWS_ACCOUNTS] };
 
-export const newsDigestTick = onSchedule({ ...RUN, schedule: "10 21 * * *", timeZone: "UTC" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const newsDigestTick = onSchedule({ ...RUN, schedule: "10 21 * * *", timeZone: "UTC" }, async () => {
   const cfg = (await db.collection("AppConfig").doc("news").get()).data();
   if (cfg?.["enabled"] === false) return;
   try {
@@ -221,3 +222,6 @@ export const newsBuildDigests = onCall(RUN, async (request) => {
   }
   throw new HttpsError("invalid-argument", "Période invalide (day, week ou month)");
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [newsDigestTick];

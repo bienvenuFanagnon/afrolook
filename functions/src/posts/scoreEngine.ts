@@ -123,7 +123,8 @@ const ACTIVITY_FLOOR    = 0.30; // score minimum (30%) même sans activité
 // Lit les posts des 90 derniers jours, recalcule creatorScore avec le
 // multiplicateur d'inactivité. ~5 000 lectures + ~200 écritures par semaine.
 
-export const applyActivityDecay = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const applyActivityDecay = onSchedule(
   { schedule: "every monday 04:00", region: "europe-west1", timeZone: "UTC" },
   async () => {
     const nowMs        = Date.now();
@@ -296,3 +297,6 @@ export const reportPost = onCall(
     return { success: true };
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [applyActivityDecay];

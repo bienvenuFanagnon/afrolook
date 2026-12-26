@@ -11,7 +11,8 @@ import { loadConfig, userFacts } from "./offerwall_shared";
  * Le retour des régies (qui crée les événements) est dans tapjoyCallback.ts. Voir docs/OFFERWALL_TACHES.md.
  */
 /** Convertit les pièces arrivées à échéance. Les événements « en_revue » ne sont jamais libérés automatiquement. */
-export const offerwallRelease = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const offerwallRelease = onSchedule(
   { region: "us-central1", schedule: "every 15 minutes", timeoutSeconds: 180, memory: "256MiB" },
   async () => {
     const now = Date.now();
@@ -94,3 +95,6 @@ export const offerwallRelease = onSchedule(
     console.log(`[offerwall] libération : ${released} validée(s), ${waiting} en attente de conditions, ${expired} expirée(s), ${snap.size} examinée(s)`);
   },
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [offerwallRelease];

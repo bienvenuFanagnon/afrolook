@@ -112,7 +112,8 @@ export async function runWatch(now = Date.now()): Promise<{ raised: number; held
   return { raised, held };
 }
 
-export const adsWatch = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 300 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsWatch = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 300 }, async () => {
   const r = await runWatch();
   console.log("[adsWatch]", JSON.stringify(r));
 });
@@ -149,3 +150,6 @@ export async function hasOpenAlert(pub: string): Promise<boolean> {
   const snap = await db.collection("AdsAlerts").where("pub", "==", pub).limit(60).get();
   return snap.docs.some((d) => d.data()["status"] !== "reviewed");
 }
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [adsWatch];

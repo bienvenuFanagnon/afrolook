@@ -103,7 +103,8 @@ export async function computeTopCreators(weekId: string): Promise<number> {
 }
 
 /** Chaque lundi : classement des créateurs de la semaine écoulée (sans récompense). */
-export const weeklyTopCreatorsRanking = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const weeklyTopCreatorsRanking = onSchedule(
   { schedule: "15 0 * * MON", timeZone: "UTC", memory: "512MiB", timeoutSeconds: 300 },
   async () => {
     const weekId = lastWeekId();
@@ -111,3 +112,6 @@ export const weeklyTopCreatorsRanking = onSchedule(
     console.log(`[weeklyCreators] ${weekId} : ${count} créateurs classés`);
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [weeklyTopCreatorsRanking];

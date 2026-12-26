@@ -410,7 +410,8 @@ async function registerShareClick(code: string, link: FirebaseDocumentData, c: C
 
 // ─── Gains : de « en attente » à pièces, après la retenue ────────────────────────────────────────────────────────────
 
-export const adsShareRollup = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 240 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsShareRollup = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 240 }, async () => {
   const t = now(), cfg = await cfgOf();
   const snap = await db.collection("AdShareEarnings").where("status", "==", "pending").where("releaseAt", "<=", t).limit(100).get();
   let paid = 0;
@@ -490,7 +491,8 @@ async function setHold(uid: string, hold: boolean): Promise<void> {
   await db.collection("AdShareProfiles").doc(uid).set({ fraudHold: hold, updatedAt: now() }, { merge: true });
 }
 
-export const adsShareFraudScan = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 240 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsShareFraudScan = onSchedule({ ...OPTS, schedule: "every 60 minutes", timeoutSeconds: 240 }, async () => {
   const t = now(), today = dayOf(t), days = [today, dayOf(t - 86_400_000)];
   const snap = await db.collection("AdShareSharerDay").where("day", "in", days).limit(1000).get();
   const byUid = new Map<string, SharerMetrics>();
@@ -567,3 +569,6 @@ export async function reviewCampaign(adminUid: string, id: string, decision: str
     }).catch((e) => console.error("[adsShare] mail", e));
   }
 }
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [adsShareRollup, adsShareFraudScan];

@@ -163,7 +163,8 @@ export const paymentReport = onCall({ timeoutSeconds: 15, maxInstances: 5 }, asy
  * Surveillance toutes les 15 minutes : un paiement Mobile Money / carte démarré il y a plus de 30 minutes et jamais confirmé est
  * signalé une fois (la personne a peut-être payé sans être créditée : à vérifier chez FeexPay).
  */
-export const paymentWatchdog = onSchedule({ schedule: "every 15 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const paymentWatchdog = onSchedule({ schedule: "every 15 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
   const limit = Date.now() - 30 * 60 * 1000;
   const snap = await db.collection("pending_afrolook_feexpay_deposits").where("status", "in", ["pending", "processing"]).limit(200).get();
   for (const doc of snap.docs) {
@@ -177,3 +178,6 @@ export const paymentWatchdog = onSchedule({ schedule: "every 15 minutes", timeou
     });
   }
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [paymentWatchdog];

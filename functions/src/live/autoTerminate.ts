@@ -20,7 +20,8 @@ function millis(v: unknown): number | null {
  * - les lives qui dépassent leur durée maximale (30 min, 60 min pour les admins), ce qui ferme aussi
  *   les lives fantômes qui n'ont jamais envoyé de signal.
  */
-export const autoTerminateInactiveLives = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const autoTerminateInactiveLives = onSchedule(
   { schedule: "every 2 minutes", timeoutSeconds: 60 },
   async () => {
     const db = getFirestore();
@@ -81,3 +82,6 @@ export const onLiveCreatedSingleActive = onDocumentCreated("lives/{liveId}", asy
   await batch.commit();
   console.log(`onLiveCreatedSingleActive: ${stale.length} ancien(s) live(s) de ${hostId} terminé(s).`);
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [autoTerminateInactiveLives];

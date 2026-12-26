@@ -86,7 +86,8 @@ export async function runNewsCleanup(nowMs = Date.now()): Promise<Record<string,
   return out;
 }
 
-export const newsCleanup = onSchedule({ region: "us-central1", schedule: "30 3 * * *", timeZone: "UTC", timeoutSeconds: 300, memory: "256MiB" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const newsCleanup = onSchedule({ region: "us-central1", schedule: "30 3 * * *", timeZone: "UTC", timeoutSeconds: 300, memory: "256MiB" }, async () => {
   try {
     const r = await runNewsCleanup();
     const done = Object.entries(r).filter(([, n]) => n > 0);
@@ -96,3 +97,6 @@ export const newsCleanup = onSchedule({ region: "us-central1", schedule: "30 3 *
     await logNews({ kind: "error", ok: false, message: `Nettoyage interrompu : ${e instanceof Error ? e.message : String(e)}` });
   }
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [newsCleanup];

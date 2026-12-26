@@ -71,7 +71,8 @@ async function sendStreakPush(
 // ─────────────────────────────────────────────────────────────────────────────
 // Rappel 18h WAT (17h00 UTC) — pour les séries ≥ 1 jour
 // ─────────────────────────────────────────────────────────────────────────────
-export const streakReminderEvening = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const streakReminderEvening = onSchedule(
   {
     schedule: "0 17 * * *", // 17h UTC = 18h WAT
     timeZone: "UTC",
@@ -112,7 +113,8 @@ export const streakReminderEvening = onSchedule(
 // ─────────────────────────────────────────────────────────────────────────────
 // Rappel urgent 21h30 WAT (20h30 UTC) — pour les séries ≥ 2 jours
 // ─────────────────────────────────────────────────────────────────────────────
-export const streakReminderUrgent = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const streakReminderUrgent = onSchedule(
   {
     schedule: "30 20 * * *", // 20h30 UTC = 21h30 WAT
     timeZone: "UTC",
@@ -192,3 +194,6 @@ export const streakReminderUrgent = onSchedule(
     console.log("[streakReminderUrgent] Terminé");
   }
 );
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [streakReminderEvening, streakReminderUrgent];

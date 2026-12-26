@@ -408,7 +408,8 @@ export const adsGo = onRequest({ ...OPTS, timeoutSeconds: 15, maxInstances: 30 }
 
 // ─── Cumul des compteurs répartis (toutes les 5 minutes) ────────────────────────────────────────────────────────────
 
-export const adsRollup = onSchedule({ ...OPTS, schedule: "every 5 minutes", timeoutSeconds: 240 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsRollup = onSchedule({ ...OPTS, schedule: "every 5 minutes", timeoutSeconds: 240 }, async () => {
   const snap = await db.collection("AdsShards").where("dirty", "==", true).limit(300).get();
   const docs = snap.docs;
   for (let i = 0; i < docs.length; i += 15) {
@@ -461,7 +462,8 @@ async function purgeShards(): Promise<number> {
   await batch.commit();
   return old.length;
 }
-export const adsCleanup = onSchedule({ ...OPTS, schedule: "every day 03:30", timeZone: "Africa/Lome", timeoutSeconds: 300 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsCleanup = onSchedule({ ...OPTS, schedule: "every day 03:30", timeZone: "Africa/Lome", timeoutSeconds: 300 }, async () => {
   const cut = (days: number) => DAY(Date.now() - days * 86400_000);
   const r = await Promise.all([
     purge(db.collection("AdsTokens").where("expireAt", "<", Timestamp.now())),
@@ -476,7 +478,8 @@ export const adsCleanup = onSchedule({ ...OPTS, schedule: "every day 03:30", tim
 
 // ─── Santé des diffuseurs (chaque jour) ─────────────────────────────────────────────────────────────────────────────
 
-export const adsHealth = onSchedule({ ...OPTS, schedule: "every day 04:15", timeZone: "Africa/Lome", timeoutSeconds: 120 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsHealth = onSchedule({ ...OPTS, schedule: "every day 04:15", timeZone: "Africa/Lome", timeoutSeconds: 120 }, async () => {
   const days = [DAY(), DAY(Date.now() - 86400_000), DAY(Date.now() - 2 * 86400_000)];
   const agg = new Map<string, { valid: number; invalid: number }>();
   for (const d of days) {
@@ -502,7 +505,8 @@ export const adsHealth = onSchedule({ ...OPTS, schedule: "every day 04:15", time
 
 // ─── Audience mesurée : résumé quotidien des visiteurs différents de chaque site (HyperLogLog) ───────────────────────
 
-export const adsUniques = onSchedule({ ...OPTS, memory: "512MiB", schedule: "every day 04:30", timeZone: "Africa/Lome", timeoutSeconds: 540 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsUniques = onSchedule({ ...OPTS, memory: "512MiB", schedule: "every day 04:30", timeZone: "Africa/Lome", timeoutSeconds: 540 }, async () => {
   const day = dayStr(Date.now() - 86_400_000);
   const props = await db.collection("AdProperties").where("status", "==", "active").limit(500).get();
   const targets: Array<{ pub: string; declared: number; countries?: string[]; ref?: FirebaseFirestore.DocumentReference }> = [
@@ -532,7 +536,8 @@ export const adsUniques = onSchedule({ ...OPTS, memory: "512MiB", schedule: "eve
 
 const UA = "Mozilla/5.0 (compatible; AfrolookAdsBot/1.0; +https://afrolookmedia.com/ads/)";
 /** Un site validé doit garder sa balise (ou son fichier /afrolook-ads.txt). Absente 3 jours de suite : diffusion suspendue et administrateurs prévenus. */
-export const adsReverify = onSchedule({ ...OPTS, schedule: "every day 05:00", timeZone: "Africa/Lome", timeoutSeconds: 540 }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const adsReverify = onSchedule({ ...OPTS, schedule: "every day 05:00", timeZone: "Africa/Lome", timeoutSeconds: 540 }, async () => {
   const snap = await db.collection("AdProperties").where("status", "==", "active").limit(500).get();
   const sites = snap.docs.filter((d) => d.data()["kind"] === "site");
   for (let i = 0; i < sites.length; i += 10) {
@@ -558,3 +563,6 @@ export const adsReverify = onSchedule({ ...OPTS, schedule: "every day 05:00", ti
     }));
   }
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [adsRollup, adsCleanup, adsHealth, adsUniques, adsReverify];

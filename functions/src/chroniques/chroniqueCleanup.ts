@@ -11,7 +11,8 @@ const BATCH = 100;
  * Une seule exécution par heure sur le serveur, au lieu d'un nettoyage lancé par chaque téléphone qui ouvre la liste
  * (chaque téléphone relisait toutes les chroniques expirées). Les listes ignorent déjà les chroniques expirées : ce nettoyage ne sert qu'à libérer l'espace.
  */
-export const chroniqueExpiryCleanup = onSchedule({ schedule: "every 60 minutes", timeoutSeconds: 300, memory: "256MiB" }, async () => {
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const chroniqueExpiryCleanup = onSchedule({ schedule: "every 60 minutes", timeoutSeconds: 300, memory: "256MiB" }, async () => {
   const bucket = getStorage().bucket();
   const snap = await db.collection("chroniques").where("expiresAt", "<", Timestamp.now()).limit(BATCH).get();
   let done = 0;
@@ -42,3 +43,6 @@ export const chroniqueExpiryCleanup = onSchedule({ schedule: "every 60 minutes",
   }
   console.log(`[chroniqueExpiryCleanup] ${done}/${snap.size} chroniques expirées supprimées`);
 });
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [chroniqueExpiryCleanup];

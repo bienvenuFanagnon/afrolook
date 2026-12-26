@@ -13,7 +13,8 @@ import { APP_DATA_DOC, defaultRewardSplit, defiLabel, sendDefiNotification } fro
  * les gains sont débités au créateur au moment du versement ; s'il n'a pas assez de
  * pièces, le DÉFI reste en attente et est retenté au passage suivant.
  */
-export const settleEndedDefis = onSchedule(
+// Désactivée le 26/12/2026 : sa tâche planifiée Firebase est supprimée (l'API Laravel fait ce travail). Non exportée : ne sera pas redéployée.
+const settleEndedDefis = onSchedule(
   { schedule: "every 15 minutes", timeZone: "UTC", memory: "512MiB", cpu: "gcf_gen1", timeoutSeconds: 300 },
   async () => {
     const snap = await db.collection("Posts")
@@ -242,3 +243,6 @@ async function notifySettlement(defiId: string, r: SettleResult): Promise<void> 
     message: `🏁 Ton DÉFI${label} est terminé : ${summary}.${refund}`,
   });
 }
+
+// Désactivées (voir ci-dessus) : référencées pour le compilateur seulement.
+void [settleEndedDefis];
