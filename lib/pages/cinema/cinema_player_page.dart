@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../ads/ad_slot.dart';
@@ -105,12 +106,96 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
   }
 
   /// Ouvre (ou rouvre après le déblocage) le flux HLS à la position voulue, avec la voix et les sous-titres choisis.
+  // ── Connexion faible : qualité de départ choisie d'après la vitesse mesurée, réserve de vidéo avant de lancer la lecture ──
+  static int? _speedKbps;          // dernière mesure (gardée 5 minutes pour tous les épisodes)
+  static DateTime? _speedAt;
+  String _quality = 'auto';        // auto | low (économie de données) | hd
+  bool _qualityLoaded = false;
+  int _maxSize = 480;              // petit côté maximal demandé au serveur pour cette lecture
+
+  /// Mesure la vitesse réelle avec un petit fichier de l'API (96 Ko) ; trop lent pour finir en 8 s = connexion très faible ; null = mesure impossible.
+  Future<int?> _measureKbps(String masterUrl) async {
+    final at = _speedAt;
+    if (_speedKbps != null && at != null && DateTime.now().difference(at) < const Duration(minutes: 5)) return _speedKbps;
+    try {
+      final u = Uri.parse(masterUrl);
+      final probe = Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null, path: '/v1/cinema/probe', queryParameters: {'t': '${DateTime.now().millisecondsSinceEpoch}'});
+      final sw = Stopwatch()..start();
+      final r = await http.get(probe).timeout(const Duration(seconds: 8));
+      sw.stop();
+      if (r.statusCode != 200 || r.bodyBytes.length < 50000) return null;
+      _speedKbps = (r.bodyBytes.length * 8 / (sw.elapsedMilliseconds.clamp(1, 1 << 30) / 1000) / 1000).round();
+    } on TimeoutException {
+      _speedKbps = 60;
+    } catch (_) {
+      return null;
+    }
+    _speedAt = DateTime.now();
+    return _speedKbps;
+  }
+
+  /// Petit côté maximal selon la vitesse : l'image + le son (64 kb/s) doivent tenir dans 70 % de la vitesse mesurée.
+  static int _sizeForSpeed(int? kbps) {
+    if (kbps == null) return 240;
+    final usable = kbps * 0.7;
+    if (usable >= 2864) return 1080;
+    if (usable >= 1564) return 720;
+    if (usable >= 764) return 480;
+    if (usable >= 314) return 240;
+    return 144;
+  }
+
+  Future<int> _chooseMaxSize(String url) async {
+    if (!_qualityLoaded) {
+      _qualityLoaded = true;
+      try {
+        _quality = (await SharedPreferences.getInstance()).getString('cinema_quality') ?? 'auto';
+      } catch (_) {}
+    }
+    if (_quality == 'hd') return 1080;
+    final auto = _sizeForSpeed(await _measureKbps(url));
+    return _quality == 'low' ? (auto < 240 ? auto : 240) : auto;
+  }
+
+  /// Attend que quelques secondes soient déjà chargées avant de lancer la lecture (au plus 15 s) : sur une connexion faible, la lecture ne cale plus au bout de 2 secondes.
+  Future<void> _prebuffer(VideoPlayerController c, Duration at) async {
+    final end = at + Duration(seconds: _quality == 'hd' ? 4 : 10);
+    final limit = DateTime.now().add(const Duration(seconds: 15));
+    while (mounted && DateTime.now().isBefore(limit)) {
+      final ranges = c.value.buffered;
+      final have = ranges.isEmpty ? Duration.zero : ranges.last.end;
+      final dur = c.value.duration;
+      if (have >= end || (dur > Duration.zero && have >= dur)) return;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
+  Future<void> _setQuality(String q) async {
+    if (q == _quality) return;
+    setState(() => _quality = q);
+    try {
+      (await SharedPreferences.getInstance()).setString('cinema_quality', q);
+    } catch (_) {}
+    final c = _video;
+    final url = '${_play?['master_url']}';
+    if (c == null || !c.value.isInitialized || _play == null) return;
+    final wasPlaying = c.value.isPlaying;
+    try {
+      await _openStream(url, at: c.value.position);
+      if (!wasPlaying) await _video?.pause();
+    } catch (_) {}
+  }
+
   Future<void> _openStream(String url, {Duration at = Duration.zero}) async {
     final old = _video;
     old?.removeListener(_onTick);
-    final c = VideoPlayerController.networkUrl(Uri.parse(url), formatHint: VideoFormat.hls);
+    _maxSize = await _chooseMaxSize(url);
+    final u = Uri.parse(url);
+    final capped = u.replace(queryParameters: {...u.queryParameters, 'q': '$_maxSize'});
+    final c = VideoPlayerController.networkUrl(capped, formatHint: VideoFormat.hls);
     await c.initialize();
     if (at > Duration.zero) await c.seekTo(at);
+    await _prebuffer(c, at);
     _video = c;
     c.addListener(_onTick);
     await _applyVoice();
@@ -488,6 +573,23 @@ class _CinemaPlayerPageState extends State<CinemaPlayerPage> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: c.border, borderRadius: BorderRadius.circular(9)))),
               const SizedBox(height: 12),
+              Text(ctx.tr('Qualité de l\'image'), style: TextStyle(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
+              for (final q in const [
+                ['auto', 'Auto', 'Suit la vitesse de ta connexion'],
+                ['low', 'Économie de données', 'Image légère, lecture fluide même avec peu de réseau'],
+                ['hd', 'Haute qualité', 'Image la plus nette, demande une bonne connexion'],
+              ])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: radio(_quality == q[0]),
+                  title: Text(ctx.tr(q[1]), style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w700)),
+                  subtitle: Text(ctx.tr(q[2]), style: TextStyle(color: c.textSecondary, fontSize: 11)),
+                  onTap: () {
+                    _setQuality(q[0]);
+                    setSheet(() {});
+                  },
+                ),
+              const SizedBox(height: 6),
               Text(ctx.tr('Voix off'), style: TextStyle(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
               Text(ctx.tr('Le changement se fait tout de suite, sans revenir au début.'), style: TextStyle(color: c.textSecondary, fontSize: 12)),
               for (final a in audio)
