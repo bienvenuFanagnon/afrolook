@@ -14,8 +14,8 @@ const EN={
 'Écris un commentaire…':'Write a comment…','Mon portefeuille':'My wallet','Pièces gagnées · exemple':'Coins earned · example','pièces':'coins','Cadeaux':'Gifts','Canal privé':'Private channel',
 'Retirer mes gains':'Withdraw my earnings','Virement':'Bank transfer','Annonce':'Ad','Portraits et vidéos pour ta marque':'Portraits and videos for your brand','Visiter le site':'Visit the site',
 'Groupe du quartier':'Neighborhood group','Portraits et vidéos pour ta marque.':'Portraits and videos for your brand.',"Ouvrir l'annonce":'Open the ad','Merci, je regarde tout de suite !':'Thanks, I am looking right now!',
-'Offre du mois chez Kofi Studio.':'Offer of the month at Kofi Studio.','Mes annonces':'My ads','En ligne':'Live','Visiter le site · 5 jours':'Visit the site · 5 days','En validation':'In review',
-'Réserver · 5 jours':'Book · 5 days','Terminée':'Ended','Installer · 5 jours':'Install · 5 days','2 480 vues':'2,480 views','1 946 vues':'1,946 views','+ Nouvelle annonce':'+ New ad',
+'Offre du mois chez Kofi Studio.':'Offer of the month at Kofi Studio.','Mes annonces':'My ads','En ligne':'Live','Visiter le site · 5 000 F':'Visit the site · 5,000 F','En validation':'In review',
+'Réserver · 8 000 F':'Book · 8,000 F','Terminée':'Ended','Installer · 10 000 F':'Install · 10,000 F','2 480 vues':'2,480 views','1 946 vues':'1,946 views','+ Nouvelle annonce':'+ New ad',
 'Publier':'Publish','UN FILM DE @AMINATA_K':'A FILM BY @AMINATA_K','MON ANNÉE':'MY YEAR','Avec':'With','mes amis et ma famille':'my friends and family','Musique':'Music','Piste libre de droits':'Royalty-free track',
 'Un grand merci':'Big thanks','à toute ma communauté':'to my whole community','Fin':'The end','Mon anniversaire':'My birthday','Plus que quelques jours':'Only a few days left','Compte à rebours':'Countdown',
 'J-3':'D-3','Samedi 20 h':'Saturday 8 pm','Compte à rebours : 2 j 4 h':'Countdown: 2 d 4 h','Lieu':'Place',"Place de l'Indépendance, Dakar":'Independence Square, Dakar','Répondre sur WhatsApp':'Reply on WhatsApp',
@@ -24,7 +24,7 @@ const EN={
 'Le fil':'The feed','Les vidéos':'Videos','Les lives':'Lives','Le Studio':'The Studio','Ton post décolle':'Your post is taking off','Cadeau reçu de Koffi':'Gift received from Koffi',
 'Une vidéo qui plaît va plus loin':'A video people like goes further','Awa est en direct':'Awa is live','Une rose offerte':'A rose sent','Modèle « Mon année »':'“My year” template','Filtre appliqué':'Filter applied',
 'Dans le fil Afrolook':'In the Afrolook feed','Partagée sur WhatsApp':'Shared on WhatsApp','Suivie dans ton espace':'Tracked in your space','Visite valide':'Valid visit','Anti-fraude':'Anti-fraud',
-'Partagé sur WhatsApp':'Shared on WhatsApp','Suivi en direct':'Live tracking','Annonce gratuite : 5 jours':'Free ad: 5 days'
+'Partagé sur WhatsApp':'Shared on WhatsApp','Suivi en direct':'Live tracking','Budget au choix':'Your own budget'
 };
 const tr=s=>EN_?(EN[s]||s):s;
 function trNode(n){
@@ -120,9 +120,9 @@ S.wa=()=>`<div class="v-fill" style="background:#ECE5DD"><span class="v-isl"></s
 <div class="v-bub">${im('a_carte')}<p>Offre du mois chez Kofi Studio.</p><span class="v-lk">Ouvrir l'annonce</span></div></div></div>`;
 S.adspace=()=>`<div class="v-fill"><span class="v-isl"></span><div class="v-sb"><b>9:41</b><span>5G ▮</span></div><div class="v-ab"><b>Afrolook Ads</b><span class="v-ico">${ic('bell')}</span></div>
 <div class="v-wal"><h4>Mes annonces</h4>
-<div class="v-ar"><b>Kofi Studio</b><span class="v-st v-ok">En ligne</span><small>Visiter le site · 5 jours</small><span class="v-n">2 480 vues</span></div>
-<div class="v-ar"><b>Festival Afro Beats</b><span class="v-st v-wait">En validation</span><small>Réserver · 5 jours</small><span class="v-n">—</span></div>
-<div class="v-ar"><b>App Taxi Lomé</b><span class="v-st v-end">Terminée</span><small>Installer · 5 jours</small><span class="v-n">1 946 vues</span></div>
+<div class="v-ar"><b>Kofi Studio</b><span class="v-st v-ok">En ligne</span><small>Visiter le site · 5 000 F</small><span class="v-n">2 480 vues</span></div>
+<div class="v-ar"><b>Festival Afro Beats</b><span class="v-st v-wait">En validation</span><small>Réserver · 8 000 F</small><span class="v-n">—</span></div>
+<div class="v-ar"><b>App Taxi Lomé</b><span class="v-st v-end">Terminée</span><small>Installer · 10 000 F</small><span class="v-n">1 946 vues</span></div>
 <div class="v-wbtn">+ Nouvelle annonce</div></div></div>`;
 
 /* ---- Téléphone qui change d'écran ---- */
@@ -135,7 +135,7 @@ const ROT={
  ads:[
   {k:'adfeed',n:'Dans le fil Afrolook',t:[['check','Visite valide'],['shield','Anti-fraude']],c:['a_carte','a_banniere']},
   {k:'wa',n:'Partagée sur WhatsApp',t:[['wa','Partagé sur WhatsApp'],['check','Visite valide']],c:['a_affiche','a_carrousel']},
-  {k:'adspace',n:'Suivie dans ton espace',t:[['eye','Suivi en direct'],['gift','Annonce gratuite : 5 jours']],c:['a_video','a_banniere']}]
+  {k:'adspace',n:'Suivie dans ton espace',t:[['eye','Suivi en direct'],['gift','Budget au choix']],c:['a_video','a_banniere']}]
 };
 function initRot(stage){
   const slides=ROT[stage.dataset.rot],scr=stage.querySelector('.v-scr'),cards=[...stage.querySelectorAll('.v-fcard')],toasts=[...stage.querySelectorAll('.v-toast')],dots=stage.querySelector('.v-dots');
@@ -213,7 +213,7 @@ function initFlags(box){
 (function(){
   const types=document.getElementById('lType');if(!types)return;
   const btn=document.getElementById('lbtn'),sum=document.getElementById('lsum'),rng=document.getElementById('lrange'),aud=document.getElementById('lAud');
-  const free=document.getElementById('lfree'),net=document.getElementById('lnet'),share=document.getElementById('lshare');
+  const net=document.getElementById('lnet'),share=document.getElementById('lshare');
   const fmt=n=>Math.round(n).toLocaleString(EN_?'en-US':'fr-FR').replace(/[  ]/g,' ');
   let CTR=.02;   /* taux de visite de départ ; remplacé par le taux réel du moment lu depuis l'API (voir plus bas) */
   /* « Visites estimées » du récapitulatif : 20 % à 60 % de l'audience du partage (décision du propriétaire du 16/11/2026, « 20 000 à 60 000 » pour 100 000 personnes), affichées comme une estimation jamais garantie */
@@ -221,17 +221,15 @@ function initFlags(box){
   function upd(){
     aud.hidden=!share.checked;
     const t=types.querySelector('[aria-pressed="true"]'),n=+rng.value,rows=[[L("Type d'annonce",'Ad type'),t?t.textContent.trim():'—']];
-    if(free.checked)rows.push([L('Gratuit sur 4 plateformes','Free on 4 platforms'),'0 FCFA']);
     if(net.checked)rows.push([L('Afrolook et partenaires','Afrolook and partners'),L('Budget au choix','Budget of your choice')]);
     if(share.checked){rows.push([L('Audience du partage','Sharing audience'),fmt(n)+L(' personnes',' people')]);rows.push([L('Prix du partage','Sharing price'),fmt(n/1000*500)+' FCFA']);rows.push([L('Visites estimées','Estimated visits'),L(fmt(n*VIS_LO)+' à '+fmt(n*VIS_HI),fmt(n*VIS_LO)+' to '+fmt(n*VIS_HI))]);rows.push([L('Estimation, jamais garantie : tu paies pour être montré à ces personnes ; les visites dépendent de ceux qui cliquent.','Estimate, never guaranteed: you pay to be shown to these people; visits depend on who clicks.'),'']);}
-    if(!free.checked&&!net.checked&&!share.checked)rows.push([L('Diffusion','Delivery'),L('Choisis une option','Choose an option')]);
+    if(!net.checked&&!share.checked)rows.push([L('Diffusion','Delivery'),L('Choisis une option','Choose an option')]);
     const go=document.getElementById('v-lgo');if(go)go.href='/ads/espace/'+(share.checked?'?aud='+n:'');
     sum.innerHTML=rows.map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('');
   }
   types.addEventListener('click',e=>{const b=e.target.closest('.v-opt');if(!b)return;
     types.querySelectorAll('.v-opt').forEach(x=>x.setAttribute('aria-pressed',x===b));btn.textContent=b.dataset.b;upd();});
-  [free,net,share,rng].forEach(c=>c.addEventListener('input',upd));
-  document.querySelectorAll('[data-free]').forEach(a=>a.addEventListener('click',()=>{free.checked=true;upd();}));
+  [net,share,rng].forEach(c=>c.addEventListener('input',upd));
   upd();
   const audMeta=document.querySelector('meta[name="afl-audience-api"]');
   if(audMeta)fetch(audMeta.content).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ctr>0){CTR=j.ctr/100;upd();}}).catch(()=>{});

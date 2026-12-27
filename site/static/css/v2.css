@@ -351,7 +351,6 @@
 .v2 .v-also a{padding:22px 14px}
 .v2 .v-dl{grid-template-columns:1.3fr .7fr}
 .v2 .v-ways{grid-template-columns:repeat(2,1fr)}
-.v2 .v-ways .v-way:last-child{grid-column:span 2}
 .v2 .v-sec4{grid-template-columns:repeat(2,1fr)}
 .v2 .v-tl4{grid-template-columns:repeat(2,1fr);row-gap:28px}}
 @media(max-width:720px){.v2 .v-tplbar button{min-height:46px}
@@ -378,7 +377,7 @@
 .v2 .v-logos{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;margin-top:28px}
 .v2 .v-logos div{display:flex;gap:10px;align-items:center;font-weight:700}
 .v2 .v-logos img{width:40px;height:40px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid var(--line)}
-.v2 .v-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.v2 .v-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:40px}
 .v2 .v-way{padding:26px;display:flex;flex-direction:column;gap:10px}
 .v2 .v-way svg{width:32px;height:32px;color:var(--greenT)}
 .v2 .v-way h3{font-size:1.4rem;font-stretch:90%}

@@ -751,14 +751,14 @@ async function initSpace() {
     $$('[data-shareonly]').forEach((e) => { e.hidden = !d.sh.on; });
     $('#f-sbrand-l').hidden = !IS_OFFERED;   // l'équipe peut afficher la marque de la plateforme annoncée (SlashAtlas, PronoFlash…) sur toute annonce (17/11/2026)
     $('#f-days-l').hidden = !(d.app.on || d.net.on);
-    $('#pv-note').innerHTML = !d.paid ? 'Ton annonce sera diffusée sur <b>Afrolook</b>, <b>SlashAtlas</b>, <b>Pronoflash</b> et <b>Épargne+</b> après validation.'
+    $('#pv-note').innerHTML = !d.paid ? (st.open ? 'Ton annonce sera diffusée sur <b>Afrolook</b>, <b>SlashAtlas</b>, <b>Pronoflash</b> et <b>Épargne+</b> après validation.' : 'Choisis au moins une option de diffusion pour voir où ton annonce sera diffusée.')
       : 'Ton annonce sera diffusée ' + [d.app.on ? 'dans <b>Afrolook</b>' : '', d.net.on ? 'chez nos <b>sites et applications partenaires</b>' : '', d.sh.on ? 'par le <b>partage au clic</b>' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' et $1') + ' après validation.';
-    $('#f-sum-t').textContent = !d.paid ? 'Gratuit' : IS_OFFERED ? 'Offert par l’équipe' : nf(d.total) + ' F';
-    $('#f-sum-n').textContent = !d.paid ? 'Une seule annonce gratuite, 5 jours, sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle devient payante dès qu\u2019une option est cochée.'
+    $('#f-sum-t').textContent = !d.paid ? (st.open ? 'Gratuit' : '0 F') : IS_OFFERED ? 'Offert par l’équipe' : nf(d.total) + ' F';
+    $('#f-sum-n').textContent = !d.paid ? (st.open ? 'Annonce gratuite offerte par l\u2019équipe, 5 jours, sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle devient payante dès qu\u2019une option est cochée.' : 'L\u2019annonce gratuite n\u2019existe plus : coche au moins une option de diffusion.')
       : IS_OFFERED ? 'Offert par l’équipe : rien n’est débité de ton solde.' : 'Débité de ton solde annonceur' + (wal.data ? ' (solde actuel : ' + nf(bal) + ' F)' : '') + '. Ton annonce est diffusée jusqu\u2019à ce que ce budget soit dépensé. Une fois validée, aucun remboursement.';
     $('#f-nr-l').hidden = $('#f-subrow').hidden || !d.paid || IS_OFFERED;
     $('#f-send').textContent = !d.paid ? 'Envoyer pour validation' : IS_OFFERED ? 'Lancer l’annonce' : 'Payer et envoyer';
-    $('#f-quota').textContent = !d.paid ? (!st.mine ? 'Validation par notre équipe avant diffusion' : !st.open ? 'L\u2019offre gratuite est terminée.' : st.left ? `${st.left} annonce${st.left > 1 ? 's' : ''} gratuite${st.left > 1 ? 's' : ''} restante${st.left > 1 ? 's' : ''} · validation par notre équipe avant diffusion` : 'Tu as utilisé ton annonce gratuite : coche au moins une option de diffusion.')
+    $('#f-quota').textContent = !d.paid ? (!st.mine ? 'Validation par notre équipe avant diffusion' : !st.open ? 'L\u2019annonce gratuite n\u2019existe plus : coche au moins une option de diffusion.' : st.left ? `${st.left} annonce${st.left > 1 ? 's' : ''} gratuite${st.left > 1 ? 's' : ''} restante${st.left > 1 ? 's' : ''} · validation par notre équipe avant diffusion` : 'Tu as utilisé ton annonce gratuite : coche au moins une option de diffusion.')
       : 'Démarre après validation par notre équipe';
     if (st.mine) $('#f-send').disabled = !d.paid && !(st.open && st.left);
     $$('#adform .adfs').filter((e) => !e.hidden).forEach((e) => { const i = e.querySelector('h3 > i'); if (i) i.textContent = e.dataset.step || i.textContent; });
@@ -809,6 +809,7 @@ async function initSpace() {
       const d = diffusion();
       for (const [o, nom] of [[d.app, 'dans Afrolook'], [d.net, 'chez les partenaires']]) if (o.on && (o.v < 1000 || o.v > 5000000)) return 'Budget ' + nom + ' : entre 1 000 et 5 000 000 F.';
       if (d.sh.on && (d.sh.v < 1000 || d.sh.v > 5000000)) return 'Partage au clic : entre 1 000 et 5 000 000 personnes à atteindre.';
+      if (!d.paid && st.mine && !st.open) return 'L\u2019annonce gratuite n\u2019existe plus : coche au moins une option de diffusion (dans Afrolook, chez les partenaires ou partage au clic).';
       if (!d.paid && st.mine && !(st.open && st.left)) return 'Tu as déjà utilisé ton annonce gratuite : coche au moins une option de diffusion.';
     }
     return '';
@@ -911,7 +912,7 @@ async function initSpace() {
     if (/solde_insuffisant/.test(m)) { loadWallet(); return 'Ton solde est insuffisant : recharge-le avec le bouton « Recharger maintenant », puis renvoie ton annonce.'; }
     if (/limite_atteinte/.test(m)) return 'Tu as déjà utilisé ton annonce gratuite : elle est unique et non renouvelable. Pour en publier une autre, coche au moins une option de diffusion (payante).';
     if (/limite_du_jour/.test(m)) return 'Trop d\'annonces envoyées aujourd\'hui. Réessaie demain.';
-    if (/gratuite_terminee/.test(m)) return 'L\'offre gratuite est terminée. Contacte-nous pour annoncer.';
+    if (/gratuite_terminee/.test(m)) return 'L\u2019annonce gratuite n\u2019existe plus : toutes les annonces sont payantes. Coche au moins une option de diffusion (dans Afrolook, chez les partenaires ou partage au clic).';
     if (e?.code === 'functions/invalid-argument') return m.replace(/^.*?:\s*/, '') || 'Vérifie les champs de ton annonce.';
     const why = e && (e.httpStatus || e.message) ? ' (détail : ' + [e.httpStatus, e.message].filter(Boolean).join(' · ') + ')' : '';
     return friendly(e, 'Impossible d\'envoyer l\'annonce pour le moment. Réessaie.' + why);
@@ -1141,11 +1142,11 @@ async function initSpace() {
     try {
       const d = await call('adsWebMine');
       st.open = d.open; st.left = Math.max(0, d.max - d.used);
-      $('#mycount').textContent = d.items.length + (st.shares || []).length; $('#myquota').textContent = `${d.used} gratuite${d.used > 1 ? 's' : ''} utilisée${d.used > 1 ? 's' : ''} sur ${d.max}`;
+      $('#mycount').textContent = d.items.length + (st.shares || []).length; $('#myquota').textContent = d.open ? `${d.used} gratuite${d.used > 1 ? 's' : ''} utilisée${d.used > 1 ? 's' : ''} sur ${d.max}` : '';
       st.mine = d; refreshMode();
       st.mine = d; drawAdvKpis();   // chiffres clés, visibles sans ouvrir d'onglet
       const box = $('#mylist'); box.replaceChildren();
-      if (!d.items.length) { box.append(h('p', { class: 'adempty', text: 'Tu n\'as pas encore d\'annonce. Crée la première, c\'est gratuit.' })); return; }
+      if (!d.items.length) { box.append(h('p', { class: 'adempty', text: 'Tu n\'as pas encore d\'annonce. Crée la première.' })); return; }
       const doAct = (name, id, okMsg) => async () => { try { await call(name, { id }); status(okMsg); } catch (er) { status(/paiement_requis/.test(String(er?.message)) ? 'Limite de prolongations gratuites atteinte : l’offre payante Afrolook Ads arrive bientôt.' : friendly(er, 'Action impossible pour le moment.'), true); throw er; } finally { loadMine(); } };
       for (const a of d.items) {
         const [cls, lab] = badge[a.status] || ['end', a.status];
@@ -1513,7 +1514,7 @@ async function initRegieAdmin() {
       one('adsPubAdminList', { ads: true, status: 'all' }, (r) => r.ads || [], pend),
       one('adsPubAdminList', { status: 'all' }, (r) => r.profiles || [], pend),
       one('adsPubAdminList', { status: 'all' }, (r) => r.properties || [], pend),
-      one('adsPubAdminList', { sharers: true, status: 'all' }, (r) => r.sharers || [], pend),
+      call('adsPubAdminList', { sharers: true, status: 'all' }).then((r) => (r.counts ? { total: Number(r.counts.total) || 0, wait: Number(r.counts.wait) || 0 } : (() => { const l = r.sharers || []; return { total: l.length, wait: l.filter(pend).length }; })())).catch(() => null),
       one('adsPubAdminList', { campaigns: true, status: 'all' }, (r) => r.campaigns || [], pend),
       one('adsPubAdminList', { alerts: true, status: 'all' }, (r) => r.alerts || [], open),
       call('adsPubAdminList', { payouts: true, status: 'all' }).then((r) => ({ total: Number(r.total) || 0, wait: Number(r.toPay) || 0 })).catch(() => null)]);
@@ -1723,13 +1724,15 @@ async function initRegieAdmin() {
       h('div', {}, h('small', { text: 'Total gagné' }), h('b', { class: 'g', text: coinsFmt(t.earned.coins) + ' pièces' }), h('em', { text: '≈ ' + n(Math.round(t.earned.fcfa)) + ' FCFA' })),
       h('div', {}, h('small', { text: 'Total en attente' }), h('b', { class: 'w', text: coinsFmt(t.pending.coins) + ' pièces' }), h('em', { text: '≈ ' + n(Math.round(t.pending.fcfa)) + ' FCFA' })),
       h('div', {}, h('small', { text: 'Clics valides' }), h('b', { text: n(t.validClicks) }), t.blocked ? h('em', { class: 'r', text: t.blocked + ' compte(s) bloqué(s)' }) : null)) : null;
-    const search = h('input', { type: 'search', class: 'sh-in', placeholder: 'Chercher un nom, un pays, un e-mail…', value: st.shq, 'aria-label': 'Chercher un partageur', oninput: (e) => { st.shq = e.target.value; st.shLimit = 24; drawShare(true); } });
+    const search = h('input', { type: 'search', class: 'sh-in', placeholder: 'Chercher un nom, un pays, un e-mail…', value: st.shq, 'aria-label': 'Chercher un partageur', oninput: (e) => { st.shq = e.target.value; st.shLimit = 24; drawShare(true); clearTimeout(st.shTimer); st.shTimer = setTimeout(async () => { const r = await call('adsPubAdminList', { sharers: true, status: st.filter === 'hold' ? 'all' : st.filter, q: st.shq.trim() }).catch(() => null); if (r && st.tab === 'share') { st.sharers = r.sharers; st.shCounts = r.counts || null; drawShare(true); } }, 350); } });
     const sort = h('select', { class: 'sh-in sh-sort', 'aria-label': 'Trier', onchange: (e) => { st.shSort = e.target.value; drawShare(); } },
       ...[['earned', 'Trier : plus gagné'], ['pending', 'Trier : plus en attente'], ['clicks', 'Trier : plus de clics'], ['recent', 'Trier : plus récents']].map(([v, l]) => h('option', { value: v, text: l, selected: v === st.shSort ? true : false })));
     const shown = list.slice(0, st.shLimit);
+    const cn = st.shCounts, partial = cn && cn.filtered > st.sharers.length;
+    const note = cn ? h('p', { class: 'adempty', text: partial ? (n(st.sharers.length) + ' partageurs affichés sur ' + n(cn.filtered) + ' : cherchez un nom, un e-mail ou un pays pour retrouver les autres.') : (n(cn.filtered) + ' partageur(s) pour ce filtre sur ' + n(cn.total) + ' au total.') }) : null;
     const grid = shown.length ? h('div', { class: 'sh-grid' }, ...shown.map(sharerMini)) : h('p', { class: 'adempty', text: 'Rien à afficher pour ce filtre.' });
     const sel = st.shSel && st.sharers.find((p) => p.uid === st.shSel);
-    return h('div', { class: 'sh' }, sum, h('div', { class: 'sh-tools' }, search, sort), grid,
+    return h('div', { class: 'sh' }, sum, h('div', { class: 'sh-tools' }, search, sort), note, grid,
       list.length > shown.length ? h('button', { class: 'btn btn-line adsm sh-more', type: 'button', text: 'Voir la suite (' + (list.length - shown.length) + ')', onclick: () => { st.shLimit += 24; drawShare(); } }) : null,
       sel ? sharerSheet(sel) : null);
   }
@@ -1861,7 +1864,7 @@ async function initRegieAdmin() {
     try {
       if (st.tab === 'pay') { const r = await call('adsPubAdminList', { payouts: true, status: st.filter, page: st.page }); st.pays = r.payouts || []; st.payMeta = r; draw(); return; }
       if (st.tab === 'ads') { const r = await call('adsPubAdminList', { ads: true, status: st.filter }); if (!Array.isArray(r.ads)) throw new Error('API pas à jour : la liste des annonces n’existe pas encore sur le serveur. Redéploie l’API.'); st.ads = r.ads; draw(); return; }
-      if (st.tab === 'share') { const r = await call('adsPubAdminList', { sharers: true, status: st.filter === 'hold' ? 'all' : st.filter }); st.sharers = r.sharers; st.totals = r.totals || null; draw(); return; }
+      if (st.tab === 'share') { const r = await call('adsPubAdminList', { sharers: true, status: st.filter === 'hold' ? 'all' : st.filter, q: st.shq.trim() }); st.sharers = r.sharers; st.totals = r.totals || null; st.shCounts = r.counts || null; draw(); return; }
       if (st.tab === 'camp') { st.camps = (await call('adsPubAdminList', { campaigns: true, status: st.filter })).campaigns; draw(); return; }
       if (st.tab === 'alert') { const r = await call('adsPubAdminList', { alerts: true, status: st.afilter }); st.alerts = r.alerts; if (st.afilter === 'open') st.alertsOpen = r.alerts.length; draw(); return; }
       const advStatus = ({ all: 'all', pending: 'pending', active: 'approved', refused: 'rejected' })[st.filter];
