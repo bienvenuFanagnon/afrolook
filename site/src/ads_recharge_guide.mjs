@@ -50,7 +50,7 @@ const walletInner = (hl) => `
  <div class="gd-bal"><small>Mon solde annonceur</small><b>0 FCFA</b></div>
  <div class="gd-note">Recharge ton solde annonceur : il sert à payer tes publicités sur Afrolook Ads.</div>
  <div class="gd-h">Recharger avec Google Play</div>
- ${offer('2 000', '2 400 F')}${offer('5 000', '5 900 F', hl)}${offer('10 000', '11 800 F')}
+ ${offer('600', '900 F')}${offer('2 400', '3 600 F', hl)}${offer('6 000', '9 000 F')}
  <small class="gd-fine">Le prix affiché est celui de Google Play dans ton pays. Il inclut les frais bancaires.</small>`;
 const sWallet = phone('Écran Solde annonceur avec les offres de recharge Google Play', walletInner(true));
 
@@ -60,7 +60,7 @@ const sPay = phone('Feuille de paiement Google Play avec le choix de la carte ba
  ${walletInner(false)}
  <div class="gd-dim gd-dim2"></div>
  <div class="gd-sheet">
-  <div class="gd-sh-t"><span class="gd-lg">Afrolook</span><span><b>5 000 FCFA de solde annonceur</b><small>Afrolook · Google Play</small></span><b class="gd-pr">5 900 F</b></div>
+  <div class="gd-sh-t"><span class="gd-lg">Afrolook</span><span><b>2 400 FCFA de solde annonceur</b><small>Afrolook · Google Play</small></span><b class="gd-pr">3 600 F</b></div>
   <div class="gd-pm gd-hl">${svg('card', 22)}<span><b>Visa ····&nbsp;4242</b><small>Carte bancaire</small></span><span class="gd-ck">${svg('check', 16)}</span>${pin(4)}</div>
   <div class="gd-pm gd-pm2">${svg('wallet', 22)}<span><b>Solde Google Play</b><small>Si tu en as</small></span></div>
   <div class="gd-buy">Acheter</div>
@@ -70,14 +70,14 @@ const sPay = phone('Feuille de paiement Google Play avec le choix de la carte ba
 // 5 · Confirmation
 const sOk = phone('Message Recharge réussie dans l\'application', `
  <div class="gd-bar gd-bar2"><span class="gd-bk">${svg('back', 20)}</span><b>Solde annonceur</b><span class="gd-act"><span class="gd-ic">${svg('refresh', 20)}</span></span></div>
- <div class="gd-bal"><small>Mon solde annonceur</small><b>5 000 FCFA</b></div>
+ <div class="gd-bal"><small>Mon solde annonceur</small><b>2 400 FCFA</b></div>
  <div class="gd-dim gd-dim2"></div>
- <div class="gd-dlg"><b>Recharge réussie</b><p>5 000 FCFA ont été ajoutés à ton solde annonceur.</p><span class="gd-ok gd-hl">OK${pin(5)}</span></div>`);
+ <div class="gd-dlg"><b>Recharge réussie</b><p>2 400 FCFA ont été ajoutés à ton solde annonceur.</p><span class="gd-ok gd-hl">OK${pin(5)}</span></div>`);
 
 // 6 · Sur le site
-const sSite = `<div class="gd-site" role="img" aria-label="Espace annonceur du site : le solde annonceur affiche 5 000 F"><div class="gd-url"><i></i><i></i><i></i><span>afrolookmedia.com/ads/espace</span></div>
+const sSite = `<div class="gd-site" role="img" aria-label="Espace annonceur du site : le solde annonceur affiche 2 400 F"><div class="gd-url"><i></i><i></i><i></i><span>afrolookmedia.com/ads/espace</span></div>
  <div class="gd-sb2"><b>Mon espace annonceur</b><span class="gd-mail">ton-adresse@mail.com</span></div>
- <div class="gd-kpis"><div class="gd-kpi gd-hl"><small>Solde annonceur</small><b>5 000 F</b><em>Recharger</em>${pin(6)}</div><div class="gd-kpi"><small>Campagnes</small><b>0</b><em>Créer ma première</em></div><div class="gd-kpi"><small>Visites</small><b>—</b><em></em></div></div></div>`;
+ <div class="gd-kpis"><div class="gd-kpi gd-hl"><small>Solde annonceur</small><b>2 400 F</b><em>Recharger</em>${pin(6)}</div><div class="gd-kpi"><small>Campagnes</small><b>0</b><em>Créer ma première</em></div><div class="gd-kpi"><small>Visites</small><b>—</b><em></em></div></div></div>`;
 
 const STEPS = [
   ['Ouvre ton profil', 'Dans l\'application Afrolook, connecte-toi avec <b>le même compte que sur le site</b> : la même adresse e-mail. Ouvre ton <b>Profil</b>, descends jusqu\'à <b>Mon espace</b> et touche la tuile <b>Publicité</b>.', sProfile],
