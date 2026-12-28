@@ -3,6 +3,7 @@ import 'package:afrotok/theme/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'advertiser_wallet_page.dart';
 import 'user_ad_detail_page.dart';
 import 'user_create_advertisement_page.dart';
 
@@ -62,7 +63,14 @@ class _UserMyAdvertisementsPageState extends State<UserMyAdvertisementsPage> {
         backgroundColor: c.surface,
         foregroundColor: c.textPrimary,
         elevation: 0,
-        actions: [IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
+        actions: [
+          IconButton(
+            tooltip: 'Solde annonceur',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertiserWalletPage())),
+          ),
+          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _load),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const UserCreateAdvertisementPage())).then((_) => _load()),

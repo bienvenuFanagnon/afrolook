@@ -10,6 +10,7 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/coin_pack.dart';
+import 'api/ads_wallet_api.dart';
 import 'api/api_identity.dart';
 import 'api/wallet_api.dart';
 import '../utils/payment_region.dart';
@@ -20,7 +21,12 @@ class PlayIapEvent {
   final PlayIapEventType type;
   final int coins;
   final String message;
-  const PlayIapEvent(this.type, {this.coins = 0, this.message = ''});
+
+  /// Recharge du SOLDE ANNONCEUR (et non des pièces) : [adsCreditedXof] est le montant ajouté, [adsBalanceXof] le nouveau solde.
+  final bool adsTopup;
+  final int adsCreditedXof;
+  final int adsBalanceXof;
+  const PlayIapEvent(this.type, {this.coins = 0, this.message = '', this.adsTopup = false, this.adsCreditedXof = 0, this.adsBalanceXof = 0});
 }
 
 /// Achats de pièces via Google Play Billing (Android uniquement) — pendant de AppleIapService.
@@ -42,6 +48,24 @@ class GooglePlayIapService extends ChangeNotifier {
   List<ProductDetails> products = [];
   String? purchasingProductId;
   VoidCallback? onCoinsCredited;
+
+  /// Produits de recharge du SOLDE ANNONCEUR (Play Console, consommables). Le montant crédité est décidé par le serveur ; ces identifiants
+  /// servent seulement à reconnaître un achat de recharge parmi les achats de pièces (même flux d'achats Google Play).
+  static const Set<String> adsCreditProductIds = {
+    'com.afrotok.afrotok.adscredit2000',
+    'com.afrotok.afrotok.adscredit5000',
+    'com.afrotok.afrotok.adscredit10000',
+    'com.afrotok.afrotok.adscredit25000',
+    'com.afrotok.afrotok.adscredit50000',
+  };
+  static bool isAdsCredit(String productId) => adsCreditProductIds.contains(productId);
+
+  /// Solde crédité par produit (FCFA), pour l'affichage et le tri : le serveur reste la source de vérité.
+  static int adsCreditXof(String productId) => int.tryParse(RegExp(r'adscredit(\d+)$').firstMatch(productId)?.group(1) ?? '') ?? 0;
+
+  bool loadingAdsProducts = false;
+  List<ProductDetails> adsProducts = [];
+  VoidCallback? onAdsCredited;
 
   Stream<PlayIapEvent> get events => _events.stream;
 
@@ -99,6 +123,29 @@ class GooglePlayIapService extends ChangeNotifier {
     }
   }
 
+  /// Produits de recharge du solde annonceur, avec le prix réel du pays (Play Console).
+  Future<void> loadAdsProducts() async {
+    if (!PaymentRegion.isAndroid) return;
+    loadingAdsProducts = true;
+    notifyListeners();
+    try {
+      storeAvailable = await _iap.isAvailable();
+      if (storeAvailable) {
+        final response = await _iap.queryProductDetails(adsCreditProductIds);
+        adsProducts = response.productDetails..sort((a, b) => adsCreditXof(a.id).compareTo(adsCreditXof(b.id)));
+        if (response.notFoundIDs.isNotEmpty) {
+          debugPrint('GooglePlayIapService: recharges annonceur absentes de Play Console : ${response.notFoundIDs}');
+        }
+      }
+    } catch (e) {
+      debugPrint('GooglePlayIapService.loadAdsProducts: $e');
+      storeAvailable = false;
+    } finally {
+      loadingAdsProducts = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> buy(ProductDetails product) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null || purchasingProductId != null) return;
@@ -150,6 +197,10 @@ class GooglePlayIapService extends ChangeNotifier {
     if ((FirebaseAuth.instance.currentUser == null && ApiIdentity.myId == null) || token.isEmpty) return;
     // achat repris au lancement (pas un achat en cours dans la boutique) : aucun message, sauf quand des pièces sont vraiment ajoutées
     final silent = purchasingProductId == null;
+    if (isAdsCredit(purchase.productID)) {
+      await _deliverAdsCredit(purchase, token, silent);
+      return;
+    }
     try {
       // Le jeton d'achat est relu chez Google par l'API avant de créditer (jamais côté application).
       final result = await WalletApi.instance.verifyGoogle(purchase.productID, token);
@@ -183,6 +234,43 @@ class GooglePlayIapService extends ChangeNotifier {
       _finishUi(const PlayIapEvent(PlayIapEventType.error,
           message: 'Paiement reçu, mais la validation a échoué. Tes pièces seront créditées automatiquement '
               "au prochain lancement de l'app."));
+    }
+  }
+
+  /// Recharge du solde annonceur : l'API relit l'achat chez Google et crédite le solde annonceur (jamais le portefeuille de pièces).
+  Future<void> _deliverAdsCredit(PurchaseDetails purchase, String token, bool silent) async {
+    try {
+      final result = await AdsWalletApi.instance.verifyGoogle(purchase.productID, token);
+      await _complete(purchase);
+      await _consume(purchase);   // créditée (ou déjà créditée) : on libère le pack pour pouvoir le racheter
+      if (silent && result['alreadyCredited'] == true) return;
+      onAdsCredited?.call();
+      _finishUi(PlayIapEvent(PlayIapEventType.success,
+          adsTopup: true,
+          adsCreditedXof: (result['creditedXof'] as num?)?.toInt() ?? adsCreditXof(purchase.productID),
+          adsBalanceXof: (result['balanceXof'] as num?)?.toInt() ?? 0));
+    } on ApiException catch (e) {
+      final definitive = e.status >= 400 && e.status < 500 && e.status != 401 && e.status != 429 && e.code != 'pending';
+      if (!definitive) PaymentReport.send(provider: 'google_play', step: 'verify_ads', code: e.code, message: e.message);
+      if (definitive) {
+        await _complete(purchase);
+        await _consume(purchase);
+        _finishUi(const PlayIapEvent(PlayIapEventType.error,
+            adsTopup: true, message: "Cet achat n'a pas pu être validé. Contacte le support si tu as été débité."));
+      } else if (silent) {
+        return;
+      } else {
+        _finishUi(const PlayIapEvent(PlayIapEventType.error,
+            adsTopup: true,
+            message: 'Paiement reçu, mais la validation a échoué. Ton solde sera crédité automatiquement au prochain lancement de l\'app.'));
+      }
+    } catch (e) {
+      debugPrint('GooglePlayIapService._deliverAdsCredit: $e');
+      PaymentReport.send(provider: 'google_play', step: 'verify_ads', code: 'client', message: e);
+      if (silent) return;
+      _finishUi(const PlayIapEvent(PlayIapEventType.error,
+          adsTopup: true,
+          message: 'Paiement reçu, mais la validation a échoué. Ton solde sera crédité automatiquement au prochain lancement de l\'app.'));
     }
   }
 

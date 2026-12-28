@@ -60,6 +60,7 @@ class _PlayCoinStoreViewState extends State<PlayCoinStoreView> {
 
   void _onEvent(PlayIapEvent event) {
     if (!mounted) return;
+    if (event.adsTopup) return;   // recharge du solde annonceur : traitée par son propre écran, jamais mélangée aux pièces
     switch (event.type) {
       case PlayIapEventType.success:
         _showMessage(context.tr('🎉 Achat réussi'), context.tr('+{a} pièces ont été ajoutées à ton solde.', {'a': event.coins}));

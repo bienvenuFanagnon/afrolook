@@ -9,6 +9,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/coin_pack.dart';
+import 'api/ads_wallet_api.dart';
 import 'api/api_identity.dart';
 import 'api/wallet_api.dart';
 import '../utils/platform_guard.dart';
@@ -19,7 +20,12 @@ class AppleIapEvent {
   final AppleIapEventType type;
   final int coins;
   final String message;
-  const AppleIapEvent(this.type, {this.coins = 0, this.message = ''});
+
+  /// Recharge du SOLDE ANNONCEUR (et non des pièces) : [adsCreditedXof] est le montant ajouté, [adsBalanceXof] le nouveau solde.
+  final bool adsTopup;
+  final int adsCreditedXof;
+  final int adsBalanceXof;
+  const AppleIapEvent(this.type, {this.coins = 0, this.message = '', this.adsTopup = false, this.adsCreditedXof = 0, this.adsBalanceXof = 0});
 }
 
 /// Achats de pièces via l'App Store (iOS uniquement).
@@ -40,6 +46,21 @@ class AppleIapService extends ChangeNotifier {
   List<ProductDetails> products = [];
   String? purchasingProductId;
   VoidCallback? onCoinsCredited;
+
+  /// Produits de recharge du SOLDE ANNONCEUR (App Store Connect, consommables), mêmes identifiants que sur Google Play. Le montant crédité est décidé
+  /// par le serveur ; ces identifiants servent à reconnaître un achat de recharge parmi les achats de pièces (même flux d'achats App Store).
+  static const Set<String> adsCreditProductIds = {
+    'com.afrotok.afrotok.adscredit2000',
+    'com.afrotok.afrotok.adscredit5000',
+    'com.afrotok.afrotok.adscredit10000',
+    'com.afrotok.afrotok.adscredit25000',
+    'com.afrotok.afrotok.adscredit50000',
+  };
+  static bool isAdsCredit(String productId) => adsCreditProductIds.contains(productId);
+  static int adsCreditXof(String productId) => int.tryParse(RegExp(r'adscredit(\d+)$').firstMatch(productId)?.group(1) ?? '') ?? 0;
+
+  bool loadingAdsProducts = false;
+  List<ProductDetails> adsProducts = [];
 
   Stream<AppleIapEvent> get events => _events.stream;
 
@@ -77,6 +98,29 @@ class AppleIapService extends ChangeNotifier {
       storeAvailable = false;
     } finally {
       loadingProducts = false;
+      notifyListeners();
+    }
+  }
+
+  /// Produits de recharge du solde annonceur, avec le prix réel du pays (App Store Connect).
+  Future<void> loadAdsProducts() async {
+    if (!kIsAppleStore) return;
+    loadingAdsProducts = true;
+    notifyListeners();
+    try {
+      storeAvailable = await _iap.isAvailable();
+      if (storeAvailable) {
+        final response = await _iap.queryProductDetails(adsCreditProductIds);
+        adsProducts = response.productDetails..sort((a, b) => adsCreditXof(a.id).compareTo(adsCreditXof(b.id)));
+        if (response.notFoundIDs.isNotEmpty) {
+          debugPrint('AppleIapService: recharges annonceur absentes d\'App Store Connect : ${response.notFoundIDs}');
+        }
+      }
+    } catch (e) {
+      debugPrint('AppleIapService.loadAdsProducts: $e');
+      storeAvailable = false;
+    } finally {
+      loadingAdsProducts = false;
       notifyListeners();
     }
   }
@@ -130,6 +174,10 @@ class AppleIapService extends ChangeNotifier {
     if ((FirebaseAuth.instance.currentUser == null && ApiIdentity.myId == null) || purchase.purchaseID == null) return;
     // achat redonné par Apple au lancement (pas un achat en cours dans la boutique) : aucun message, sauf quand des pièces sont vraiment ajoutées
     final silent = purchasingProductId == null;
+    if (isAdsCredit(purchase.productID)) {
+      await _deliverAdsCredit(purchase, silent);
+      return;
+    }
     try {
       // Le reçu est relu chez Apple par l'API avant de créditer (jamais côté application).
       final result = await WalletApi.instance.verifyApple(purchase.purchaseID!);
@@ -162,6 +210,41 @@ class AppleIapService extends ChangeNotifier {
               "au prochain lancement de l'app."));
     }
   }
+
+  /// Recharge du solde annonceur : l'API relit la transaction chez Apple et crédite le solde annonceur (jamais le portefeuille de pièces).
+  Future<void> _deliverAdsCredit(PurchaseDetails purchase, bool silent) async {
+    try {
+      final result = await AdsWalletApi.instance.verifyApple(purchase.purchaseID!);
+      await _complete(purchase);
+      if (silent && result['alreadyCredited'] == true) return;
+      onAdsCredited?.call();
+      _finishUi(AppleIapEvent(AppleIapEventType.success,
+          adsTopup: true,
+          adsCreditedXof: (result['creditedXof'] as num?)?.toInt() ?? adsCreditXof(purchase.productID),
+          adsBalanceXof: (result['balanceXof'] as num?)?.toInt() ?? 0));
+    } on ApiException catch (e) {
+      final definitive = e.status >= 400 && e.status < 500 && e.status != 401 && e.status != 429 && e.code != 'pending';
+      if (!definitive) PaymentReport.send(provider: 'apple', step: 'verify_ads', code: e.code, message: e.message);
+      if (definitive) {
+        await _complete(purchase);
+        _finishUi(const AppleIapEvent(AppleIapEventType.error,
+            adsTopup: true, message: "Cet achat n'a pas pu être validé. Contacte le support si tu as été débité."));
+      } else if (silent) {
+        return;
+      } else {
+        _finishUi(const AppleIapEvent(AppleIapEventType.error,
+            adsTopup: true, message: "Paiement reçu, mais la validation a échoué. Ton solde sera crédité automatiquement au prochain lancement de l'app."));
+      }
+    } catch (e) {
+      debugPrint('AppleIapService._deliverAdsCredit: $e');
+      PaymentReport.send(provider: 'apple', step: 'verify_ads', code: 'client', message: e);
+      if (silent) return;
+      _finishUi(const AppleIapEvent(AppleIapEventType.error,
+          adsTopup: true, message: "Paiement reçu, mais la validation a échoué. Ton solde sera crédité automatiquement au prochain lancement de l'app."));
+    }
+  }
+
+  VoidCallback? onAdsCredited;
 
   Future<void> _complete(PurchaseDetails purchase) async {
     if (purchase.pendingCompletePurchase) {
