@@ -527,10 +527,10 @@ export function adsSpace(fbConfig, api) {
   </div>
   <div id="top-app" class="topapp" hidden>
    <b>Pour payer par carte bancaire, passe par l’application Afrolook.</b>
-   <p>Le paiement par carte n’est plus proposé sur le site. Tu peux quand même recharger ton solde annonceur avec ta carte, depuis l’application, via Google Play (Android) ou l’App Store (iPhone) :</p>
+   <p>Le paiement par carte n’est plus proposé sur le site. Tu peux quand même recharger ton solde annonceur avec ta carte, depuis l’application, via Google Play (Android) ou l’App Store (iPhone, avec Apple Pay) :</p>
    <ol><li>Ouvre l’application Afrolook et connecte-toi avec <b>le même compte</b> que sur ce site (la même adresse e-mail).</li>
     <li>Va dans <b>Profil › Mon espace › Publicité</b>, puis touche l’icône <b>portefeuille</b> en haut à droite : c’est l’écran <b>Solde annonceur</b>.</li>
-    <li>Choisis le montant et paie avec Google Play ou l’App Store. Le solde est ajouté tout de suite et tu le retrouves ici.</li></ol>
+    <li>Choisis le montant et paie avec Google Play, ou avec l’App Store et Apple Pay sur iPhone. Le solde est ajouté tout de suite et tu le retrouves ici.</li></ol>
    <a class="btn btn-primary adbig" href="/ads/recharge-application/">Voir le guide en images</a>
    <small>Pas d’application Afrolook ? Choisis Mobile Money ci-dessus.</small>
   </div>

@@ -5,7 +5,7 @@ import { adsSubnav } from './ads.mjs';
 
 export const RECHARGE_META = {
   title: 'Recharger mon solde annonceur par carte depuis l\'application | Afrolook Ads',
-  desc: 'Guide en images : recharger ton solde annonceur Afrolook Ads avec ta carte bancaire depuis l\'application (Android ou iPhone), avec le même compte que sur le site.',
+  desc: 'Guide en images : recharger ton solde annonceur Afrolook Ads avec ta carte bancaire ou Apple Pay depuis l\'application (Android ou iPhone), avec le même compte que sur le site.',
 };
 
 const I = {
@@ -45,13 +45,13 @@ const sAds = phone('Écran Mes publicités avec l\'icône portefeuille en haut �
 
 // 3 · Solde annonceur
 const offer = (xof, price, hl) => `<div class="gd-offer${hl ? ' gd-hl' : ''}"><span><b>${xof} FCFA</b><small>de solde annonceur</small></span><span class="gd-btn">${price}</span>${hl ? pin(3) : ''}</div>`;
-const walletInner = (hl) => `
+const walletInner = (hl, store = 'Google Play') => `
  <div class="gd-bar gd-bar2"><span class="gd-bk">${svg('back', 20)}</span><b>Solde annonceur</b><span class="gd-act"><span class="gd-ic">${svg('refresh', 20)}</span></span></div>
  <div class="gd-bal"><small>Mon solde annonceur</small><b>0 FCFA</b></div>
  <div class="gd-note">Recharge ton solde annonceur : il sert à payer tes publicités sur Afrolook Ads.</div>
- <div class="gd-h">Recharger avec Google Play</div>
+ <div class="gd-h">Recharger avec ${store}</div>
  ${offer('600', 'Recharger')}${offer('2 400', 'Recharger', hl)}${offer('6 000', 'Recharger')}
- <small class="gd-fine">Le prix à payer est affiché par Google Play au moment du paiement. Il inclut les frais bancaires.</small>`;
+ <small class="gd-fine">Le prix à payer est affiché par ${store} au moment du paiement. Il inclut les frais bancaires.</small>`;
 const sWallet = phone('Écran Solde annonceur avec les offres de recharge Google Play', walletInner(true));
 
 
@@ -66,6 +66,19 @@ const sPay = phone('Feuille de paiement Google Play avec le choix de la carte ba
   <div class="gd-buy">Acheter</div>
   <small class="gd-fine gd-c">${svg('lock', 11)} Paiement sécurisé par Google</small>
  </div>`, 'gd-pay');
+
+// 4 bis · Feuille de paiement App Store (iPhone) avec Apple Pay
+const sPayIos = phone('Feuille de paiement de l\'App Store sur iPhone avec Apple Pay', `
+ ${walletInner(false, 'l\'App Store')}
+ <div class="gd-dim gd-dim2"></div>
+ <div class="gd-sheet">
+  <div class="gd-sh-t"><span class="gd-lg">Afrolook</span><span><b>2 400 FCFA de solde annonceur</b><small>Afrolook · App Store</small></span></div>
+  <div class="gd-pm gd-hl">${svg('wallet', 22)}<span><b>Apple Pay</b><small>Carte enregistrée dans Wallet</small></span><span class="gd-ck">${svg('check', 16)}</span>${pin(4)}</div>
+  <div class="gd-pm gd-pm2">${svg('card', 22)}<span><b>Visa ····&nbsp;4242</b><small>Carte du compte Apple</small></span></div>
+  <div class="gd-buy">Payer avec Face ID</div>
+  <small class="gd-fine gd-c">${svg('lock', 11)} Paiement sécurisé par Apple</small>
+ </div>`, 'gd-pay');
+const duo = `<div class="gd-duo"><figure>${sPay}<figcaption>Android · Google Play</figcaption></figure><figure>${sPayIos}<figcaption>iPhone · App Store et Apple Pay</figcaption></figure></div>`;
 
 // 5 · Confirmation
 const sOk = phone('Message Recharge réussie dans l\'application', `
@@ -82,8 +95,8 @@ const sSite = `<div class="gd-site" role="img" aria-label="Espace annonceur du s
 const STEPS = [
   ['Ouvre ton profil', 'Dans l\'application Afrolook, connecte-toi avec <b>le même compte que sur le site</b> : la même adresse e-mail. Ouvre ton <b>Profil</b>, descends jusqu\'à <b>Mon espace</b> et touche la tuile <b>Publicité</b>.', sProfile],
   ['Touche l\'icône portefeuille', 'Tu arrives sur <b>Mes publicités</b>. En haut à droite, touche l\'icône <b>portefeuille</b> : elle ouvre ton <b>Solde annonceur</b>.', sAds],
-  ['Choisis ton montant', 'Dans <b>Recharger avec Google Play</b>, touche <b>Recharger</b> à côté du montant que tu veux ajouter à ton solde annonceur. Sur iPhone, l\'écran est le même ; seul le nom de la boutique change.', sWallet],
-  ['Paie avec ta carte', 'La boutique ouvre sa fenêtre de paiement et te montre le prix final à payer avant que tu confirmes ; il inclut les frais bancaires. Choisis ta <b>carte bancaire</b> (ou ton solde Google Play), puis touche <b>Acheter</b>. Sur iPhone, tu confirmes avec Face ID, Touch ID ou ton code, et tu peux aussi payer avec Apple Pay. Si tu n\'as pas encore de carte enregistrée, la boutique te demande de l\'ajouter.', sPay],
+  ['Choisis ton montant', 'Dans <b>Recharger avec Google Play</b>, touche <b>Recharger</b> à côté du montant que tu veux ajouter à ton solde annonceur. Sur iPhone, l\'écran est le même : il s\'appelle <b>Recharger avec l\'App Store</b>.', sWallet],
+  ['Paie avec ta carte ou Apple Pay', 'La boutique ouvre sa fenêtre de paiement et te montre le prix final à payer avant que tu confirmes ; il inclut les frais bancaires. <b>Sur Android</b>, choisis ta <b>carte bancaire</b> (ou ton solde Google Play), puis touche <b>Acheter</b>. <b>Sur iPhone</b>, tu peux payer avec <b>Apple Pay</b> ou avec la carte de ton compte Apple, et tu confirmes avec Face ID, Touch ID ou ton code. Si tu n\'as pas encore de moyen de paiement enregistré, la boutique te demande de l\'ajouter.', duo],
   ['Le solde est ajouté', 'Un message <b>Recharge réussie</b> confirme le montant. Ton solde annonceur est mis à jour tout de suite.', sOk],
   ['Retrouve-le sur le site', 'Connecte-toi à ton espace annonceur sur le site avec le même compte Google : ton solde est le même. Tu peux lancer ta campagne et la payer avec.', sSite],
 ];
@@ -92,10 +105,10 @@ export function adsRechargeGuidePage() {
   return `${adsSubnav('espace')}<section class="adsp"><div class="wrap doc gd">
  <span class="kicker">Afrolook Ads · Annonceurs</span>
  <h1 class="h2" style="margin-top:6px">Recharger mon solde annonceur par carte, depuis l'application</h1>
- <p class="sub">Le paiement par carte n'est plus proposé sur le site. Tu peux recharger ton solde annonceur avec ta <b>carte bancaire</b> depuis l'application, sur Android (Google Play) comme sur iPhone (App Store), en six étapes. Ton solde est le même sur l'application et sur le site.</p>
+ <p class="sub">Le paiement par carte n'est plus proposé sur le site. Tu peux recharger ton solde annonceur avec ta <b>carte bancaire</b> depuis l'application : sur Android avec Google Play, sur iPhone avec l'App Store et <b>Apple Pay</b>, en six étapes. Ton solde est le même sur l'application et sur le site.</p>
  <div class="gd-facts">
   <div><b>Le même compte</b><span>Connecte-toi à l'application avec la même adresse e-mail que sur le site : c'est ce qui relie ton solde.</span></div>
-  <div><b>Android et iPhone</b><span>Sur Android le paiement passe par Google Play, sur iPhone par l'App Store. Sans l'application, le Mobile Money reste disponible sur le site.</span></div>
+  <div><b>Android et iPhone</b><span>Sur Android le paiement passe par Google Play (carte bancaire). Sur iPhone il passe par l'App Store : Apple Pay ou carte. Sans l'application, le Mobile Money reste disponible sur le site.</span></div>
   <div><b>Un solde à part</b><span>Ce solde sert uniquement à payer tes publicités. Il est séparé du portefeuille de pièces et de gains de l'application.</span></div>
  </div>
  <ol class="gd-steps">${STEPS.map(([t, p, vis], i) => `<li class="gd-step${i % 2 ? ' gd-rev' : ''}"><div class="gd-tx"><span class="gd-n">${i + 1}</span><h2>${t}</h2><p>${p}</p></div><div class="gd-vis">${vis}</div></li>`).join('')}</ol>

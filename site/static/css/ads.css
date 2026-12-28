@@ -806,6 +806,7 @@ div.adsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;m
 .gd-n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--yellow);color:#121212;font-weight:900;font-size:18px}
 .gd-tx h2{margin:12px 0 8px;font-size:clamp(21px,2.6vw,28px)}.gd-tx p{font-size:16px;line-height:1.55;max-width:46ch}.gd-tx b{color:var(--ink)}
 .gd-vis{display:flex;justify-content:center}
+.gd-duo{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;flex-wrap:wrap}.gd-duo figure{flex:0 0 min(262px,100%);margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}.gd-duo .gd-phone{width:100%}.gd-duo figcaption{font-size:13px;font-weight:600;color:var(--mute,#63635E);text-align:center}
 .gd-pin{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#FFD21F;color:#121212;font:800 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3}
 .gd-hl{position:relative;outline:2.5px solid #FFD21F;outline-offset:2px;border-radius:12px}
 /* téléphone : palette de l'application fixe (clair), identique quel que soit le thème du site */
