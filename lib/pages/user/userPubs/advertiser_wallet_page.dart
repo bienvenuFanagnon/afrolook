@@ -234,12 +234,13 @@ class _AdvertiserWalletPageState extends State<AdvertiserWalletPage> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: c.accent, foregroundColor: c.onAccent),
                 onPressed: _purchasingId != null ? null : () => _buy(p),
-                child: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Recharger'),
+                child: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(p.price),
               ),
             ]),
           ),
         ));
       }
+      items.add(Text('Le prix affiché est celui de $_storeName dans ton pays. Il inclut les frais bancaires.', style: TextStyle(color: c.textSecondary, fontSize: 12)));
     }
     return items;
   }
