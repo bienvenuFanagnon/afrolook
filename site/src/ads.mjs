@@ -109,7 +109,7 @@ const FAQ = [
   ['Comment est calculée l\'audience de ma campagne ?', 'Tu choisis le nombre de personnes à atteindre et tu paies cette audience (tarif affiché dans le simulateur). Elle est mesurée par de vraies ouvertures de ton lien suivi, partageur par partageur. La campagne se ferme dès que l\'audience choisie est atteinte, sans jamais dépasser ton budget.'],
   ['Combien de visites vais-je recevoir sur mon site ou mon application ?', 'Le simulateur donne une estimation à partir du taux de visite moyen constaté (environ 2 % de l\'audience, variable selon ton annonce). Nous ne promettons pas un nombre exact de visites : nous comptons et te montrons, en direct, les visites valides réellement reçues.'],
   ['Comment es-tu protégé contre la fraude ?', 'Chaque partageur a un lien personnel suivi. Doublons, auto-clics et robots sont écartés, les comportements suspects sont détectés et bloqués, les gains frauduleux sont retenus puis repris, et les fraudes ne sont jamais comptées pour toi. Les partageurs et les annonces sont validés par notre équipe.'],
-  ['Comment je paie ma campagne ?', 'Avec ton solde annonceur, que tu recharges librement en FCFA par Mobile Money ou carte bancaire. Une fois ton annonce validée, il n\'y a plus de remboursement : tu peux l\'arrêter et la relancer à tout moment. Si elle est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
+  ['Comment je paie ma campagne ?', 'Avec ton solde annonceur, que tu recharges librement en FCFA par Mobile Money, ou par carte bancaire depuis l\'application (Google Play ou App Store). Une fois ton annonce validée, il n\'y a plus de remboursement : tu peux l\'arrêter et la relancer à tout moment. Si elle est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
   ['Y a-t-il une annonce gratuite ?', 'Non : toutes les annonces sont payantes. Tu choisis ton budget (dans Afrolook ou chez nos partenaires) ou l\'audience à atteindre (partage au clic), payé depuis ton solde annonceur. Si ton annonce est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
   ['Qu\'est-ce que la Campagne Partage ?', 'Des personnes validées par notre équipe publient ton annonce sur leur statut WhatsApp, leurs groupes, Telegram, Facebook ou TikTok. Tu choisis le nombre de personnes à atteindre et tu paies cette audience. Seuls les clics valides sont comptés : un clic par personne, sans doublon ni robot, et les fraudes sont écartées. Tu suis tes résultats dans ton espace annonceur.'],
   ['Faut-il créer un compte Afrolook Ads ?', 'Non. Ton compte Google suffit : pas de mot de passe de plus.'],
@@ -380,7 +380,7 @@ export function adsSpace(fbConfig, api) {
 
  <div class="adgate" id="adgate"><div class="adgate-c">${ico('shield', 34)}<h2>Connecte-toi pour annoncer</h2>
   <p>Ton compte Google suffit : pas de mot de passe de plus. Tu renseignes ensuite ta marque et ton logo, une seule fois. Nous n'utilisons que ton nom et ton adresse e-mail pour te prévenir quand ton annonce est validée.</p>
-  <button class="btn btn-primary adbig" id="signin" type="button">${G} Continuer avec Google</button><small>Tu choisis ton budget et tu le paies depuis ton solde annonceur, rechargé par Mobile Money ou carte bancaire.</small></div></div>
+  <button class="btn btn-primary adbig" id="signin" type="button">${G} Continuer avec Google</button><small>Tu choisis ton budget et tu le paies depuis ton solde annonceur, rechargé par Mobile Money, ou par carte bancaire depuis l’application.</small></div></div>
 
  <div id="adapp" hidden>
   <div class="profban" id="profban" role="status" hidden></div>
@@ -525,11 +525,20 @@ export function adsSpace(fbConfig, api) {
    <div class="topgrid"><label class="fl" for="top-cc">Pays <small>(2 lettres : TG, BJ, CI…)</small><input id="top-cc" maxlength="2" autocomplete="country" placeholder="TG"></label><label class="fl" for="top-cphone">Téléphone<input id="top-cphone" type="tel" autocomplete="tel"></label></div>
    <label class="topterms"><input type="checkbox" id="top-terms"> <span>J’accepte que ce paiement par carte soit débité en dollars et qu’il serve à recharger mon solde annonceur, utilisable uniquement pour payer mes campagnes sur Afrolook Ads.</span></label>
   </div>
+  <div id="top-app" class="topapp" hidden>
+   <b>Pour payer par carte bancaire, passe par l’application Afrolook.</b>
+   <p>Le paiement par carte n’est plus proposé sur le site. Tu peux quand même recharger ton solde annonceur avec ta carte, depuis l’application, via Google Play (Android) ou l’App Store (iPhone) :</p>
+   <ol><li>Ouvre l’application Afrolook et connecte-toi avec <b>le même compte</b> que sur ce site (la même adresse e-mail).</li>
+    <li>Va dans <b>Profil › Mon espace › Publicité</b>, puis touche l’icône <b>portefeuille</b> en haut à droite : c’est l’écran <b>Solde annonceur</b>.</li>
+    <li>Choisis le montant et paie avec Google Play ou l’App Store. Le solde est ajouté tout de suite et tu le retrouves ici.</li></ol>
+   <a class="btn btn-primary adbig" href="/ads/recharge-application/">Voir le guide en images</a>
+   <small>Pas d’application Afrolook ? Choisis Mobile Money ci-dessus.</small>
+  </div>
   <div class="sharebox" id="top-quote"><b>—</b><small></small></div>
   <p class="aderr" id="top-err" role="alert" hidden></p>
   <p class="adstatus" id="top-wait" role="status" hidden></p>
   <button class="btn btn-primary adbig" id="top-go" type="submit">Payer</button>
-  ${supportLine("Bonjour, j'ai un souci avec la recharge de mon solde annonceur sur Afrolook Ads.", "Un souci avec ta recharge ?")}
+  <div id="top-support">${supportLine("Bonjour, j'ai un souci avec la recharge de mon solde annonceur sur Afrolook Ads.", "Un souci avec ta recharge ?")}</div>
  </form></div></dialog>
 <dialog class="addlg" id="addetail" aria-label="Détail de l'annonce"><div class="addlg-in"><button class="addlg-x" type="button" id="addetail-x" aria-label="Fermer">×</button><div id="addetail-body"></div></div></dialog>
 <script src="/ads/tag.js?v=__ASSET_V__" defer></script>

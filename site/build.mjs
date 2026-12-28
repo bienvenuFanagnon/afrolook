@@ -7,6 +7,7 @@ import { CARDS, PACKS, EARN, NATIONAL_DAYS, AFRICA, svgIcon } from './src/data.m
 import { T } from './src/i18n.mjs';
 import { musicMocks, appMocks } from './src/mock.mjs';
 import { adsRulesPage, adsDocsPage, RULES_META, DOCS_META } from './src/ads_docs.mjs';
+import { adsRechargeGuidePage, RECHARGE_META } from './src/ads_recharge_guide.mjs';
 import { adminDashboardPage, ADMIN_DASH_META } from './src/admin.mjs';
 import { v2Home, v2Ads } from './src/v2.mjs';
 import { adsKitPage, KIT_META, adsLandingEn, ADS_META_EN, adsFaqLdEn, adsHomeBlock, adsBar, adsNav, adsBadge, adsLanding, adsSpace, adsPublisherSpace, adsAdminSpace, adsFaqLd, ADS_META, SPACE_META, PUB_META, ADMIN_META } from './src/ads.mjs';
@@ -416,6 +417,7 @@ function adsPages() {
   // Tableau de bord de l'administration (consultation seule, équipe) : données de l'API, connexion Google
   emit('fr', 'ads', '/admin/', { title: ADMIN_DASH_META.title, desc: ADMIN_DASH_META.desc, body: adminDashboardPage(cfg.firebase, cfg.functionsBase), noindex: true, extraHead: adminHead });
   emit('fr', 'ads', '/ads/admin/', { title: ADMIN_META.title, desc: ADMIN_META.desc, body: adsAdminSpace(cfg.firebase, cfg.functionsBase), noindex: true, extraHead: adsHead });
+  emit('fr', 'ads', '/ads/recharge-application/', { title: RECHARGE_META.title, desc: RECHARGE_META.desc, body: adsRechargeGuidePage(), extraHead: adsHead });
   emit('fr', 'ads', '/ads/diffuseur/regles/', { title: RULES_META.title, desc: RULES_META.desc, body: adsRulesPage(), extraHead: adsHead });
   emit('fr', 'ads', '/ads/diffuseur/documentation/', { title: DOCS_META.title, desc: DOCS_META.desc, body: adsDocsPage(cfg.functionsBase), extraHead: adsHead });
   emit('fr', 'ads', '/ads/diffuseur/', { title: PUB_META.title, desc: PUB_META.desc, body: adsPublisherSpace(cfg.firebase, cfg.functionsBase), noindex: true, extraHead: adsHead });

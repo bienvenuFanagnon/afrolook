@@ -1082,13 +1082,17 @@ async function initSpace() {
   };
   const setMethod = (m) => {
     tp.method = m; $$('#top-method label').forEach((l) => l.classList.toggle('on', l.dataset.v === m));
-    $('#top-momo').hidden = m !== 'momo'; $('#top-card').hidden = m !== 'card'; topErr(''); topQuote();
+    // carte désactivée sur le site (28/12/2026) : l'onglet reste visible, il explique comment recharger par carte depuis l'application (Google Play)
+    const cardOff = m === 'card' && !(wal.data && wal.data.options.card.enabled);
+    $('#top-momo').hidden = m !== 'momo'; $('#top-card').hidden = m !== 'card' || cardOff; $('#top-app').hidden = !cardOff;
+    for (const el of [$('#top-amt').closest('label'), $('#top-quick'), $('#top-quote'), $('#top-go'), $('#top-support')]) if (el) el.hidden = cardOff;
+    topErr('');
+    if (!cardOff) topQuote();
   };
   function openTopup(need) {
     if (!wal.data) { tab('profil'); status('Complète d’abord ton profil de marque : ton solde est créé ensuite.', true); return; }
     const o = wal.data.options, op = $('#top-op');
     if (!op.options.length) { op.replaceChildren(...o.operators.map((x) => h('option', { value: x.code, text: x.label }))); }
-    $('#top-method label[data-v="card"]').hidden = !o.card.enabled;
     tp.key = ''; topErr(''); $('#top-wait').hidden = true; setTopBusy(false);
     const nb = $('#top-need');
     nb.hidden = !(need > 0); nb.textContent = need > 0 ? 'Il te manque ' + nf(need) + ' F pour cette campagne. Montant proposé : de quoi la payer.' : '';
