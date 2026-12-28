@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:uuid/uuid.dart';
 
@@ -51,17 +52,43 @@ class GooglePlayIapService extends ChangeNotifier {
 
   /// Produits de recharge du SOLDE ANNONCEUR (Play Console, consommables). Le montant crédité est décidé par le serveur ; ces identifiants
   /// servent seulement à reconnaître un achat de recharge parmi les achats de pièces (même flux d'achats Google Play).
-  static const Set<String> adsCreditProductIds = {
-    'com.afrotok.afrotok.adscredit2000',
-    'com.afrotok.afrotok.adscredit5000',
-    'com.afrotok.afrotok.adscredit10000',
-    'com.afrotok.afrotok.adscredit25000',
-    'com.afrotok.afrotok.adscredit50000',
-  };
-  static bool isAdsCredit(String productId) => adsCreditProductIds.contains(productId);
+  /// Recharge du SOLDE ANNONCEUR avec les MÊMES produits que les pièces (décision du propriétaire, 28/12/2026 : aucun nouveau produit). Le montant crédité est
+  /// décidé par le serveur ; ici il ne sert qu'à l'affichage et au tri. Un achat sert au solde annonceur OU aux pièces : c'est l'écran « Solde annonceur » qui le décide.
+  static Set<String> get adsCreditProductIds => CoinPack.appleProducts.map((p) => p.appleProductId).toSet();
 
-  /// Solde crédité par produit (FCFA), pour l'affichage et le tri : le serveur reste la source de vérité.
-  static int adsCreditXof(String productId) => int.tryParse(RegExp(r'adscredit(\d+)$').firstMatch(productId)?.group(1) ?? '') ?? 0;
+  /// Solde annonceur crédité par produit (FCFA) = valeur du pack (600, 2 400, 6 000).
+  static int adsCreditXof(String productId) {
+    for (final p in CoinPack.appleProducts) {
+      if (p.appleProductId == productId) return p.priceFcfa.toInt();
+    }
+    return 0;
+  }
+
+  /// Produit dont l'achat en cours (ou repris au lancement) recharge le solde annonceur ; mémorisé pour survivre à une fermeture de l'application.
+  String? _adsIntentProductId;
+  static const String _intentKey = 'ads_topup_intent_google';
+
+  Future<void> _saveIntent(String? productId) async {
+    _adsIntentProductId = productId;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (productId == null) {
+        await prefs.remove(_intentKey);
+      } else {
+        await prefs.setString(_intentKey, productId);
+      }
+    } catch (_) {}
+  }
+
+  /// Cet achat est-il une recharge du solde annonceur ? (achat lancé depuis l'écran « Solde annonceur », même après un redémarrage)
+  Future<bool> _isAdsPurchase(PurchaseDetails purchase) async {
+    if (_adsIntentProductId == null) {
+      try {
+        _adsIntentProductId = (await SharedPreferences.getInstance()).getString(_intentKey);
+      } catch (_) {}
+    }
+    return _adsIntentProductId != null && _adsIntentProductId == purchase.productID;
+  }
 
   bool loadingAdsProducts = false;
   List<ProductDetails> adsProducts = [];
@@ -146,10 +173,16 @@ class GooglePlayIapService extends ChangeNotifier {
     }
   }
 
-  Future<void> buy(ProductDetails product) async {
+  Future<void> buy(ProductDetails product) => _start(product, ads: false);
+
+  /// Achat du MÊME produit, mais pour recharger le solde annonceur (écran « Solde annonceur »).
+  Future<void> buyForAds(ProductDetails product) => _start(product, ads: true);
+
+  Future<void> _start(ProductDetails product, {required bool ads}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null || purchasingProductId != null) return;
     start();
+    await _saveIntent(ads ? product.id : null);
     purchasingProductId = product.id;
     notifyListeners();
     try {
@@ -197,7 +230,7 @@ class GooglePlayIapService extends ChangeNotifier {
     if ((FirebaseAuth.instance.currentUser == null && ApiIdentity.myId == null) || token.isEmpty) return;
     // achat repris au lancement (pas un achat en cours dans la boutique) : aucun message, sauf quand des pièces sont vraiment ajoutées
     final silent = purchasingProductId == null;
-    if (isAdsCredit(purchase.productID)) {
+    if (await _isAdsPurchase(purchase)) {
       await _deliverAdsCredit(purchase, token, silent);
       return;
     }
@@ -243,6 +276,7 @@ class GooglePlayIapService extends ChangeNotifier {
       final result = await AdsWalletApi.instance.verifyGoogle(purchase.productID, token);
       await _complete(purchase);
       await _consume(purchase);   // créditée (ou déjà créditée) : on libère le pack pour pouvoir le racheter
+      await _saveIntent(null);
       if (silent && result['alreadyCredited'] == true) return;
       onAdsCredited?.call();
       _finishUi(PlayIapEvent(PlayIapEventType.success,
@@ -294,6 +328,7 @@ class GooglePlayIapService extends ChangeNotifier {
 
   void _finishUi(PlayIapEvent event) {
     purchasingProductId = null;
+    _saveIntent(null);
     notifyListeners();
     _events.add(event);
   }

@@ -44,7 +44,7 @@ class _AdvertiserWalletPageState extends State<AdvertiserWalletPage> {
   bool get _storeAvailable => kIsAppleStore ? _apple.storeAvailable : _iap.storeAvailable;
   String? get _purchasingId => kIsAppleStore ? _apple.purchasingProductId : _iap.purchasingProductId;
   Future<void> _loadProducts() => kIsAppleStore ? _apple.loadAdsProducts() : _iap.loadAdsProducts();
-  Future<void> _buy(ProductDetails p) => kIsAppleStore ? _apple.buy(p) : _iap.buy(p);
+  Future<void> _buy(ProductDetails p) => kIsAppleStore ? _apple.buyForAds(p) : _iap.buyForAds(p);   // mêmes produits que les pièces, mais l'achat est destiné au solde annonceur
   String get _storeName => kIsAppleStore ? 'App Store' : 'Google Play';
 
   @override
