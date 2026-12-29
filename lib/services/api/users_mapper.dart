@@ -198,6 +198,7 @@ String _legacyTransactionType(String kind, String descriptionKey) {
     case 'earning':
       return 'GAIN';
     case 'coin_earned':
+    case 'defi_payout':
       return 'GAIN_PIECES';
     case 'gift_sent':
       return 'CADEAU_PIECES';
@@ -355,7 +356,8 @@ TransactionSolde transactionFromApi(Map<String, dynamic> j, String userId) {
   final coinsN = _i(j['coins']);
   final inCoins = coinsN > 0 && (xof == 0 || '${j['kind']}' == 'coin_purchase');
   t.montant = (inCoins ? coinsN : xof).toDouble();
-  t.montant_total = t.montant;
+  t.montant_total = inCoins ? 0.0 : t.montant;   // « montant total » n'a de sens qu'en FCFA ; pour des pièces il valait la même valeur lue comme des FCFA
+  if ('${j['kind']}' == 'conversion') t.convertedCoins = coinsN;
   t.frais = 0.0;
   t.numero_depot = '';
   t.methode_paiement = '${j['payment_method'] ?? ''}';

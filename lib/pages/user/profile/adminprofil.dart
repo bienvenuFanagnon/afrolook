@@ -465,6 +465,8 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
       "CADEAU_PIECES",
       "CADEAU_PIECES_RECU",
       "LIKE_PIECES",
+      "DEPENSE_PIECES",
+      "REMBOURSEMENT",
     ];
 
     return types.map((type) {
@@ -670,7 +672,7 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
   }
 
   static const _coinTypes = {
-    'GAIN_PIECES', 'CADEAU_PIECES', 'CADEAU_PIECES_RECU', 'LIKE_PIECES',
+    'GAIN_PIECES', 'CADEAU_PIECES', 'CADEAU_PIECES_RECU', 'LIKE_PIECES', 'DEPENSE_PIECES',
   };
 
   Widget _buildGroupedList() {
@@ -1042,8 +1044,10 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
       case 'DEPENSE':
       case 'ACHAT_PIECES':
       case 'CADEAU_PIECES':
-      case 'LIKE_PIECES':
+      case 'DEPENSE_PIECES':
         return Colors.red;
+      case 'LIKE_PIECES':
+        return Colors.blue;
       case 'CONVERSION_PIECES':
         return Colors.purple;
       case 'CADEAU_PIECES_RECU':
@@ -1105,7 +1109,11 @@ class _TransactionsListPageState extends State<TransactionsListPage> {
       case 'CADEAU_PIECES_RECU':
         return 'Cadeau reçu';
       case 'LIKE_PIECES':
-        return 'Like envoyé';
+        return 'Like → Pièces';
+      case 'DEPENSE_PIECES':
+        return 'Dépense pièces';
+      case 'REMBOURSEMENT':
+        return 'Remboursement';
       default:
         return type ?? 'Inconnu';
     }

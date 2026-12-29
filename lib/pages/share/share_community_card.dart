@@ -108,7 +108,7 @@ class _ShareCommunityCardState extends State<ShareCommunityCard> {
         ])),
         if (top.length >= 3) ...[
           const SizedBox(height: 8),
-          Text(context.tr('Meilleurs partageurs'), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
+          Text(context.tr('Meilleurs partageurs en cours'), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
           const SizedBox(height: 4),
           for (final e in top) _row(c, e),
           Align(

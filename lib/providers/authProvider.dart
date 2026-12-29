@@ -61,7 +61,7 @@ class UserAuthProvider extends ChangeNotifier {
 
 
   // late String? userId = "";
-  late int app_version_code = 294;
+  late int app_version_code = 295;
   late String loginText = "";
   late UserService userService = UserService();
   final _deeplynks = Deeplynks();

@@ -207,6 +207,7 @@ const Map<String, Map<String, String>> kTrMoney = {
   'Gains Publicitaires': {'en': 'Ad earnings', 'es': 'Ganancias por anuncios', 'de': 'Werbeeinnahmen', 'ar': 'أرباح الإعلانات', 'pt': 'Ganhos com anúncios'},
   'Gains de @{a}': {'en': '@{a}\'s earnings', 'es': 'Ganancias de @{a}', 'de': 'Einnahmen von @{a}', 'ar': 'أرباح @{a}', 'pt': 'Ganhos de @{a}'},
   'Gains publicitaires': {'en': 'Ad earnings', 'es': 'Ganancias por anuncios', 'de': 'Werbeeinnahmen', 'ar': 'أرباح الإعلانات', 'pt': 'Ganhos com anúncios'},
+  'Converti en': {'en': 'Converted into', 'es': 'Convertido en', 'de': 'Umgewandelt in', 'ar': 'تم التحويل إلى', 'pt': 'Convertido em'},
   'Gains à retirer': {'en': 'Withdrawable earnings', 'es': 'Ganancias por retirar', 'de': 'Auszahlbare Einnahmen', 'ar': 'أرباح قابلة للسحب', 'pt': 'Ganhos para sacar'},
   'Ghana': {'en': 'Ghana', 'es': 'Ghana', 'de': 'Ghana', 'ar': 'غانا', 'pt': 'Gana'},
   'Glisse vers le haut pour continuer': {'en': 'Swipe up to continue', 'es': 'Desliza hacia arriba para continuar', 'de': 'Nach oben wischen, um fortzufahren', 'ar': 'اسحب للأعلى للمتابعة', 'pt': 'Deslize para cima para continuar'},

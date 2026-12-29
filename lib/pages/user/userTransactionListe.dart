@@ -1,4 +1,6 @@
 import 'package:afrotok/services/api/users_api.dart';
+import 'package:afrotok/services/api/admin_money_api.dart';
+import 'package:afrotok/services/api/wallet_api.dart';
 import 'package:afrotok/services/api/users_mapper.dart';
 import 'package:afrotok/widgets/name_tag.dart';
 import 'package:afrotok/widgets/pseudo_tag.dart';
@@ -97,9 +99,13 @@ class _UserTransactionsPageState extends State<UserTransactionsPage>
   // Montant en pièces : types « pièces » + achats payés en pièces (TxAmount)
   bool _inCoins(TransactionSolde t) => _isCoins(t.type) || TxAmount.storedInCoins(t);
   String _unit(TransactionSolde t) => _inCoins(t) ? context.tr('pièces') : 'FCFA';
+  /// Pièces d'une opération en pièces. Une conversion garde son montant en FCFA : les pièces converties sont à part.
+  static int _coinsOf(TransactionSolde t) =>
+      (t.type?.toUpperCase() == 'CONVERSION_PIECES' && t.convertedCoins != null) ? t.convertedCoins! : (t.montant?.toInt() ?? 0);
+
   String _amount(TransactionSolde t) {
     if (_inCoins(t)) {
-      return '${t.montant?.toInt() ?? 0}';
+      return '${_coinsOf(t)}';
     }
     return (t.montant ?? 0.0).toStringAsFixed(2);
   }
@@ -131,7 +137,20 @@ class _UserTransactionsPageState extends State<UserTransactionsPage>
   Future<void> _loadUserData() async {
     try {
       final profile = await UsersApi.publicProfile(widget.userId);
-      if (mounted) setState(() => _userData = userFromApi(profile));
+      final user = userFromApi(profile);
+      // Le profil public ne contient ni soldes ni e-mail : on les lit sur le portefeuille (le sien) ou sur la fiche d'administration (celui d'un autre).
+      try {
+        final myId = (await UsersApi.me())['id'];
+        if (myId == widget.userId) {
+          WalletSnapshot.fromJson(Map<String, dynamic>.from(await UsersApi.wallet())).applyTo(user);
+        } else {
+          final d = await AdminMoneyApi.user(widget.userId);
+          if (d['wallet'] is Map) WalletSnapshot.fromJson(Map<String, dynamic>.from(d['wallet'] as Map)).applyTo(user);
+          final u = d['user'] is Map ? Map<String, dynamic>.from(d['user'] as Map) : const <String, dynamic>{};
+          if ((user.email ?? '').isEmpty && '${u['email'] ?? ''}'.isNotEmpty) user.email = '${u['email']}';
+        }
+      } catch (e) { debugPrint('UserTx wallet load error: $e'); }
+      if (mounted) setState(() => _userData = user);
     } catch (e) { debugPrint('UserTx user load error: $e'); }
     setState(() => _isLoadingUser = false);
     _reload();
@@ -356,7 +375,7 @@ class _UserTransactionsPageState extends State<UserTransactionsPage>
     for (final t in _filteredTx) {
       final m = _metaFor(t.type);
       if (_inCoins(t)) {
-        final v = (t.montant ?? 0).toInt();
+        final v = _coinsOf(t);
         m.isCredit ? coinsIn  += v : coinsOut += v;
       } else {
         final v = t.montant ?? 0;
@@ -382,12 +401,16 @@ class _UserTransactionsPageState extends State<UserTransactionsPage>
   // ── Chips filtre par type ─────────────────────────────────────────────────
 
   Widget _buildTypeChips() {
-    final types = ['TOUS', ..._meta.keys.where((k) {
-      final t = _meta[k]!.tab;
-      if (_tab == _TabFilter.argent && t == _TabFilter.pieces) return false;
-      if (_tab == _TabFilter.pieces && t == _TabFilter.argent) return false;
-      return true;
-    })];
+    // Seuls les types qui existent vraiment sur ce compte (et dans l'onglet choisi) : les autres puces ne montraient jamais rien.
+    final present = <String>{};
+    for (final t in _allTx) {
+      final ty = t.type?.toUpperCase() ?? '';
+      if (_tab == _TabFilter.argent && _isCoins(ty)) continue;
+      if (_tab == _TabFilter.pieces && !_isCoins(ty)) continue;
+      present.add(ty);
+    }
+    final types = ['TOUS', ..._meta.keys.where(present.contains)];
+    if (types.length <= 2) return const SizedBox.shrink();   // un seul type : la puce « Tous » suffit
 
     return Container(
       height: 40,
@@ -765,7 +788,7 @@ class _TxCard extends StatelessWidget {
                         color: statutColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: Text(statut,
+                      child: Text(_statutLabel(statut),
                           style: TextStyle(fontSize: 9, color: statutColor, fontWeight: FontWeight.w600)),
                     ),
                 ]),
@@ -883,11 +906,13 @@ class _TxDetailSheet extends StatelessWidget {
         if ((tx.beneficiaryPseudo ?? '').isNotEmpty) _Row(context.tr('Bénéficiaire'), '@${tx.beneficiaryPseudo}'),
         if ((tx.frais ?? 0) > 0)
           _Row(context.tr('Frais'), '${tx.frais!.toStringAsFixed(2)} FCFA'),
-        if ((tx.montant_total ?? 0) > 0)
+        if (tx.type?.toUpperCase() == 'CONVERSION_PIECES' && (tx.montant ?? 0) > 0)
+          _Row(context.tr('Converti en'), '${tx.montant!.toStringAsFixed(2)} FCFA')
+        else if ((tx.montant_total ?? 0) > 0 && tx.montant_total != tx.montant)
           _Row(context.tr('Montant total'), '${tx.montant_total!.toStringAsFixed(2)} FCFA'),
         if ((tx.description ?? '').isNotEmpty)
           _Row(context.tr('Description'),   tx.description!),
-        if ((tx.methode_paiement ?? '').isNotEmpty)
+        if ((tx.methode_paiement ?? '').isNotEmpty && tx.methode_paiement != 'coins')
           _Row(context.tr('Méthode'),       tx.methode_paiement!),
         if ((tx.id_transaction_cinetpay ?? '').isNotEmpty)
           _Row(context.tr('ID CinetPay'),   tx.id_transaction_cinetpay!),
@@ -910,6 +935,14 @@ class _TxDetailSheet extends StatelessWidget {
   }
 }
 
+/// Statut lisible (le code interne « VALIDER » se lisait comme un bouton).
+String _statutLabel(String statut) => switch (statut.toUpperCase()) {
+      'VALIDER' => tr('Validée'),
+      'ENCOURS' => tr('En cours'),
+      'ANNULER' => tr('Annulée'),
+      _ => statut,
+    };
+
 class _StatutBadge extends StatelessWidget {
   final String statut;
   const _StatutBadge(this.statut);
@@ -928,7 +961,7 @@ class _StatutBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.withOpacity(0.3)),
       ),
-      child: Text(statut, style: TextStyle(fontSize: 12, color: c, fontWeight: FontWeight.w700)),
+      child: Text(_statutLabel(statut), style: TextStyle(fontSize: 12, color: c, fontWeight: FontWeight.w700)),
     );
   }
 }

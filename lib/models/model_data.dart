@@ -3021,6 +3021,7 @@ class TransactionSolde {
   String? paymentMethod;  // Dépôt FCFA, Gains à retirer, App Store, Google Play
   double? netEstimate;    // net estimé après la part de la boutique (Apple ou Google)
   String? beneficiaryPseudo;
+  int? convertedCoins;    // conversion : pièces converties (le montant, lui, reste en FCFA) ; hors code généré
 
   TransactionSolde();
 
