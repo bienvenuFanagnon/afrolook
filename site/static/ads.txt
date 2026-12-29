@@ -1,0 +1,2 @@
+# Afrolook : ads.txt (AdSense / AdMob, même compte éditeur)
+google.com, pub-4937249920200692, DIRECT, f08c47fec0942fa0

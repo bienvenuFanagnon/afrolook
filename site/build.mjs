@@ -106,7 +106,7 @@ function layout({ lang, key, path: pth, alt, title, desc, body, ogImage = '/img/
   const ld = jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('');
   return `<!doctype html>
 <html lang="${t.htmlLang}"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="google-adsense-account" content="ca-pub-4937249920200692"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">${hl}${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta name="theme-color" content="#0A100C"><meta name="color-scheme" content="light dark"><meta name="afl-audience-api" content="${cfg.functionsBase}/ads/api/audience">

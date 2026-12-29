@@ -12,7 +12,11 @@ import 'share_earn_page.dart';
 /// nombre de partageurs, audience totale, argent investi par les annonceurs, trois meilleurs partageurs récents, et deux boutons
 /// (devenir partageur, devenir annonceur). Aucun gain total versé n'est affiché. Rien ne s'affiche tant que le serveur n'a pas répondu.
 class ShareCommunityCard extends StatefulWidget {
-  const ShareCommunityCard({super.key});
+  const ShareCommunityCard({super.key, this.initialCommunity, this.initialBoard});
+
+  /// Valeurs déjà connues (tests) : sans elles, le bloc les demande au serveur.
+  final ShareCommunity? initialCommunity;
+  final ShareLeaderboard? initialBoard;
 
   @override
   State<ShareCommunityCard> createState() => _ShareCommunityCardState();
@@ -26,6 +30,9 @@ class _ShareCommunityCardState extends State<ShareCommunityCard> {
   @override
   void initState() {
     super.initState();
+    _community = widget.initialCommunity;
+    _board = widget.initialBoard;
+    if (_community != null) return;
     ShareService.community().then((v) {
       if (mounted) setState(() => _community = v);
     }).catchError((_) {});
@@ -90,7 +97,7 @@ class _ShareCommunityCardState extends State<ShareCommunityCard> {
           Expanded(child: Text(context.tr('La communauté Afrolook Ads'), style: TextStyle(color: c.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w800))),
         ]),
         const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _figure(c, _n.format(com.sharers), context.tr('partageurs')),
           const SizedBox(width: 6),
           if (com.audience > 0) ...[
@@ -98,7 +105,7 @@ class _ShareCommunityCardState extends State<ShareCommunityCard> {
             const SizedBox(width: 6),
           ],
           if (com.invested > 0) _figure(c, '${_n.format(com.invested)} F', context.tr('investis par les annonceurs')),
-        ]),
+        ])),
         if (top.length >= 3) ...[
           const SizedBox(height: 8),
           Text(context.tr('Meilleurs partageurs'), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
