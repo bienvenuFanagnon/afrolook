@@ -228,7 +228,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       tip(Icons.groups_rounded, context.tr('Un groupe ou une chaîne'), context.tr('Crée un groupe ou une chaîne WhatsApp ou Telegram et partages-y chaque jour les annonces. Plus il y a de monde, plus il y a de visites.')),
       tip(Icons.link_rounded, context.tr('Ton lien dans ta bio'), context.tr('Mets ton lien dans la bio de ton compte TikTok, Instagram ou Facebook : chaque visite te rapporte.')),
       tip(Icons.favorite_rounded, context.tr('Demande le soutien de tes abonnés'), context.tr('Dis à tes abonnés : « visitez l\'annonce de ma bio pour me soutenir ». Ça ne leur coûte rien et tu es payé pour chaque visite.')),
-      tip(Icons.event_repeat_rounded, context.tr('Une annonce différente chaque jour'), context.tr('Change d\'annonce chaque jour : les gens reviennent voir et tes visites s\'ajoutent.')),
+      tip(Icons.autorenew_rounded, context.tr('Une annonce différente chaque jour'), context.tr('Change d\'annonce chaque jour : les gens reviennent voir et tes visites s\'ajoutent.')),
     ]);
   }
 
