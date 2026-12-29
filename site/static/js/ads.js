@@ -12,6 +12,8 @@ const EN = document.documentElement.lang === 'en'; // page anglaise : vues et bo
 // image d'exemple tant que l'annonceur n'a rien choisi : un emplacement clair « Ton image », jamais une vraie photo qui pourrait être prise pour la sienne
 const SAMPLE_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff3e6"/><stop offset="1" stop-color="#fff4c2"/></linearGradient></defs><rect width="1080" height="1080" fill="url(#g)"/><rect x="60" y="60" width="960" height="960" rx="48" fill="none" stroke="#0F7B43" stroke-width="8" stroke-dasharray="36 26" opacity=".55"/><g fill="none" stroke="#0F7B43" stroke-width="22" stroke-linejoin="round" opacity=".8"><rect x="380" y="330" width="320" height="250" rx="28"/><path d="M400 560l100-110 80 80 50-50 70 80"/></g><circle cx="625" cy="400" r="26" fill="#0F7B43" opacity=".8"/><text x="540" y="700" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="64" font-weight="800" fill="#14201a">Ton image principale</text><text x="540" y="775" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="38" fill="#3d4a42">clique pour la choisir (1080 × 1080)</text></svg>');
 const n = (v) => Number(v || 0).toLocaleString(EN ? 'en-US' : 'fr-FR');
+/** Les clics sont TOUJOURS comptés (ils servent au paiement) ; le nombre n'est montré qu'à partir de 10 (décision du 29/12/2026). */
+const showClicks = (x) => Number(x) >= 10;
 /** Carte de chiffre clé : libellé, valeur, précision, ton (ok, wait, alert), clic facultatif. */
 const kpiCard = (label, value, sub, tone, onclick) => h(onclick ? 'button' : 'div', { class: 'adk' + (tone ? ' ' + tone : '') + (onclick ? ' clk' : ''), type: onclick ? 'button' : false, onclick: onclick || false },
   h('small', { text: label }), h('b', { text: value }), h('span', { text: sub || '\u00a0' }));
@@ -185,7 +187,7 @@ function detailBlock(a, href) {
     a.shareId ? ['Partage au clic', 'campagne reliée à cette annonce'] : null,
     ['Créée le', dayText(a.createdAt) || '—'], D.startsAt ? ['En ligne depuis le', dayText(D.startsAt)] : null, D.endsAt ? ['Fin prévue le', dayText(D.endsAt)] : null,
     a.renewals ? ['Renouvellements', String(a.renewals)] : null,
-    ['Vues', n(a.views)], ['Clics', n(a.clicks)], D.ctr != null ? ['Taux de clic', `${String(D.ctr).replace('.', ',')} %`] : null,
+    ['Vues', n(a.views)], showClicks(a.clicks) ? ['Clics', n(a.clicks)] : null, showClicks(a.clicks) && D.ctr != null ? ['Taux de clic', `${String(D.ctr).replace('.', ',')} %`] : null,
   ].filter(Boolean);
   const days = Array.isArray(D.daily) ? D.daily : [];
   const dm = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -194,7 +196,7 @@ function detailBlock(a, href) {
     h('p', { class: 'addlg-h', text: 'Détails de l’annonce' }),
     h('dl', { class: 'addlg-dl' }, ...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
     days.length ? h('p', { class: 'addlg-h', text: '7 derniers jours' }) : null,
-    days.length ? h('div', { class: 'addlg-7', role: 'table', 'aria-label': 'Vues et clics des 7 derniers jours' }, ...days.map((d) => h('div', { role: 'row', title: `${dm(d.day)} : ${n(d.views)} vues, ${n(d.clicks)} clics` }, h('small', { text: dm(d.day) }), h('b', { text: n(d.views) }), h('small', { text: `${n(d.clicks)} clic${d.clicks > 1 ? 's' : ''}` })))) : null);
+    days.length ? h('div', { class: 'addlg-7', role: 'table', 'aria-label': 'Vues des 7 derniers jours' }, ...days.map((d) => h('div', { role: 'row', title: `${dm(d.day)} : ${n(d.views)} vues${showClicks(a.clicks) ? `, ${n(d.clicks)} clics` : ''}` }, h('small', { text: dm(d.day) }), h('b', { text: n(d.views) }), showClicks(a.clicks) ? h('small', { text: `${n(d.clicks)} clic${d.clicks > 1 ? 's' : ''}` }) : null))) : null);
 }
 
 function openDetail(a, opt = {}) {
@@ -213,7 +215,7 @@ function openDetail(a, opt = {}) {
     pv && href ? h('a', { class: 'addlg-pv', href, target: '_blank', rel: 'nofollow sponsored noopener', onclick: () => opt.onVisit && opt.onVisit() },
       pv.image ? h('img', { src: pv.image, alt: '', loading: 'lazy' }) : null,
       h('span', {}, h('small', { text: pv.site || new URL(href).hostname.replace(/^www\./, '') }), h('b', { text: pv.title || '' }), pv.description ? h('em', { text: pv.description }) : null)) : null,
-    h('p', { class: 'addlg-stats', text: [a.status === 'validation' ? '' : (opt.mine ? `${n(a.views)} vues · ${n(a.clicks)} clics` : `${n(a.views)} vues`), days ? `${days} jour${days > 1 ? 's' : ''} restant${days > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') || 'En attente de validation' }),
+    h('p', { class: 'addlg-stats', text: [a.status === 'validation' ? '' : (opt.mine && showClicks(a.clicks) ? `${n(a.views)} vues · ${n(a.clicks)} clics` : `${n(a.views)} vues`), days ? `${days} jour${days > 1 ? 's' : ''} restant${days > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') || 'En attente de validation' }),
     a.reason ? h('p', { class: 'aderr', text: `Motif : ${a.reason}` }) : null,
     opt.mine ? detailBlock(a, href) : null,
     a.action && href ? h('a', { class: 'btn btn-primary adbig', href, target: '_blank', rel: 'nofollow sponsored noopener', text: a.action, onclick: () => opt.onVisit && opt.onVisit() }) : null);
@@ -866,13 +868,13 @@ async function initSpace() {
           h('div', { class: 'rg-reach rg-' + (c.budgetState || 'ok') }, h('small', { text: 'Budget consommé' }), h('b', { text: c.usedPct + ' %' }),
             h('div', { class: 'rg-bar' }, h('i', { style: 'width:' + Math.min(100, c.usedPct || 0) + '%' })),
             h('small', { class: 'rg-note', text: c.status === 'ended' || c.budgetState === 'used' ? 'Budget entièrement consommé : la diffusion est terminée.' : c.budgetState === 'low' ? 'Il reste ' + Math.max(0, 100 - c.usedPct) + ' % du budget : la diffusion va bientôt se terminer. Tu peux lancer une nouvelle campagne pour continuer.' : 'Il reste ' + Math.max(0, 100 - c.usedPct) + ' % du budget. La diffusion se termine quand il est entièrement consommé.' })),
-          h('div', { class: 'rg-row' }, h('span', { text: 'Clics valides' }), h('b', { text: nf(c.valid) })),
-          c.status === 'active' ? h('div', { class: 'rg-row' }, h('span', { text: 'Clics encore possibles' }), h('b', { text: nf(c.clicksLeft) })) : null,
-          h('div', { class: 'rg-row' }, h('span', { text: 'Audience touchée (estimation)' }), h('b', { text: reach.high > 0 ? nf(reach.low) + ' à ' + nf(reach.high) + ' personnes' : 'pas encore de clic valide' })),
+          showClicks(c.valid) ? h('div', { class: 'rg-row' }, h('span', { text: 'Clics valides' }), h('b', { text: nf(c.valid) })) : null,
+          showClicks(c.valid) && c.status === 'active' ? h('div', { class: 'rg-row' }, h('span', { text: 'Clics encore possibles' }), h('b', { text: nf(c.clicksLeft) })) : null,
+          h('div', { class: 'rg-row' }, h('span', { text: 'Audience touchée (estimation)' }), h('b', { text: reach.high > 0 ? nf(reach.low) + ' à ' + nf(reach.high) + ' personnes' : 'pas encore de résultat' })),
           c.reason ? h('div', { class: 'rg-row' }, h('span', { text: 'Motif' }), h('b', { text: c.reason })) : null,
           h('details', { class: 'rg-more' }, h('summary', { text: 'Plus de détails' }),
             h('div', { class: 'rg-row' }, h('span', { text: 'Partageurs qui ont publié' }), h('b', { text: nf(c.sharersPublished) + ' / ' + nf(c.sharers) })),
-            h('div', { class: 'rg-row' }, h('span', { text: 'Visites du lien (avant v\u00e9rification des clics)' }), h('b', { text: nf(c.uniqueOpens) }))),
+            h('div', { class: 'rg-row' }, h('span', { text: 'Vues du lien' }), h('b', { text: nf(c.uniqueOpens) }))),
           zone);
       }));
     } catch { /* pas de campagne ou service indisponible */ }
@@ -1035,7 +1037,7 @@ async function initSpace() {
       kpiCard('Solde annonceur', bal === null ? '—' : nf(bal) + ' F', bal === null ? 'Complète d’abord ton profil' : (bal > 0 ? 'Recharger' : 'Recharge-le pour lancer une campagne'), bal ? 'ok' : '', () => (bal === null ? tab('profil') : openTopup(0))),
       kpiCard('En ligne', n(online), online ? 'annonces et campagnes diffusées' : 'aucune pour l’instant', online ? 'ok' : '', goMine),
       kpiCard('En attente', n(waiting), waiting ? 'validation par l’équipe sous 48 h' : 'rien en attente', waiting ? 'wait' : '', goMine),
-      kpiCard('Vues', n(views), `${n(clicks)} clic${clicks > 1 ? 's' : ''}`));
+      kpiCard('Vues', n(views), showClicks(clicks) ? `${n(clicks)} clics` : ''));
   }
   // ───────── solde annonceur (FCFA) : séparé des pièces et des gains de l'application ─────────
   const kindLab = { topup: 'Recharge', spend: 'Campagne payée', refund: 'Remboursement', adjustment: 'Ajustement' };
@@ -1157,9 +1159,9 @@ async function initSpace() {
         const thumb = a.thumb || a.media ? h('img', { class: 'addash-th', src: a.thumb || a.media, alt: '', loading: 'lazy' }) : h('i', { class: 'addash-th ph', text: initial(a) });
         const meta = `${a.action} · ${a.days ? a.days + ' jours' : 'jusqu’à épuisement du budget'}${a.budgetApp ? ` · Afrolook ${n(a.spentApp)} / ${n(a.budgetApp)} F` : ''}${a.budgetNet ? ` · Partenaires ${n(a.spentNet)} / ${n(a.budgetNet)} F` : ''}${a.shareId ? ' · Partage au clic' : ''}${a.refunded ? ` · ${n(a.refunded)} F remboursés` : ''}${a.networkRequested && !a.budgetNet ? (a.network ? ' · Offre Réseau' : ' · Offre Réseau demandée (payante)') : ''}${a.status === 'ligne' ? ` · ${a.daysLeft} jour${a.daysLeft > 1 ? 's' : ''} restant${a.daysLeft > 1 ? 's' : ''}` : ''}${a.renewals ? ` · renouvelée ${a.renewals} fois` : ''}`;
         const row = h('div', { class: 'addash-r', 'data-id': a.id, tabindex: '0', role: 'button', 'aria-label': `Voir le détail : ${a.title}` },
-          h('div', { class: 'addash-main' }, thumb, h('div', {}, h('b', { text: a.title }), imgCount(a) > 1 ? h('span', { class: 'adc-tag-s adsl-mine', text: `${imgCount(a)} photos` }) : null, h('small', { text: meta }), h('small', { class: 'st-m', text: a.status === 'validation' ? 'Pas encore de statistiques' : `${n(a.views)} vues · ${n(a.clicks)} clics` }))),
+          h('div', { class: 'addash-main' }, thumb, h('div', {}, h('b', { text: a.title }), imgCount(a) > 1 ? h('span', { class: 'adc-tag-s adsl-mine', text: `${imgCount(a)} photos` }) : null, h('small', { text: meta }), h('small', { class: 'st-m', text: a.status === 'validation' ? 'Pas encore de statistiques' : (showClicks(a.clicks) ? `${n(a.views)} vues · ${n(a.clicks)} clics` : `${n(a.views)} vues`) }))),
           h('span', { class: `st ${cls}`, text: lab }),
-          h('span', { class: 'n', text: a.status === 'validation' ? '—' : `${n(a.views)} vues` }), h('span', { class: 'n', text: a.status === 'validation' ? '—' : `${n(a.clicks)} clics` }));
+          h('span', { class: 'n', text: a.status === 'validation' ? '—' : `${n(a.views)} vues` }), h('span', { class: 'n', text: a.status === 'validation' ? '—' : (showClicks(a.clicks) ? `${n(a.clicks)} clics` : '') }));
         const opt = { mine: true, onRenew: doAct('adsWebRenew', a.id, 'Annonce renouvelée : elle est de nouveau en ligne pour 5 jours.'), onStop: doAct('adsWebStop', a.id, 'Annonce arrêtée.'), onResume: doAct('adsWebResume', a.id, 'Annonce relancée : elle est de nouveau en ligne.'), onDelete: doAct('adsWebDelete', a.id, 'Annonce supprimée.') };
         row.addEventListener('click', () => openDetail(a, opt));
         row.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openDetail(a, opt); } });

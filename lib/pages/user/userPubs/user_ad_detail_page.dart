@@ -182,8 +182,11 @@ class _UserAdDetailPageState extends State<UserAdDetailPage> {
                   Row(children: [
                     _stat(c, 'Vues', '${(a['views'] as num?)?.toInt() ?? 0}'),
                     const SizedBox(width: 10),
-                    _stat(c, 'Clics', '${(a['clicks'] as num?)?.toInt() ?? 0}'),
-                    const SizedBox(width: 10),
+                    // les clics sont toujours comptés (ils servent au paiement) ; affichés seulement à partir de 10
+                    if (((a['clicks'] as num?)?.toInt() ?? 0) >= 10) ...[
+                      _stat(c, 'Clics', '${(a['clicks'] as num?)?.toInt() ?? 0}'),
+                      const SizedBox(width: 10),
+                    ],
                     _stat(c, 'Renouvellements', '${(a['renewal_count'] as num?)?.toInt() ?? 0}'),
                   ]),
                   const SizedBox(height: 14),
