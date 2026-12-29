@@ -338,7 +338,7 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
           border: Border.all(color: c.border),
         ),
         child: Row(children: [
-          seg(false, Icons.phone_android_rounded, context.tr('Mobile Money')),
+          seg(false, Icons.bolt_rounded, context.tr('PI-SPI / Mobile Money')),
           const SizedBox(width: 4),
           seg(true, Icons.account_balance_rounded, context.tr('Virement, carte, PayPal')),
         ]),
@@ -699,13 +699,24 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
   }
 
   Widget _buildProcedure(AppColors c) {
-    final steps = [
-      context.tr('Sélectionne ton pays et ta méthode de paiement'),
-      context.tr('Entre ton numéro au bon format'),
-      context.tr('Soumets la demande et note le numéro de transaction'),
-      context.tr('Contacte le service client avec ce numéro'),
-      context.tr('Reçois ton paiement sous 24 à 48 h'),
-    ];
+    final alias = !_manual && _selectedMethod?.isAlias == true;
+    final steps = _manual
+        ? [
+            context.tr('Choisis ton pays et ta méthode (virement bancaire, carte, PayPal)'),
+            context.tr('Entre tes coordonnées : IBAN ou numéro de compte pour un virement, e-mail pour une carte ou PayPal'),
+            context.tr('Soumets la demande : notre équipe la traite à la main sous 72 h ouvrées'),
+          ]
+        : alias
+            ? [
+                context.tr('Choisis ton pays et PI-SPI'),
+                context.tr('Entre ton alias PI-SPI : ton numéro avec l\'indicatif ou ton adresse de paiement'),
+                context.tr('Soumets la demande : notre équipe paie ton alias'),
+              ]
+            : [
+                context.tr('Sélectionne ton pays et ta méthode de paiement'),
+                context.tr('Entre ton numéro au bon format'),
+                context.tr('Soumets la demande : notre équipe paie ton numéro'),
+              ];
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
@@ -752,7 +763,7 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
                 Icon(Icons.warning_amber_rounded, color: c.warning, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(context.tr('Vérifie bien ton numéro : les fonds seront envoyés dessus.'),
+                  child: Text(context.tr(_manual ? 'Vérifie bien tes coordonnées : les fonds seront envoyés dessus.' : (alias ? 'Vérifie bien ton alias : les fonds seront envoyés dessus.' : 'Vérifie bien ton numéro : les fonds seront envoyés dessus.')),
                       style: TextStyle(color: c.textPrimary, fontSize: 12, height: 1.3)),
                 ),
               ],

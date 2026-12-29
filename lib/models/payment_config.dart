@@ -39,10 +39,6 @@ class PaymentConfig {
     phoneLength: 8,
     paymentMethods: [
       PaymentMethod(code: 'pispi_bj', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
-      PaymentMethod(code: 'mtn',        name: 'MTN Bénin',     icon: Icons.phone_android),
-      PaymentMethod(code: 'moov',       name: 'MOOV Bénin',    icon: Icons.phone_iphone),
-      PaymentMethod(code: 'celtiis_bj', name: 'CELTIIS Bénin', icon: Icons.phone_android),
-      PaymentMethod(code: 'coris',      name: 'CORIS Bénin',   icon: Icons.account_balance),
     ],
   );
 
@@ -54,10 +50,6 @@ class PaymentConfig {
     phoneLength: 10,
     paymentMethods: [
       PaymentMethod(code: 'pispi_ci', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
-      PaymentMethod(code: 'mtn_ci',    name: 'MTN CI',    icon: Icons.phone_android),
-      PaymentMethod(code: 'moov_ci',   name: 'MOOV CI',   icon: Icons.phone_iphone),
-      PaymentMethod(code: 'wave_ci',   name: 'WAVE CI',   icon: Icons.waves),
-      PaymentMethod(code: 'orange_ci', name: 'ORANGE CI', icon: Icons.phone_android),
     ],
   );
 
@@ -80,9 +72,6 @@ class PaymentConfig {
     phoneLength: 9,
     paymentMethods: [
       PaymentMethod(code: 'pispi_sn', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
-      PaymentMethod(code: 'orange_sn', name: 'ORANGE SN', icon: Icons.phone_android),
-      PaymentMethod(code: 'wave_sn',   name: 'WAVE SN',   icon: Icons.waves),
-      PaymentMethod(code: 'free_sn',   name: 'FREE SN',   icon: Icons.phone_iphone),
     ],
   );
 
@@ -94,9 +83,6 @@ class PaymentConfig {
     phoneLength: 8,
     paymentMethods: [
       PaymentMethod(code: 'pispi_bf', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
-      PaymentMethod(code: 'moov_bf',   name: 'Moov BF',   icon: Icons.phone_android),
-      PaymentMethod(code: 'orange_bf', name: 'Orange BF', icon: Icons.phone_iphone),
-      PaymentMethod(code: 'wave_bf',   name: 'Wave BF',   icon: Icons.waves),
     ],
   );
 
@@ -108,8 +94,6 @@ class PaymentConfig {
     phoneLength: 8,
     paymentMethods: [
       PaymentMethod(code: 'pispi_ml', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
-      PaymentMethod(code: 'orange_ml',   name: 'Orange Mali',   icon: Icons.phone_android),
-      PaymentMethod(code: 'mobicash_ml', name: 'Mobicash Mali', icon: Icons.phone_iphone),
     ],
   );
 
@@ -135,6 +119,8 @@ class PaymentConfig {
     ],
   );
 
+  // Retrait Mobile Money (décision du propriétaire, 29/12/2026) : tout passe par PI-SPI (alias), sauf le Togo qui garde aussi MOOV TG et YAS TG.
+  // Seuls les pays de l'UEMOA qui ont PI-SPI sont listés ; les autres pays passent par « Virement, carte, PayPal ».
   // Liste de tous les pays actifs pour dépôt et retrait.
   // L'admin contrôle opérateur par opérateur ce qui est activé (isPayinEnabled / isPayoutEnabled).
   static List<PaymentConfig> get activeCountries => [
@@ -143,7 +129,6 @@ class PaymentConfig {
     mali,
     benin,
     coteIvoire,
-    congo,
     senegal,
     niger,
     guineeBissau,
