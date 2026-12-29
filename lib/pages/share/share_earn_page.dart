@@ -175,7 +175,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       if (me != null) ...[
         Divider(color: c.border, height: 18),
         Row(children: [
-          Icon(Icons.person_pin_circle_rounded, color: c.primary, size: 22),
+          Icon(Icons.person_rounded, color: c.primary, size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -224,7 +224,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
           ]),
         );
     return _card(c, [
-      _title(c, Icons.lightbulb_rounded, context.tr('Comment gagner plus')),
+      _title(c, Icons.auto_awesome_rounded, context.tr('Comment gagner plus')),
       tip(Icons.groups_rounded, context.tr('Un groupe ou une chaîne'), context.tr('Crée un groupe ou une chaîne WhatsApp ou Telegram et partages-y chaque jour les annonces. Plus il y a de monde, plus il y a de visites.')),
       tip(Icons.link_rounded, context.tr('Ton lien dans ta bio'), context.tr('Mets ton lien dans la bio de ton compte TikTok, Instagram ou Facebook : chaque visite te rapporte.')),
       tip(Icons.favorite_rounded, context.tr('Demande le soutien de tes abonnés'), context.tr('Dis à tes abonnés : « visitez l\'annonce de ma bio pour me soutenir ». Ça ne leur coûte rien et tu es payé pour chaque visite.')),
