@@ -11,6 +11,7 @@ import '../../layout/centered_content.dart';
 import '../../l10n/tr.dart';
 import '../../providers/authProvider.dart';
 import '../../services/offerwall/offerwall_service.dart';
+import '../share/share_community_card.dart';
 import '../share/share_earn_page.dart';
 import '../../services/share/share_service.dart';
 import '../../theme/app_colors.dart';
@@ -172,8 +173,12 @@ class _OfferwallTasksPageState extends State<OfferwallTasksPage> {
             // Les deux entrées en haut, simples : missions de partage ET tâches des partenaires
             _topActions(c),
             const SizedBox(height: 12),
+            // Chiffres de la communauté, trois meilleurs partageurs et boutons partageur / annonceur (maquette validée le 29/12/2026)
+            const ShareCommunityCard(),
+            // pub bannière (AdMob / Appodeal) visible dès le haut de la page, avant les autres cartes (demande du 29/12/2026)
+            _ad(AdSlotKind.detail),
             _howCard(c),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             OfferwallEarningsCard(userId: _uid),
             const SizedBox(height: 12),
             // Gains des tâches de nos partenaires (séparés des autres, payés après 30 jours) : carte compacte, explications au toucher du « i »
@@ -182,7 +187,6 @@ class _OfferwallTasksPageState extends State<OfferwallTasksPage> {
               const SizedBox(height: 12),
               _legacyTasks(c, info, usable),
             ],
-            _ad(AdSlotKind.detail),
             _ad(AdSlotKind.list),
             const SizedBox(height: 6),
             Theme(
@@ -206,27 +210,26 @@ class _OfferwallTasksPageState extends State<OfferwallTasksPage> {
   }
 
 
-  /// « Comment ça marche ? » : trois lignes toujours visibles, tout le détail au toucher de « Lire plus ».
+  /// « Comment ça marche ? » : une seule ligne compacte, tout le détail au toucher (feuille « Lire plus »).
   Widget _howCard(AppColors c) {
-    Widget step(String n, String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(radius: 9, backgroundColor: c.primary.withOpacity(0.15), child: Text(n, style: TextStyle(color: c.primary, fontSize: 10.5, fontWeight: FontWeight.w800))),
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _showHow(c),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: c.border)),
+          child: Row(children: [
+            Icon(Icons.help_outline_rounded, color: c.primary, size: 18),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: TextStyle(color: c.textPrimary, fontSize: 12.5, height: 1.3))),
+            Expanded(child: Text(context.tr('Comment ça marche ?'), style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800))),
+            Text(context.tr('Lire plus'), style: TextStyle(color: c.primary, fontSize: 12.5, fontWeight: FontWeight.w700)),
+            Icon(Icons.chevron_right_rounded, color: c.primary, size: 18),
           ]),
-        );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.border)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.tr('Comment ça marche ?'), style: TextStyle(color: c.textPrimary, fontSize: 15, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        step('1', context.tr('Choisis une mission ou une tâche.')),
-        step('2', context.tr('Fais-la en suivant les consignes.')),
-        step('3', context.tr('Tes pièces arrivent « en attente », puis sont versées : tu les convertis en argent.')),
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _showHow(c), child: Text(context.tr('Lire plus')))),
-      ]),
+        ),
+      ),
     );
   }
 

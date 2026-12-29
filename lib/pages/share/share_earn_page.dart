@@ -169,7 +169,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     return _card(c, [
       _title(c, Icons.emoji_events_rounded, context.tr('Meilleurs partageurs')),
       const SizedBox(height: 2),
-      Text(context.tr('Ce qu\'ils ont gagné ces {d} derniers jours en partageant des annonces.', {'d': '${b.days}'}), style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.35)),
+      Text(context.tr('Ce qu\'ils ont gagné récemment en partageant des annonces.'), style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.35)),
       const SizedBox(height: 6),
       for (final e in top) row(e),
       if (me != null) ...[

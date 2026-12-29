@@ -120,6 +120,9 @@ class ShareService {
   /// Meilleurs partageurs des 30 derniers jours (gains et visites valides) et position de la personne ; liste vide tant que moins de 3 personnes sont classées.
   static Future<ShareLeaderboard> leaderboard() async => ShareLeaderboard(WalletApi.map(await _c.get('/share/leaderboard')));
 
+  /// Chiffres de la communauté (partageurs, audience, argent investi par les annonceurs), pour la page « Travaille et gagne de l'argent ».
+  static Future<ShareCommunity> community() async => ShareCommunity(WalletApi.map(await _c.get('/share/community')));
+
   /// Masquer (ou montrer de nouveau) son pseudo dans le classement ; retourne le nouvel état.
   static Future<bool> setRankingHidden(bool hidden) async => WalletApi.map(await _c.put('/share/ranking', body: {'hidden': hidden}))['hidden'] == true;
 
@@ -333,6 +336,15 @@ class ShareRankEntry {
   String get country => '${json['country'] ?? ''}';
   int get visits => (json['visits'] as num?)?.toInt() ?? 0;
   double get fcfa => (json['fcfa'] as num?)?.toDouble() ?? 0;
+}
+
+/// Chiffres de la communauté : nombre de partageurs, audience totale déclarée et argent investi par les annonceurs (FCFA).
+class ShareCommunity {
+  ShareCommunity(this.json);
+  final Map<String, dynamic> json;
+  int get sharers => (json['sharers'] as num?)?.toInt() ?? 0;
+  int get audience => (json['audience'] as num?)?.toInt() ?? 0;
+  int get invested => (json['invested_fcfa'] as num?)?.toInt() ?? 0;
 }
 
 /// Classement des meilleurs partageurs : `top` (au plus 10), `me` (toi : visites, gain, rang ou null, pseudo masqué ou non ; null sans profil de partageur).
