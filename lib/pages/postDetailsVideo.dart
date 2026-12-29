@@ -216,6 +216,7 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
 
   // Midroll
   bool _showMidrollAd = false;
+  bool _midrollNetwork = false;   // la carte du milieu montre une pub AdMob / Appodeal (sinon Afrolook Ads)
   Timer? _midrollTimer;
   bool _midrollShownForCurrentVideo = false;
   Map<String, dynamic>? _midrollAdData;
@@ -896,6 +897,7 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
         autoInitialize: true,
       );
       if (mounted) setState(() => _isVideoInitialized = true);
+      _attachMidrollListener();   // carte pub vers la fin de la vidéo, de nouveau active (29/12/2026)
       _scheduleGiftNudge();
       await _recordPostView();
     } catch (e) {
@@ -942,9 +944,31 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
   Future<void> _showMidrollOverlay() async {
     if (!mounted || _isUserPremium()) return;
     final ads = authProvider.advertisements;
-    if (ads.isEmpty) return; // Pas de pub : on ne coupe pas la vidéo
+    // AdMob / Appodeal d'abord (grand format), la pub Afrolook Ads en repli (29/12/2026) ; aucune des deux : on ne coupe pas la vidéo
+    final network = AdSlot.networkReady(authProvider, AdSlotKind.detailMrec);
+    if (!network && ads.isEmpty) return;
     _videoController?.pause();
     _chewieController?.pause();
+    if (network) {
+      setState(() { _midrollNetwork = true; _showMidrollAd = true; });
+      return;
+    }
+    await _showOwnMidroll(ads);
+  }
+
+  /// Le réseau n'a rien servi : on passe à la pub Afrolook Ads, ou on rend la vidéo s'il n'y en a pas non plus.
+  void _onMidrollNetworkFailed() {
+    if (!mounted || !_midrollNetwork) return;
+    final ads = authProvider.advertisements;
+    setState(() => _midrollNetwork = false);
+    if (ads.isEmpty) {
+      _closeMidrollOverlay();
+      return;
+    }
+    _showOwnMidroll(ads);
+  }
+
+  Future<void> _showOwnMidroll(List<Map<String, dynamic>> ads) async {
     final Map<String, dynamic> picked = ads[Random().nextInt(ads.length)];
     _midrollAdData = picked;
     setState(() { _showMidrollAd = true; _midrollVideoInitialized = false; });
@@ -988,7 +1012,7 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
     _releaseMidrollSound();
     _midrollVideoController?.dispose();
     _midrollVideoController = null;
-    setState(() { _showMidrollAd = false; _midrollVideoInitialized = false; });
+    setState(() { _showMidrollAd = false; _midrollNetwork = false; _midrollVideoInitialized = false; });
     _videoController?.play();
     _chewieController?.play();
   }
@@ -2374,7 +2398,9 @@ class _VideoYoutubePageDetailsState extends State<VideoYoutubePageDetails> with 
             ]),
           ),
           ),  // CenteredContent
-          if (_showMidrollAd && !_isUserPremium())
+          if (_showMidrollAd && _midrollNetwork && !_isUserPremium())
+            MidrollNetworkAdCard(onClose: _closeMidrollOverlay, onFailed: _onMidrollNetworkFailed)
+          else if (_showMidrollAd && !_isUserPremium())
             MidrollAdCard(
               key: ValueKey(_midrollAdData.hashCode),
               adData: _midrollAdData,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:afrotok/ads/ad_banner.dart';
 import 'package:afrotok/models/model_data.dart';
 import 'package:afrotok/pages/canaux/detailsCanal.dart';
 import 'package:afrotok/pages/user/otherUser/otherUser.dart';
@@ -686,4 +687,88 @@ class _MidrollAdCardState extends State<MidrollAdCard> {
     );
   }
 
+}
+
+/// Carte pub du réseau (AdMob / Appodeal) au milieu des vidéos : un grand format 300×250 sur la vidéo en pause (29/12/2026). Mêmes règles de fermeture que
+/// [MidrollAdCard] : l'utilisateur ferme lui-même après [closeDelaySeconds] secondes. Si le réseau n'a rien, [onFailed] laisse la page passer à la pub Afrolook Ads.
+class MidrollNetworkAdCard extends StatefulWidget {
+  const MidrollNetworkAdCard({super.key, required this.onClose, required this.onFailed, this.closeDelaySeconds = 5});
+  final VoidCallback onClose;
+  final VoidCallback onFailed;
+  final int closeDelaySeconds;
+
+  @override
+  State<MidrollNetworkAdCard> createState() => _MidrollNetworkAdCardState();
+}
+
+class _MidrollNetworkAdCardState extends State<MidrollNetworkAdCard> {
+  late int _countdown = widget.closeDelaySeconds;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
+      setState(() { if (_countdown > 0) _countdown--; });
+      if (_countdown <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withOpacity(0.93),
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(20)),
+                        child: const Text('PUBLICITÉ', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: _countdown <= 0 ? widget.onClose : null,
+                        child: Container(
+                          width: 36, height: 36,
+                          decoration: BoxDecoration(color: _countdown > 0 ? Colors.white12 : Colors.white24, shape: BoxShape.circle),
+                          alignment: Alignment.center,
+                          child: _countdown > 0
+                              ? Text('$_countdown', style: const TextStyle(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.bold, decoration: TextDecoration.none))
+                              : const Icon(Icons.close, color: Colors.white, size: 18),
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        color: Colors.white,
+                        child: AdBanner(mrec: true, onFailed: widget.onFailed),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

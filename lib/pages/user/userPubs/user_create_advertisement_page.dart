@@ -396,6 +396,8 @@ class _UserCreateAdvertisementPageState extends State<UserCreateAdvertisementPag
           'Le prix est calculé par le serveur et débité de tes pièces au moment du paiement. La publicité est validée par l\'équipe avant sa diffusion.',
           style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.4),
         ),
+        const SizedBox(height: 14),
+        const BecomeAdvertiserCard(),
       ]),
     );
   }

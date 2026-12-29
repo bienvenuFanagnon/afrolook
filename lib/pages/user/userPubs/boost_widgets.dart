@@ -8,6 +8,8 @@ import 'package:afrotok/theme/app_colors.dart';
 import 'package:afrotok/widgets/api_error_dialogs.dart';
 import 'package:afrotok/widgets/coin_balances_row.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../l10n/tr.dart';
 import 'package:provider/provider.dart';
 
 /// Pièces communes aux pages de boost payant (publication, profil, canal, groupe) et au renouvellement.
@@ -188,5 +190,40 @@ class BoostCountriesField extends StatelessWidget {
           label: const Text('Choisir les pays'),
         ),
     ]);
+  }
+}
+
+/// Option « Devenir annonceur » des pages de boost (29/12/2026) : le boost met en avant dans l'application ; Afrolook Ads fait diffuser l'annonce par les partageurs,
+/// l'annonceur ne payant que les visites validées. Ouvre le site Afrolook Ads dans la langue de la personne.
+class BecomeAdvertiserCard extends StatelessWidget {
+  const BecomeAdvertiserCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.primary.withOpacity(0.6))),
+      child: Row(children: [
+        Icon(Icons.campaign_rounded, color: c.primary, size: 24),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.tr('Tu veux plus de visites ?'), style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Text(context.tr('Deviens annonceur : nos partageurs diffusent ton annonce et tu ne paies que les visites validées.'), style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.3)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(foregroundColor: c.primary, side: BorderSide(color: c.primary), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: const Size(0, 34)),
+          onPressed: () {
+            final fr = Localizations.localeOf(context).languageCode == 'fr';
+            launchUrl(Uri.parse(fr ? 'https://afrolookmedia.com/ads/' : 'https://afrolookmedia.com/en/ads/'), mode: LaunchMode.externalApplication);
+          },
+          child: Text(context.tr('Devenir annonceur'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+        ),
+      ]),
+    );
   }
 }

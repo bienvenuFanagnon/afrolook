@@ -191,6 +191,8 @@ class _UserProfileBoostPageState extends State<UserProfileBoostPage> {
             child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black)) : const Text('Payer et lancer le boost', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
+        const SizedBox(height: 14),
+        const BecomeAdvertiserCard(),
       ]),
     );
   }

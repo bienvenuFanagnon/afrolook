@@ -63,6 +63,17 @@ class AdSlot extends StatefulWidget {
 
   @override
   State<AdSlot> createState() => _AdSlotState();
+
+  /// Un réseau (Appodeal ou AdMob) peut-il servir un grand format ou une bannière maintenant ? Mêmes règles que l'emplacement lui-même ; sert à la carte pub
+  /// au milieu des vidéos (29/12/2026 : AdMob / Appodeal d'abord, Afrolook Ads en repli). Seulement [AdSlotKind.detailMrec] et [AdSlotKind.detail].
+  static bool networkReady(UserAuthProvider auth, AdSlotKind kind) {
+    final user = auth.loginUserData;
+    if (!AdGate.userSeesAds(user)) return false;
+    final c = AdConfig.current;
+    final enabled = kind == AdSlotKind.detailMrec ? c.detailMrec : kind == AdSlotKind.detail ? c.detailBanner : false;
+    if (!enabled) return false;
+    return AppodealService.bannersViaAppodeal ? (AdGate.canShowAdmob(user) && AppodealService.ready.value) : AdGate.canShowType(user, 'banner');
+  }
 }
 
 enum _Mode { own, admob, none }

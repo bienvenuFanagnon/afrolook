@@ -117,7 +117,7 @@ class ShareService {
     return out;
   }
 
-  /// Meilleurs partageurs des 30 derniers jours (gains et visites valides) et position de la personne ; liste vide tant que moins de 3 personnes sont classées.
+  /// Meilleurs partageurs (toute la durée) (gains et visites valides) et position de la personne ; liste vide tant que moins de 3 personnes sont classées.
   static Future<ShareLeaderboard> leaderboard() async => ShareLeaderboard(WalletApi.map(await _c.get('/share/leaderboard')));
 
   /// Chiffres de la communauté (partageurs, audience, argent investi par les annonceurs), pour la page « Travaille et gagne de l'argent ».

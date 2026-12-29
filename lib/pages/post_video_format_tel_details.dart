@@ -277,6 +277,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
 
   // Pub midroll — affichée 5s avant la fin (vidéo initiale + toutes les 3 vidéos)
   bool _showMidrollAd = false;
+  bool _midrollNetwork = false;   // la carte montre une pub AdMob / Appodeal (sinon Afrolook Ads)
   Timer? _midrollTimer;
   int _videoPlayCount = 0;
   bool _midrollShownForCurrentVideo = false;
@@ -662,14 +663,33 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
   /// La pub est déjà prête grâce à [_prepareMidrollAd].
   Future<void> _showMidrollOverlay() async {
     if (!mounted) return;
-    if (_midrollAdData == null) return; // Pas de pub pré-chargée, on ne coupe pas la vidéo
+    // AdMob / Appodeal d'abord (grand format), la pub Afrolook Ads en repli (29/12/2026) ; aucune des deux : on ne coupe pas la vidéo
+    final network = AdSlot.networkReady(authProvider, AdSlotKind.detailMrec);
+    if (!network && _midrollAdData == null) return;
     _currentVideoController?.pause();
+    if (network) {
+      setState(() { _midrollNetwork = true; _showMidrollAd = true; });
+      return;
+    }
     // Lancer la lecture de la pub vidéo pré-chargée
     _midrollVideoController?.play();
     final mc = _midrollVideoController;
     if (mc != null && mc.value.volume > 0) AdSoundFocus.hold(mc);
     // Compte à rebours et bouton « Fermer » gérés par MidrollAdCard
     setState(() { _showMidrollAd = true; });
+  }
+
+  /// Le réseau n'a rien servi : on passe à la pub Afrolook Ads préchargée, ou on rend la vidéo s'il n'y en a pas.
+  void _onMidrollNetworkFailed() {
+    if (!mounted || !_midrollNetwork) return;
+    setState(() => _midrollNetwork = false);
+    if (_midrollAdData == null) {
+      _closeMidrollOverlay();
+      return;
+    }
+    _midrollVideoController?.play();
+    final mc = _midrollVideoController;
+    if (mc != null && mc.value.volume > 0) AdSoundFocus.hold(mc);
   }
 
   /// Pub au milieu des vidéos : avec le son (19/11/2026) ; son retrait rend le son aux autres vidéos et à la musique.
@@ -686,6 +706,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
     _midrollVideoController = null;
     setState(() {
       _showMidrollAd = false;
+      _midrollNetwork = false;
       _midrollVideoInitialized = false;
     });
     _midrollAdData = null;
@@ -845,7 +866,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
       });
       if (_learnOrientation(post)) return;
       _videoPlayCount++;
-      if ((_videoPlayCount - 1) % 3 == 0 && !_isUserPremium() && false) _attachMidrollListener();
+      if ((_videoPlayCount - 1) % 3 == 0 && !_isUserPremium()) _attachMidrollListener();
       await _recordPostView(post);
       _startSuggestionModalTimer();
       return;
@@ -892,7 +913,7 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
       });
       if (_learnOrientation(post)) return;
       _videoPlayCount++;
-      if ((_videoPlayCount - 1) % 3 == 0 && !_isUserPremium() && false) _attachMidrollListener();
+      if ((_videoPlayCount - 1) % 3 == 0 && !_isUserPremium()) _attachMidrollListener();
       await _recordPostView(post);
       _startSuggestionModalTimer();
     } catch (e) {
@@ -4007,6 +4028,18 @@ class _PostDetailsVideoFormatTelState extends State<PostDetailsVideoFormatTel> w
             ),
           ),
         ),
+        // Carte pub vers la fin de la vidéo (29/12/2026) : AdMob / Appodeal d'abord, Afrolook Ads en repli
+        if (_showMidrollAd && !_isUserPremium())
+          if (_midrollNetwork)
+            MidrollNetworkAdCard(onClose: _closeMidrollOverlay, onFailed: _onMidrollNetworkFailed)
+          else
+            MidrollAdCard(
+              key: ValueKey(_midrollAdData.hashCode),
+              adData: _midrollAdData,
+              videoController: _midrollVideoController,
+              videoInitialized: _midrollVideoInitialized,
+              onClose: _closeMidrollOverlay,
+            ),
       ],
     );
     if (_isWide) {

@@ -131,37 +131,37 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     ]);
   }
 
-  /// Classement des meilleurs partageurs des 30 derniers jours : ce qu'ils ont gagné et le nombre de visites, pour montrer que ça paie vraiment. Le pseudo peut être masqué.
+  /// Classement des meilleurs partageurs (toute la durée, il continue) : ce qu'ils ont gagné et le nombre de visites, pour montrer que ça paie vraiment. Le pseudo peut être masqué.
   Widget _leaderboard(AppColors c, ShareLeaderboard b) {
-    final top = b.top.take(5).toList();
+    final top = b.top.take(3).toList();
     final me = b.me;
     Widget row(ShareRankEntry e) {
       final first = e.rank == 1;
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 22,
+            height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: first ? c.accent : c.surfaceVariant, shape: BoxShape.circle),
-            child: Text('${e.rank}', style: TextStyle(color: first ? c.onAccent : c.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w900)),
+            child: Text('${e.rank}', style: TextStyle(color: first ? c.onAccent : c.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w900)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           CircleAvatar(
-            radius: 15,
+            radius: 12,
             backgroundColor: c.surfaceVariant,
             backgroundImage: e.avatar.startsWith('https://') ? CachedNetworkImageProvider(e.avatar) : null,
-            child: e.avatar.startsWith('https://') ? null : Icon(Icons.person_rounded, size: 17, color: c.textSecondary),
+            child: e.avatar.startsWith('https://') ? null : Icon(Icons.person_rounded, size: 14, color: c.textSecondary),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(e.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textPrimary, fontSize: 14, fontWeight: FontWeight.w800)),
               Text(context.tr('{n} visites valides', {'n': _n(e.visits)}), style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
             ]),
           ),
-          Text('${_n(e.fcfa.round())} F', style: TextStyle(color: c.primary, fontSize: 15, fontWeight: FontWeight.w900)),
+          Text('${_n(e.fcfa.round())} F', style: TextStyle(color: c.primary, fontSize: 13.5, fontWeight: FontWeight.w900)),
         ]),
       );
     }
@@ -169,8 +169,8 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     return _card(c, [
       _title(c, Icons.emoji_events_rounded, context.tr('Meilleurs partageurs')),
       const SizedBox(height: 2),
-      Text(context.tr('Ce qu\'ils ont gagné récemment en partageant des annonces.'), style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.35)),
-      const SizedBox(height: 6),
+      Text(context.tr('Ce qu\'ils ont gagné en partageant des annonces.'), style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.3)),
+      const SizedBox(height: 2),
       for (final e in top) row(e),
       if (me != null) ...[
         Divider(color: c.border, height: 18),
