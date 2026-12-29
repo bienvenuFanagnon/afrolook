@@ -46,8 +46,9 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
 
   CurrencyService get _cur => CurrencyService.instance;
 
-  /// Minimum en FCFA : 5 000 FCFA en Mobile Money, l'équivalent de 100 $ sinon.
-  double get _minFcfa => _manual ? _cur.toFcfa(100, 'USD') : _minRetrait;
+  /// Minimum en FCFA : 5 000 FCFA en Mobile Money, 100 000 FCFA en virement, l'équivalent de 100 $ pour carte et PayPal.
+  /// Virement bancaire : 100 000 F (décision du propriétaire, 29/12/2026) ; carte et PayPal : l'équivalent de 100 $.
+  double get _minFcfa => _manual ? (_manualMethod == 'bank' ? 100000 : _cur.toFcfa(100, 'USD')) : _minRetrait;
 
   /// Montant saisi (dans la devise de l'utilisateur) converti en FCFA.
   double? get _montantFcfa {

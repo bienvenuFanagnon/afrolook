@@ -21,7 +21,7 @@ const T = {
     tr: [
       ['Audience mesurée par nous', 'Chaque partageur a un lien personnel suivi. Nous comptons les vraies ouvertures de ton annonce : l\'audience payée est celle qui est effectivement touchée, jamais une simple déclaration.'],
       ['Ton budget est un plafond', 'La campagne se ferme dès que l\'audience choisie est atteinte. Elle ne dépasse jamais ton budget et tu vois l\'audience touchée avancer en direct.'],
-      ['Un clic = une personne', 'Doublons, auto-clics et robots sont écartés : seules les visites valides sont comptées vers ton site, ton application ou ta page.'],
+      ['Une visite = une personne', 'Doublons, auto-visites et robots sont écartés : seules les visites valides sont comptées vers ton site, ton application ou ta page.'],
       ['Système anti-fraude', 'Des contrôles automatiques surveillent chaque lien. Les comportements suspects bloquent le compte, les gains frauduleux sont retenus puis repris, et les fraudes ne sont jamais comptées pour toi.'],
       ['Partageurs validés', 'Chaque partageur présente son audience et notre équipe la valide avant sa première mission. Ton annonce est aussi relue avant d\'être proposée.'],
       ['Paiement sécurisé, remboursement si refus', 'Tu recharges ton solde annonceur par Mobile Money, ou par carte bancaire depuis l’application. Si notre équipe refuse ton annonce, le montant retourne sur ton solde. Une fois l’annonce validée, il n’y a plus de remboursement : tu l’arrêtes et la relances quand tu veux.'],
@@ -50,7 +50,7 @@ const T = {
     tr: [
       ['Audience measured by us', 'Each sharer has a personal tracked link. We count the real openings of your ad: the audience you pay for is the audience actually reached, never a mere declaration.'],
       ['Your budget is a ceiling', 'The campaign closes as soon as the audience you chose is reached. It never exceeds your budget and you watch the audience reached grow live.'],
-      ['One click = one person', 'Duplicates, self-clicks and bots are discarded: only valid visits to your website, app or page are counted.'],
+      ['One visit = one person', 'Duplicates, self-visits and bots are discarded: only valid visits to your website, app or page are counted.'],
       ['Anti-fraud system', 'Automatic checks watch every link. Suspicious behavior blocks the account, fraudulent earnings are held then taken back, and frauds are never counted for you.'],
       ['Approved sharers', 'Each sharer describes their audience and our team approves it before their first mission. Your ad is also reviewed before it is offered.'],
       ['Secure payment, refund if refused', 'You top up your advertiser balance by Mobile Money or bank card. If our team refuses your ad, the amount goes back to your balance. Once your ad is approved there is no refund: you can stop and restart it whenever you like.'],

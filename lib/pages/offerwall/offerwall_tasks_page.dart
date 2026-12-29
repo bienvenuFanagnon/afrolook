@@ -259,7 +259,7 @@ class _OfferwallTasksPageState extends State<OfferwallTasksPage> {
             Text(context.tr('Comment ça marche ?'), style: TextStyle(color: c.textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
             block(Icons.campaign_rounded, context.tr('Les missions (Partage et gagne)'),
-                context.tr("Tu partages des annonces sur WhatsApp, Telegram, Facebook ou TikTok avec ton lien personnel. Chaque clic valide te rapporte des pièces. Elles restent « en attente » {h} h, puis elles sont ajoutées à ton solde.", {'h': _shareHome.holdHours})),
+                context.tr("Tu partages des annonces sur WhatsApp, Telegram, Facebook ou TikTok avec ton lien personnel. Chaque visite valide te rapporte des pièces. Elles restent « en attente » {h} h, puis elles sont ajoutées à ton solde.", {'h': _shareHome.holdHours})),
             block(Icons.task_alt_rounded, context.tr('Les tâches de nos partenaires'),
                 context.tr("Jeux, sondages et applications : tu choisis une tâche, tu la fais en suivant ses consignes (traduites dans ta langue quand c'est possible). Tes pièces sont « en attente » {n} jours : nos partenaires vérifient ton travail et peuvent annuler une tâche en cas de fraude.", {'n': holdDays})),
             block(Icons.savings_rounded, context.tr('Convertir en argent'),
@@ -304,7 +304,7 @@ class _OfferwallTasksPageState extends State<OfferwallTasksPage> {
         );
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        tile(Icons.campaign_rounded, context.tr('Voir les missions'), '${context.tr('Partage et gagne : {f} F par clic valide', {'f': _n.format(_shareHome.perClickFcfa)})} (≈ ${Money.usd(_shareHome.perClickFcfa)})', _opening ? null : _openShare, busy: _opening),
+        tile(Icons.campaign_rounded, context.tr('Voir les missions'), '${context.tr('Partage et gagne : {f} F par visite valide', {'f': _n.format(_shareHome.perClickFcfa)})} (≈ ${Money.usd(_shareHome.perClickFcfa)})', _opening ? null : _openShare, busy: _opening),
         const SizedBox(width: 12),
         tile(Icons.task_alt_rounded, context.tr('Voir les tâches'), context.tr('Jeux, sondages et applications'), _openingTasks ? null : () async {
           setState(() => _openingTasks = true);   // retour visuel immédiat : la liste peut mettre un instant à s'ouvrir

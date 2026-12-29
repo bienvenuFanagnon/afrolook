@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../ads/ad_slot.dart';
 import '../../ads/task_ads.dart';
@@ -32,6 +33,7 @@ class ShareEarnPage extends StatefulWidget {
 
 class _ShareEarnPageState extends State<ShareEarnPage> {
   ShareHome? _home;
+  ShareLeaderboard? _board;   // classement des meilleurs partageurs (null tant qu'il n'est pas chargé ou si le serveur ne le fournit pas)
   String? _error;
   bool _loading = true;
   String? _busyMission;
@@ -58,6 +60,8 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       final h = await ShareService.load();
       if (!mounted) return;
       setState(() { _home = h; _loading = false; });
+      // le classement ne bloque jamais la page : il arrive après, et reste absent si le serveur ne le fournit pas
+      ShareService.leaderboard().then((b) { if (mounted) setState(() => _board = b); }, onError: (_) {});
     } catch (_) {
       if (!mounted) return;
       setState(() { _error = context.tr('Impossible de charger les missions pour le moment. Réessaie plus tard.'); _loading = false; });
@@ -107,6 +111,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       CenteredContent(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (h.sharersMoreThan > 0) ...[_community(c, h), const SizedBox(height: 8)],
+          if (_board != null && _board!.top.length >= 3) ...[_leaderboard(c, _board!), const SizedBox(height: 8)],
           _profileCard(c, h),
           const SizedBox(height: 8),
           _infoTile(c, h),
@@ -116,11 +121,136 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
             const SizedBox(height: 14),
             _missions(c, h),
           ],
+          const SizedBox(height: 14),
+          _tips(c),
+          const SizedBox(height: 8),
+          _becomeAdvertiser(c),
           _ad(AdSlotKind.detail),
         ]),
       ),
     ]);
   }
+
+  /// Classement des meilleurs partageurs des 30 derniers jours : ce qu'ils ont gagné et le nombre de visites, pour montrer que ça paie vraiment. Le pseudo peut être masqué.
+  Widget _leaderboard(AppColors c, ShareLeaderboard b) {
+    final top = b.top.take(5).toList();
+    final me = b.me;
+    Widget row(ShareRankEntry e) {
+      final first = e.rank == 1;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: first ? c.accent : c.surfaceVariant, shape: BoxShape.circle),
+            child: Text('${e.rank}', style: TextStyle(color: first ? c.onAccent : c.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w900)),
+          ),
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 15,
+            backgroundColor: c.surfaceVariant,
+            backgroundImage: e.avatar.startsWith('https://') ? CachedNetworkImageProvider(e.avatar) : null,
+            child: e.avatar.startsWith('https://') ? null : Icon(Icons.person_rounded, size: 17, color: c.textSecondary),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textPrimary, fontSize: 14, fontWeight: FontWeight.w800)),
+              Text(context.tr('{n} visites valides', {'n': _n(e.visits)}), style: TextStyle(color: c.textSecondary, fontSize: 11.5)),
+            ]),
+          ),
+          Text('${_n(e.fcfa.round())} F', style: TextStyle(color: c.primary, fontSize: 15, fontWeight: FontWeight.w900)),
+        ]),
+      );
+    }
+
+    return _card(c, [
+      _title(c, Icons.emoji_events_rounded, context.tr('Meilleurs partageurs')),
+      const SizedBox(height: 2),
+      Text(context.tr('Ce qu\'ils ont gagné ces {d} derniers jours en partageant des annonces.', {'d': '${b.days}'}), style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.35)),
+      const SizedBox(height: 6),
+      for (final e in top) row(e),
+      if (me != null) ...[
+        Divider(color: c.border, height: 18),
+        Row(children: [
+          Icon(Icons.person_pin_circle_rounded, color: c.primary, size: 22),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              b.myRank != null
+                  ? context.tr('Toi : {r}e place, {f} F, {n} visites', {'r': '${b.myRank}', 'f': _n(b.myFcfa.round()), 'n': _n(b.myVisits)})
+                  : context.tr('Toi : {f} F, {n} visites', {'f': _n(b.myFcfa.round()), 'n': _n(b.myVisits)}),
+              style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ]),
+        SwitchListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          activeColor: c.primary,
+          title: Text(context.tr('Masquer mon pseudo dans le classement'), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
+          value: b.hidden,
+          onChanged: (v) async {
+            try {
+              final hidden = await ShareService.setRankingHidden(v);
+              final fresh = await ShareService.leaderboard();
+              if (mounted) setState(() => _board = fresh);
+              if (mounted && hidden != v) setState(() {});
+            } catch (_) {
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Impossible pour le moment. Réessaie plus tard.'))));
+            }
+          },
+        ),
+      ],
+    ]);
+  }
+
+  /// Idées concrètes pour gagner plus : où partager et comment demander le soutien de ses abonnés.
+  Widget _tips(AppColors c) {
+    Widget tip(IconData icon, String title, String text) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, color: c.primary, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: TextStyle(color: c.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(text, style: TextStyle(color: c.textSecondary, fontSize: 12.5, height: 1.4)),
+              ]),
+            ),
+          ]),
+        );
+    return _card(c, [
+      _title(c, Icons.lightbulb_rounded, context.tr('Comment gagner plus')),
+      tip(Icons.groups_rounded, context.tr('Un groupe ou une chaîne'), context.tr('Crée un groupe ou une chaîne WhatsApp ou Telegram et partages-y chaque jour les annonces. Plus il y a de monde, plus il y a de visites.')),
+      tip(Icons.link_rounded, context.tr('Ton lien dans ta bio'), context.tr('Mets ton lien dans la bio de ton compte TikTok, Instagram ou Facebook : chaque visite te rapporte.')),
+      tip(Icons.favorite_rounded, context.tr('Demande le soutien de tes abonnés'), context.tr('Dis à tes abonnés : « visitez l\'annonce de ma bio pour me soutenir ». Ça ne leur coûte rien et tu es payé pour chaque visite.')),
+      tip(Icons.event_repeat_rounded, context.tr('Une annonce différente chaque jour'), context.tr('Change d\'annonce chaque jour : les gens reviennent voir et tes visites s\'ajoutent.')),
+    ]);
+  }
+
+  /// Invite à devenir annonceur : ouvre la page Afrolook Ads du site, dans la langue de l'application (français, sinon anglais).
+  Widget _becomeAdvertiser(AppColors c) => _card(c, [
+        _title(c, Icons.campaign_rounded, context.tr('Tu as une activité à faire connaître ?')),
+        const SizedBox(height: 4),
+        Text(context.tr('Fais diffuser ton annonce (image ou vidéo) par nos partageurs. Tu ne paies que les visites validées.'), style: TextStyle(color: c.textSecondary, fontSize: 13, height: 1.4)),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: c.primary, foregroundColor: c.onPrimary, padding: const EdgeInsets.symmetric(vertical: 12)),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: Text(context.tr('Devenir annonceur')),
+            onPressed: () {
+              final fr = Localizations.localeOf(context).languageCode == 'fr';
+              launchUrl(Uri.parse(fr ? 'https://afrolookmedia.com/ads/' : 'https://afrolookmedia.com/en/ads/'), mode: LaunchMode.externalApplication);
+            },
+          ),
+        ),
+      ]);
 
   /// Combien de personnes partagent déjà sur Afrolook (palier rond, toujours inférieur au vrai nombre).
   Widget _community(AppColors c, ShareHome h) => Container(
@@ -150,7 +280,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(context.tr('Comment ça marche ?'), style: TextStyle(color: c.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                  Text(h.sponsorPct > 0 ? context.tr('{f} F par clic valide · parrainage +{p} %', {'f': _n(h.perClickFcfa), 'p': h.sponsorPct}) : context.tr('{f} F par clic valide', {'f': _n(h.perClickFcfa)}), style: TextStyle(color: c.textSecondary, fontSize: 12)),
+                  Text(h.sponsorPct > 0 ? context.tr('{f} F par visite valide · parrainage +{p} %', {'f': _n(h.perClickFcfa), 'p': h.sponsorPct}) : context.tr('{f} F par visite valide', {'f': _n(h.perClickFcfa)}), style: TextStyle(color: c.textSecondary, fontSize: 12)),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, color: c.textSecondary),
@@ -222,10 +352,10 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
   String _fraudReason(BuildContext context, Map<String, dynamic> r) {
     final n = _n((r['n'] as num?) ?? 0);
     return switch ('${r['code']}') {
-      'self' => context.tr('{n} clics faits sur tes propres liens (depuis ta connexion).', {'n': n}),
-      'dup' => context.tr('{n} clics en doublon : la même personne a cliqué plusieurs fois.', {'n': n}),
-      'invalid_ratio' => context.tr('{p} % de tes clics ont été refusés ({n} sur {t}).', {'p': '${r['pct'] ?? 0}', 'n': n, 't': '${r['total'] ?? 0}'}),
-      'too_fast' => context.tr('{n} clics venant de navigateurs automatiques, sans vraie visite.', {'n': n}),
+      'self' => context.tr('{n} visites faites sur tes propres liens (depuis ta connexion).', {'n': n}),
+      'dup' => context.tr('{n} visites en doublon : la même personne est venue plusieurs fois.', {'n': n}),
+      'invalid_ratio' => context.tr('{p} % de tes visites ont été refusées ({n} sur {t}).', {'p': '${r['pct'] ?? 0}', 'n': n, 't': '${r['total'] ?? 0}'}),
+      'too_fast' => context.tr('{n} visites venant de navigateurs automatiques, sans vraie personne.', {'n': n}),
       _ => context.tr('Comportement inhabituel sur tes liens.'),
     };
   }
@@ -247,20 +377,20 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
     return _card(c, [
       _title(c, Icons.savings_rounded, context.tr('Combien tu peux gagner')),
       const SizedBox(height: 10),
-      Text(context.tr('{f} F par clic valide', {'f': _n(h.perClickFcfa)}), style: TextStyle(color: c.primary, fontSize: 24, fontWeight: FontWeight.w900)),
+      Text(context.tr('{f} F par visite valide', {'f': _n(h.perClickFcfa)}), style: TextStyle(color: c.primary, fontSize: 24, fontWeight: FontWeight.w900)),
       Text(context.tr('soit {c} pièces pour chaque personne qui clique, converties en argent réel (FCFA)', {'c': _n(per)}), style: TextStyle(color: c.textSecondary, fontSize: 12.5)),
       const SizedBox(height: 10),
-      row(context.tr('10 clics'), context.tr('{f} F', {'f': _n(h.perClickFcfa * 10)})),
-      row(context.tr('50 clics'), context.tr('{f} F', {'f': _n(h.perClickFcfa * (cap > 0 && cap < 50 ? cap : 50))})),
-      if (cap > 0) row(context.tr('Maximum par jour ({n} clics)', {'n': cap}), context.tr('{f} F', {'f': _n(h.perClickFcfa * cap)})),
+      row(context.tr('10 visites'), context.tr('{f} F', {'f': _n(h.perClickFcfa * 10)})),
+      row(context.tr('50 visites'), context.tr('{f} F', {'f': _n(h.perClickFcfa * (cap > 0 && cap < 50 ? cap : 50))})),
+      if (cap > 0) row(context.tr('Maximum par jour ({n} visites)', {'n': cap}), context.tr('{f} F', {'f': _n(h.perClickFcfa * cap)})),
       const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(color: c.surfaceVariant, borderRadius: BorderRadius.circular(12)),
         child: Text(
           h.retained > 0
-              ? context.tr('Avec ton audience validée ({a} personnes), tu peux espérer environ {n} clics par annonce partagée, soit environ {f} F. C\'est une estimation, sans garantie.', {'a': _n(h.retained), 'n': estClicks, 'f': _n(h.perClickFcfa * estClicks)})
-              : context.tr('Exemple : avec 500 personnes qui voient tes statuts et tes groupes, on peut espérer environ {n} clics par annonce, soit environ {f} F. C\'est une estimation, sans garantie.', {'n': estClicks, 'f': _n(h.perClickFcfa * estClicks)}),
+              ? context.tr('Avec ton audience validée ({a} personnes), tu peux espérer environ {n} visites par annonce partagée, soit environ {f} F. C\'est une estimation, sans garantie.', {'a': _n(h.retained), 'n': estClicks, 'f': _n(h.perClickFcfa * estClicks)})
+              : context.tr('Exemple : avec 500 personnes qui voient tes statuts et tes groupes, on peut espérer environ {n} visites par annonce, soit environ {f} F. C\'est une estimation, sans garantie.', {'n': estClicks, 'f': _n(h.perClickFcfa * estClicks)}),
           style: TextStyle(color: c.textPrimary, fontSize: 12.5, height: 1.4),
         ),
       ),
@@ -268,7 +398,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       Text(
         _holdText(h).isEmpty
             ? context.tr("Plus ton audience est grande et active, plus tu gagnes. Tes pièces passent d'abord « en attente » (contrôle anti-fraude), puis en « pièces gagnées » : tu peux alors les convertir en argent réel. 25 pièces = 10 F.")
-            : context.tr("Plus ton audience est grande et active, plus tu gagnes. Chaque clic valide rapporte des pièces « en attente » pendant {d} (contrôle anti-fraude), puis elles passent en « pièces gagnées » : tu peux alors les convertir en argent réel. 25 pièces = 10 F.", {'d': _holdText(h)}),
+            : context.tr("Plus ton audience est grande et active, plus tu gagnes. Chaque visite valide rapporte des pièces « en attente » pendant {d} (contrôle anti-fraude), puis elles passent en « pièces gagnées » : tu peux alors les convertir en argent réel. 25 pièces = 10 F.", {'d': _holdText(h)}),
         style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.4),
       ),
     ]);
@@ -301,7 +431,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
       _title(c, Icons.rule_rounded, context.tr('La consigne, la même partout')),
       const SizedBox(height: 6),
       item(Icons.campaign_rounded, context.tr('Diffuse l\'annonce où tu veux : WhatsApp, Telegram, Facebook, TikTok… avec ton lien personnel.')),
-      item(Icons.ads_click_rounded, context.tr('Seuls les clics valides sont payés : une vraie personne qui clique, une seule fois. Pas de doublon.')),
+      item(Icons.ads_click_rounded, context.tr('Seules les visites valides sont payées : une vraie personne qui visite l\'annonce, une seule fois. Pas de doublon.')),
       item(Icons.block_rounded, context.tr('Ne clique pas toi-même et ne fais pas cliquer en boucle : chaque fraude est détectée et n\'est pas comptée.')),
       item(Icons.undo_rounded, context.tr('Un gain peut être retiré si nos contrôles détectent une fraude venant de ton compte.')),
       item(Icons.pan_tool_alt_rounded, context.tr('Publie toi-même, sans spam : jamais d\'envoi en masse à des personnes qui ne t\'ont rien demandé.')),
@@ -409,14 +539,14 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
         const SizedBox(height: 8),
         Row(children: [
           stat(_n(n('opens')), context.tr('personnes ont ouvert')),
-          stat(_n(n('valid')), context.tr('clics valides')),
+          stat(_n(n('valid')), context.tr('visites valides')),
           // portée ESTIMÉE par le serveur (ouvertures ÷ taux de clic), en fourchette : rien à déclarer
           n('views') > 0
               ? stat('≈ ${_n(n('views_low'))}–${_n(n('views_high'))}', context.tr('personnes touchées (estimation)'))
               : stat(n('min_people') > 0 ? '≥ ${_n(n('min_people'))}' : '0', n('min_people') > 0 ? context.tr('personnes touchées (au moins)') : context.tr('personnes touchées (estimation)')),
         ]),
         const SizedBox(height: 6),
-        Text(context.tr("La portée est estimée à partir des personnes qui ouvrent ton lien. Rien à déclarer : tes gains dépendent seulement des clics valides."), style: TextStyle(color: c.textSecondary, fontSize: 11, height: 1.35)),
+        Text(context.tr("La portée est estimée à partir des personnes qui ouvrent ton lien. Rien à déclarer : tes gains dépendent seulement des visites valides."), style: TextStyle(color: c.textSecondary, fontSize: 11, height: 1.35)),
       ]),
     );
   }
@@ -441,7 +571,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
             Text(m.title, style: TextStyle(color: c.textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
             if (m.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(m.text, style: TextStyle(color: c.textPrimary, fontSize: 14, height: 1.4))),
             const SizedBox(height: 12),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(99)), child: Text(context.tr('+{f} F par clic', {'f': _n(m.fcfaPerClick)}), style: TextStyle(color: c.primary, fontWeight: FontWeight.w800, fontSize: 13))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(99)), child: Text(context.tr('+{f} F par visite', {'f': _n(m.fcfaPerClick)}), style: TextStyle(color: c.primary, fontWeight: FontWeight.w800, fontSize: 13))),
             if (m.totalSharers != null) Padding(padding: const EdgeInsets.only(top: 10), child: _totals(c, m, size: 13)),
             if (m.results != null) _results(c, m),
             _ad(AdSlotKind.detail),
@@ -490,12 +620,12 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
                   Text(m.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textPrimary, fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
                   const SizedBox(height: 5),
                   Row(children: [
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(99)), child: Text(context.tr('+{f} F par clic', {'f': _n(m.fcfaPerClick)}), style: TextStyle(color: c.primary, fontWeight: FontWeight.w800, fontSize: 11.5))),
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: c.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(99)), child: Text(context.tr('+{f} F par visite', {'f': _n(m.fcfaPerClick)}), style: TextStyle(color: c.primary, fontWeight: FontWeight.w800, fontSize: 11.5))),
                     if (r != null) ...[
                       const SizedBox(width: 8),
                       Icon(published ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 14, color: published ? c.primary : c.textSecondary),
                       const SizedBox(width: 3),
-                      Flexible(child: Text(context.tr('{n} clics valides', {'n': _n(valid)}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 11.5))),
+                      Flexible(child: Text(context.tr('{n} visites valides', {'n': _n(valid)}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 11.5))),
                     ],
                   ]),
                   if (m.totalSharers != null) Padding(padding: const EdgeInsets.only(top: 5), child: _totals(c, m)),
@@ -571,7 +701,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(context.tr('Mes gains de partage'), style: TextStyle(color: c.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w800)),
                   Text(
-                    context.tr('{a} clics valides · {b} pièces gagnées · {p} en attente', {'a': _n(h.validClicks), 'b': _n(h.paidCoins), 'p': _n(pendingCoins)}),
+                    context.tr('{a} visites valides · {b} pièces gagnées · {p} en attente', {'a': _n(h.validClicks), 'b': _n(h.paidCoins), 'p': _n(pendingCoins)}),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: c.textSecondary, fontSize: 12),
                   ),
@@ -588,7 +718,7 @@ class _ShareEarnPageState extends State<ShareEarnPage> {
             Divider(height: 1, color: c.divider),
             const SizedBox(height: 10),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              cell(_n(h.validClicks), context.tr('clics valides')),
+              cell(_n(h.validClicks), context.tr('visites valides')),
               cell('${_n(pendingCoins)} · ≈ ${_n(h.pendingFcfa)} F', context.tr('en attente')),
               cell('${_n(h.paidCoins)} · ≈ ${_n(h.paidCoins / 2.5)} F', context.tr('pièces gagnées')),
             ]),
@@ -828,7 +958,7 @@ class _ProfileFormState extends State<_ProfileForm> {
         _field(c, context.tr('Présente ton audience (qui sont-ils, que partages-tu ?)'), _about, lines: 3, max: 400),
         CheckboxListTile(
           value: _accept, onChanged: (v) => setState(() => _accept = v == true), contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading,
-          title: Text(context.tr('J\'ai lu et j\'accepte les règles : seuls les clics valides sont payés, pas de doublon, les fraudes ne sont pas comptées et un gain peut être retiré.'), style: TextStyle(color: c.textPrimary, fontSize: 13)),
+          title: Text(context.tr('J\'ai lu et j\'accepte les règles : seules les visites valides sont payées, pas de doublon, les fraudes ne sont pas comptées et un gain peut être retiré.'), style: TextStyle(color: c.textPrimary, fontSize: 13)),
         ),
         if (_err != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_err!, style: TextStyle(color: c.danger, fontWeight: FontWeight.w700))),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy || !_accept ? null : _send, child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.tr('Envoyer mon profil')))),

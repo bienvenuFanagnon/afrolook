@@ -57,7 +57,7 @@ const HOME = {
     p: `Des partageurs validés publient ton annonce sur leurs statuts, groupes et canaux. Tu choisis l'audience, tu simules ton budget, et seules les visites valides sont comptées, avec un système anti-fraude. Ton annonce peut aussi être diffusée sur <b>Afrolook</b>, <b>SlashAtlas</b>, <b>Pronoflash</b> et <b>Épargne+</b> (<b><span data-aud>${AUDIENCE}</span> de personnes</b>), avec le budget de ton choix.`,
     pub: ['Tu as un site ou une application ?', 'Affiche les annonces Afrolook Ads chez toi : audience mesurée et comparée à ta déclaration, catégories d\'annonces choisies par toi, et 65 % du budget des annonces de l\'offre Réseau pour toi.', 'Devenir diffuseur', 'Documentation d\'intégration'],
     sh: ['Simule ton audience en 10 secondes', 'Entre ton budget : tu vois combien de personnes tu touches et combien de visites attendre sur ton lien.', 'Ouvrir le simulateur'],
-    cta: 'Lancer une campagne', ghost: 'Annonce gratuite', s1: ['d\'audience', 'sur nos 4 plateformes'], s2: ['pour 1 000 personnes', 'partage au clic, seules les visites valides sont comptées'], bar: 'Fais partager ton annonce sur WhatsApp, Telegram, Facebook', barBtn: 'Annoncer',
+    cta: 'Lancer une campagne', ghost: 'Annonce gratuite', s1: ['d\'audience', 'sur nos 4 plateformes'], s2: ['pour 1 000 personnes', 'partage à la visite, seules les visites valides sont comptées'], bar: 'Fais partager ton annonce sur WhatsApp, Telegram, Facebook', barBtn: 'Annoncer',
   },
   en: {
     kick: 'Afrolook Ads · WhatsApp campaign', h: 'Get your ad shared on <em>WhatsApp, Telegram, Facebook…</em> across Africa.',
@@ -108,15 +108,15 @@ export const SPACE_META = { title: 'Mon espace annonceur | Afrolook Ads', desc: 
 const FAQ = [
   ['Comment est calculée l\'audience de ma campagne ?', 'Tu choisis le nombre de personnes à atteindre et tu paies cette audience (tarif affiché dans le simulateur). Elle est mesurée par de vraies ouvertures de ton lien suivi, partageur par partageur. La campagne se ferme dès que l\'audience choisie est atteinte, sans jamais dépasser ton budget.'],
   ['Combien de visites vais-je recevoir sur mon site ou mon application ?', 'Le simulateur donne une estimation à partir du taux de visite moyen constaté (environ 2 % de l\'audience, variable selon ton annonce). Nous ne promettons pas un nombre exact de visites : nous comptons et te montrons, en direct, les visites valides réellement reçues.'],
-  ['Comment es-tu protégé contre la fraude ?', 'Chaque partageur a un lien personnel suivi. Doublons, auto-clics et robots sont écartés, les comportements suspects sont détectés et bloqués, les gains frauduleux sont retenus puis repris, et les fraudes ne sont jamais comptées pour toi. Les partageurs et les annonces sont validés par notre équipe.'],
+  ['Comment es-tu protégé contre la fraude ?', 'Chaque partageur a un lien personnel suivi. Doublons, auto-visites et robots sont écartés, les comportements suspects sont détectés et bloqués, les gains frauduleux sont retenus puis repris, et les fraudes ne sont jamais comptées pour toi. Les partageurs et les annonces sont validés par notre équipe.'],
   ['Comment je paie ma campagne ?', 'Avec ton solde annonceur, que tu recharges librement en FCFA par Mobile Money, ou par carte bancaire depuis l\'application (Google Play ou App Store). Une fois ton annonce validée, il n\'y a plus de remboursement : tu peux l\'arrêter et la relancer à tout moment. Si elle est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
-  ['Y a-t-il une annonce gratuite ?', 'Non : toutes les annonces sont payantes. Tu choisis ton budget (dans Afrolook ou chez nos partenaires) ou l\'audience à atteindre (partage au clic), payé depuis ton solde annonceur. Si ton annonce est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
-  ['Qu\'est-ce que la Campagne Partage ?', 'Des personnes validées par notre équipe publient ton annonce sur leur statut WhatsApp, leurs groupes, Telegram, Facebook ou TikTok. Tu choisis le nombre de personnes à atteindre et tu paies cette audience. Seuls les clics valides sont comptés : un clic par personne, sans doublon ni robot, et les fraudes sont écartées. Tu suis tes résultats dans ton espace annonceur.'],
+  ['Y a-t-il une annonce gratuite ?', 'Non : toutes les annonces sont payantes. Tu choisis ton budget (dans Afrolook ou chez nos partenaires) ou l\'audience à atteindre (partage à la visite), payé depuis ton solde annonceur. Si ton annonce est refusée, annulée avant validation ou arrêtée par notre équipe, le budget non dépensé retourne sur ton solde.'],
+  ['Qu\'est-ce que la Campagne Partage ?', 'Des personnes validées par notre équipe publient ton annonce sur leur statut WhatsApp, leurs groupes, Telegram, Facebook ou TikTok. Tu choisis le nombre de personnes à atteindre et tu paies cette audience. Seules les visites valides sont comptées : une visite par personne, sans doublon ni robot, et les fraudes sont écartées. Tu suis tes résultats dans ton espace annonceur.'],
   ['Faut-il créer un compte Afrolook Ads ?', 'Non. Ton compte Google suffit : pas de mot de passe de plus.'],
   ['Quelles annonces sont acceptées ?', 'Les entreprises, startups, sites web, applications, projets, événements et affiches. Chaque annonce est relue par notre équipe : les contenus trompeurs, illégaux ou choquants sont refusés.'],
-  ['Où mon annonce est-elle diffusée ?', 'Selon les options que tu choisis : dans Afrolook, chez nos sites et applications partenaires, ou par le partage au clic, dès qu\'elle est validée.'],
+  ['Où mon annonce est-elle diffusée ?', 'Selon les options que tu choisis : dans Afrolook, chez nos sites et applications partenaires, ou par le partage à la visite, dès qu\'elle est validée.'],
   ['Pendant combien de temps mon annonce reste-t-elle en ligne ?', 'Il n\'y a pas de durée à choisir : ton annonce est diffusée jusqu\'à ce que son budget soit dépensé. Tu peux l\'arrêter et la relancer à tout moment, sauf si notre équipe la bloque.'],
-  ['Comment suivre mes résultats ?', 'Ton espace annonceur affiche les vues et les clics de chaque annonce, et tu reçois un e-mail à chaque palier de 100 vues.'],
+  ['Comment suivre mes résultats ?', 'Ton espace annonceur affiche les vues et les visites de chaque annonce, et tu reçois un e-mail à chaque palier de 100 vues.'],
 ];
 export const adsFaqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 
@@ -132,14 +132,14 @@ export const adsSubnavEn = (active) => {
 const FAQ_EN = [
   ['How is my campaign audience calculated?', 'You choose the number of people to reach and you pay for that audience (rate shown in the simulator). It is measured by real openings of your tracked link, sharer by sharer. The campaign closes as soon as the audience you chose is reached, never exceeding your budget.'],
   ['How many visits will I get on my website or app?', 'The simulator gives an estimate based on the observed average visit rate (about 2% of the audience, varying with your ad). We do not promise an exact number of visits: we count and show you, live, the valid visits actually received.'],
-  ['How are you protected against fraud?', 'Each sharer has a personal tracked link. Duplicates, self-clicks and bots are discarded, suspicious behavior is detected and blocked, fraudulent earnings are held then taken back, and frauds are never counted for you. Sharers and ads are approved by our team.'],
+  ['How are you protected against fraud?', 'Each sharer has a personal tracked link. Duplicates, self-visits and bots are discarded, suspicious behavior is detected and blocked, fraudulent earnings are held then taken back, and frauds are never counted for you. Sharers and ads are approved by our team.'],
   ['How do I pay for my campaign?', 'With your advertiser balance, which you top up freely in FCFA by Mobile Money or bank card. Once your ad is approved there is no refund: you can stop and restart it at any time. If it is refused, cancelled before approval or ended by our team, the unspent budget goes back to your balance.'],
-  ['Is there a free ad?', 'No: all ads are paid. You choose your budget (in Afrolook or with our partners) or the audience to reach (share per click), paid from your advertiser balance. If your ad is refused, cancelled before approval or ended by our team, the unspent budget goes back to your balance.'],
-  ['What is a Share campaign?', 'People approved by our team post your ad on their WhatsApp status, groups, Telegram, Facebook or TikTok. You choose how many people to reach and you pay for that audience. Only valid clicks are counted: one click per person, no duplicates or bots, and frauds are discarded. You follow the results in your advertiser space.'],
-  ['What are Afrolook jobs and tasks?', 'On Afrolook, registered people do simple paid tasks. One of them is sharing ads: each valid click on their personal link earns them money. Their profile and audience are approved by our team before their first mission.'],
+  ['Is there a free ad?', 'No: all ads are paid. You choose your budget (in Afrolook or with our partners) or the audience to reach (share per visit), paid from your advertiser balance. If your ad is refused, cancelled before approval or ended by our team, the unspent budget goes back to your balance.'],
+  ['What is a Share campaign?', 'People approved by our team post your ad on their WhatsApp status, groups, Telegram, Facebook or TikTok. You choose how many people to reach and you pay for that audience. Only valid visits are counted: one visit per person, no duplicates or bots, and frauds are discarded. You follow the results in your advertiser space.'],
+  ['What are Afrolook jobs and tasks?', 'On Afrolook, registered people do simple paid tasks. One of them is sharing ads: each valid visit on their personal link earns them money. Their profile and audience are approved by our team before their first mission.'],
   ['Do I need an Afrolook Ads account?', 'No. Your Google account is enough: no extra password.'],
   ['Which ads are accepted?', 'Businesses, startups, websites, apps, projects, events and posters. Every ad is reviewed by our team: misleading, illegal or shocking content is refused.'],
-  ['Where is my ad displayed?', 'According to the options you choose: in Afrolook, on our partner sites and apps, or through share per click, as soon as it is approved.'],
+  ['Where is my ad displayed?', 'According to the options you choose: in Afrolook, on our partner sites and apps, or through share per visit, as soon as it is approved.'],
   ['How long does my ad stay online?', 'There is no duration to choose: your ad runs until its budget is spent. You can stop and restart it at any time, unless our team blocks it.'],
 ];
 export const adsFaqLdEn = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ_EN.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -164,7 +164,7 @@ ${channelMocks('en', ico, phone('Your ad in the Afrolook feed'))}
 ${stepsSection('en')}
 ${trustSection('en', ico)}
 ${networkSection('en', ico)}
-<section class="adpubbar"><div class="wrap"><div><b>Do you own a website or an app?</b><span>Become a publisher: show ads on it, see your real audience over 60 days and choose the ad categories you accept. No site? Share ads through Afrolook jobs and get paid per valid click.</span></div><a class="btn btn-primary adsm" href="/ads/diffuseur/">Become a publisher</a><a class="adlinkbtn" href="/ads/diffuseur/documentation/">Integration guide</a></div></section>
+<section class="adpubbar"><div class="wrap"><div><b>Do you own a website or an app?</b><span>Become a publisher: show ads on it, see your real audience over 60 days and choose the ad categories you accept. No site? Share ads through Afrolook jobs and get paid per valid visit.</span></div><a class="btn btn-primary adsm" href="/ads/diffuseur/">Become a publisher</a><a class="adlinkbtn" href="/ads/diffuseur/documentation/">Integration guide</a></div></section>
 
 <section class="adstats"><div class="wrap"><div class="adst-row">
  ${stat(`<span data-aud>${AUDIENCE_EN}</span>`, 'people in the audience', 'across our platforms and our partners\' platforms')}
@@ -218,14 +218,14 @@ ${networkSection('en', ico)}
 export const KIT_META = { title: 'Kit de partage | Afrolook Ads', desc: 'Les liens, les messages et les affiches d\'Afrolook Ads à partager dans les groupes WhatsApp, Telegram et Facebook.' };
 const KIT_LINKS = [
   ['Annonceurs : annonces Afrolook Ads', 'https://afrolookmedia.com/ads/', '📢 Fais connaître ton entreprise sur Afrolook et chez nos partenaires : tu choisis ton budget, l\'annonce est validée par notre équipe puis diffusée, et tu suis tes vues en direct avec ton compte Google.'],
-  ['Annonceurs : Campagne Partage', 'https://afrolookmedia.com/ads/#partage', '💼 Tu as une activité ? Fais partager ton annonce sur WhatsApp, Telegram et Facebook par de vraies personnes : tu paies l\'audience que tu veux atteindre, seuls les clics valides sont comptés.'],
-  ['Partageurs : jobs et tâches Afrolook', 'https://afrolookmedia.com/gagner/#jobs', '💰 Gagne de l\'argent en partageant des annonces avec les jobs Afrolook : environ 5 F par clic valide. Crée ton profil, partage, et retire tes gains en argent réel.'],
+  ['Annonceurs : Campagne Partage', 'https://afrolookmedia.com/ads/#partage', '💼 Tu as une activité ? Fais partager ton annonce sur WhatsApp, Telegram et Facebook par de vraies personnes : tu paies l\'audience que tu veux atteindre, seules les visites valides sont comptés.'],
+  ['Partageurs : jobs et tâches Afrolook', 'https://afrolookmedia.com/gagner/#jobs', '💰 Gagne de l\'argent en partageant des annonces avec les jobs Afrolook : environ 5 F par visite valide. Crée ton profil, partage, et retire tes gains en argent réel.'],
   ['Diffuseurs : sites et applications', 'https://afrolookmedia.com/ads/diffuseur/', '🌐 Tu as un site ou une application ? Affiche les annonces Afrolook Ads chez toi, vois ton audience réelle et choisis les catégories d\'annonces que tu acceptes.'],
   ['English : Advertise', 'https://afrolookmedia.com/en/ads/', '📢 Advertise your business on Afrolook and with our partners, or have people share your ad on WhatsApp, Telegram and Facebook.'],
 ];
 const KIT_POSTERS = [
-  ['Affiche : Campagne Partage (annonceurs)', '/img/ads/affiche-annonceurs.png', 'affiche-afrolook-ads-campagne-partage.png', 'https://afrolookmedia.com/ads/#partage', '💼 Fais partager ton annonce par de vraies personnes sur WhatsApp, Telegram, Facebook et TikTok. Tu paies l\'audience, seuls les clics valides sont comptés.'],
-  ['Affiche : Jobs et tâches Afrolook (partageurs)', '/img/ads/affiche-jobs.png', 'affiche-afrolook-jobs.png', 'https://afrolookmedia.com/gagner/#jobs', '💰 Gagne de l\'argent en partageant des annonces : environ 5 F par clic valide, jusqu\'à 10 000 F par jour (montants indicatifs). Crée ton profil et commence.'],
+  ['Affiche : Campagne Partage (annonceurs)', '/img/ads/affiche-annonceurs.png', 'affiche-afrolook-ads-campagne-partage.png', 'https://afrolookmedia.com/ads/#partage', '💼 Fais partager ton annonce par de vraies personnes sur WhatsApp, Telegram, Facebook et TikTok. Tu paies l\'audience, seules les visites valides sont comptés.'],
+  ['Affiche : Jobs et tâches Afrolook (partageurs)', '/img/ads/affiche-jobs.png', 'affiche-afrolook-jobs.png', 'https://afrolookmedia.com/gagner/#jobs', '💰 Gagne de l\'argent en partageant des annonces : environ 5 F par visite valide, jusqu\'à 10 000 F par jour (montants indicatifs). Crée ton profil et commence.'],
 ];
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const shareRow = (url, msg) => `<div class="kit-act"><button class="btn btn-primary adsm" type="button" data-copy="${attr(url)}">Copier le lien</button><button class="btn btn-line adsm" type="button" data-copy="${attr(msg + '\n' + url)}">Copier le message</button><a class="btn btn-line adsm" target="_blank" rel="noopener" data-wa="${attr(msg + '\n' + url)}" href="#">WhatsApp</a><a class="btn btn-line adsm" target="_blank" rel="noopener" data-tg-url="${attr(url)}" data-tg-text="${attr(msg)}" href="#">Telegram</a><a class="btn btn-line adsm" target="_blank" rel="noopener" data-fb="${attr(url)}" href="#">Facebook</a></div>`;
@@ -307,7 +307,7 @@ ${networkSection('fr', ico)}
  <article class="ads"><i>1</i><h3>Connecte-toi avec Google</h3><p>Un seul clic, pas de mot de passe de plus. Tu renseignes ensuite ta marque et ton logo, une seule fois.</p></article>
  <article class="ads"><i>2</i><h3>Crée ton annonce</h3><p>Choisis le type d'annonce, ajoute ton image ou ta vidéo et ton texte, puis ta destination (lien ou numéro). Le bouton est choisi par le type.</p></article>
  <article class="ads"><i>3</i><h3>Notre équipe la valide</h3><p>Chaque annonce est relue avant d'être publiée, pour garder une audience de confiance. Tu reçois un e-mail dès qu'elle est validée.</p></article>
- <article class="ads"><i>4</i><h3>Elle est diffusée</h3><p>Gratuitement sur Afrolook, SlashAtlas, Pronoflash et Épargne+, ou avec les options payantes de ton choix. Tu suis tes vues et tes clics, et tu reçois un e-mail à chaque palier de 100 vues.</p></article>
+ <article class="ads"><i>4</i><h3>Elle est diffusée</h3><p>Gratuitement sur Afrolook, SlashAtlas, Pronoflash et Épargne+, ou avec les options payantes de ton choix. Tu suis tes vues et tes visites, et tu reçois un e-mail à chaque palier de 100 vues.</p></article>
 </div>
 <div class="cta" style="margin-top:34px"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Commencer maintenant, c'est gratuit</a></div></div></section>
 
@@ -316,18 +316,18 @@ ${networkSection('fr', ico)}
 <div class="adp3">
  <article class="adp"><div class="adp-top"><i class="adp-logo plus">1</i><div><h3>Gratuit sur nos plateformes</h3><small>Une seule annonce, 5 jours</small></div></div><p>Ton annonce est diffusée sur Afrolook, SlashAtlas, Pronoflash et Épargne+. Elle n'est pas renouvelable et devient payante dès que tu actives une option.</p><span class="adp-tag">Sans budget</span></article>
  <article class="adp"><div class="adp-top"><i class="adp-logo plus">2</i><div><h3>Dans Afrolook et chez les partenaires</h3><small>Au prix pour 1 000 vues</small></div></div><p>Tu fixes un budget par option : dans Afrolook, et chez les sites et applications partenaires (bannière, carte, vidéo, plein écran…). Chaque vue valide est comptée par nos serveurs, au prix de son format.</p><span class="adp-tag">Budget au choix</span></article>
- <article class="adp"><div class="adp-top"><i class="adp-logo plus">3</i><div><h3>Partage au clic</h3><small>500 F pour 1 000 personnes</small></div></div><p>Des personnes partagent ton annonce sur WhatsApp, Telegram et Facebook et gagnent à chaque clic valide. Le lien ouvre une page avec le bouton de ton annonce. Tu paies l'audience à atteindre.</p><span class="adp-tag">Audience à atteindre</span></article>
+ <article class="adp"><div class="adp-top"><i class="adp-logo plus">3</i><div><h3>Partage à la visite</h3><small>500 F pour 1 000 personnes</small></div></div><p>Des personnes partagent ton annonce sur WhatsApp, Telegram et Facebook et gagnent à chaque visite valide. Le lien ouvre une page avec le bouton de ton annonce. Tu paies l'audience à atteindre.</p><span class="adp-tag">Audience à atteindre</span></article>
 </div>
 <div class="tablewrap" style="margin-top:26px"><table class="doc-table"><thead><tr><th>Format</th><th>Prix pour 1 000 vues valides</th></tr></thead><tbody>
  <tr><td>Bannière</td><td>1 000 F</td></tr><tr><td>Bandeau collant</td><td>1 250 F</td></tr><tr><td>Carte native</td><td>1 500 F</td></tr><tr><td>Carrousel</td><td>1 800 F</td></tr><tr><td>Affiche</td><td>2 000 F</td></tr><tr><td>Vidéo dans le fil</td><td>2 500 F</td></tr><tr><td>Plein écran (interstitiel)</td><td>3 000 F</td></tr><tr><td>Récompensée (vidéo regardée en entier)</td><td>3 500 F</td></tr>
 </tbody></table></div>
-<p class="adnote">Les vues sont toujours <b>mesurées</b> par nos serveurs : une vue compte quand l'annonce est restée visible assez longtemps, jamais sur la seule parole du site qui l'affiche. Pour le partage, l'audience annoncée est une <b>estimation</b> à partir des clics valides ; jamais une audience garantie.</p></div></section>
+<p class="adnote">Les vues sont toujours <b>mesurées</b> par nos serveurs : une vue compte quand l'annonce est restée visible assez longtemps, jamais sur la seule parole du site qui l'affiche. Pour le partage, l'audience annoncée est une <b>estimation</b> à partir des visites valides ; jamais une audience garantie.</p></div></section>
 
 <section class="adsec soft" id="securite"><div class="wrap"><span class="kicker">Sécurité et confiance</span><h2 class="h2">Pas de fraude, pas de piège pour le visiteur.</h2>
 <div class="adt4">
  <article class="adt">${ico('shield', 30)}<h3>Destination vérifiée</h3><p>Lien en https obligatoire, pas de lien raccourci qui cache la vraie destination, pas de téléchargement direct. Une application mène à Google Play ou à l'App Store.</p></article>
  <article class="adt">${ico('eye', 30)}<h3>Revérifiée chaque jour</h3><p>Si le lien d'une annonce en ligne change et devient interdit, l'annonce est mise en pause tout de suite et notre équipe est prévenue.</p></article>
- <article class="adt">${ico('click', 30)}<h3>Vues et clics mesurés</h3><p>Jetons signés, plafonds par appareil, détection des robots : ce qui n'est pas valide n'est ni facturé, ni payé.</p></article>
+ <article class="adt">${ico('click', 30)}<h3>Vues et visites mesurés</h3><p>Jetons signés, plafonds par appareil, détection des robots : ce qui n'est pas valide n'est ni facturé, ni payé.</p></article>
  <article class="adt">${ico('check', 30)}<h3>Aucun faux chiffre</h3><p>Une annonce n'affiche jamais de faux j'aime, commentaires ou vues. Chaque visiteur peut la signaler en un geste.</p></article>
 </div></div></section>
 
@@ -341,8 +341,8 @@ ${formatsSection()}
 
 <section class="adsec soft"><div class="wrap adtwo">
  <div><span class="kicker">Ton espace annonceur</span><h2 class="h2">Suis tes annonces en direct.</h2>
- <p class="sub">Vues, clics, statut de validation, jours restants : tout se gère dans ton espace, avec ton compte Google.</p>
- <ul class="adlist"><li>${ico('check', 18)} Crée ou arrête une annonce quand tu veux</li><li>${ico('check', 18)} Vois le nombre de vues et de clics, jour après jour</li><li>${ico('check', 18)} Reçois un e-mail à la validation, puis à chaque palier de 100 vues</li><li>${ico('check', 18)} Annonce gratuite : une seule, 5 jours, non renouvelable</li></ul>
+ <p class="sub">Vues, visites, statut de validation, jours restants : tout se gère dans ton espace, avec ton compte Google.</p>
+ <ul class="adlist"><li>${ico('check', 18)} Crée ou arrête une annonce quand tu veux</li><li>${ico('check', 18)} Vois le nombre de vues et de visites, jour après jour</li><li>${ico('check', 18)} Reçois un e-mail à la validation, puis à chaque palier de 100 vues</li><li>${ico('check', 18)} Annonce gratuite : une seule, 5 jours, non renouvelable</li></ul>
  <div class="cta"><a class="btn btn-primary adbig" href="/ads/espace/">${G} Ouvrir mon espace</a></div></div>
  <div class="addash"><div class="addash-h"><b>Mes annonces <small class="adcount">Aperçu</small></b><span class="btn btn-primary adsm">+ Nouvelle annonce</span></div>
   <div class="addash-r"><div><b>Kofi Studio</b><small>Visiter le site · 5 jours</small></div><span class="st ok">En ligne</span><span class="n">${ico('eye', 14)} 2 480</span><span class="n">${ico('click', 14)} 186</span></div>
@@ -430,7 +430,7 @@ export function adsSpace(fbConfig, api) {
        </div>
       </div>
       <div class="bnbox" data-adsonly>
-       <div class="bnhd"><b>Bannières prêtes à l'emploi</b><span class="bnbadge">Plus de vues et de clics</span></div>
+       <div class="bnhd"><b>Bannières prêtes à l'emploi</b><span class="bnbadge">Plus de vues et de visites</span></div>
        <p class="bnwhy"><b>Une annonce complète est montrée plus souvent.</b> Sur un emplacement d'une taille donnée, les annonces qui ont une bannière prête à cette taille <b>passent en premier</b>, et elle s'affiche nette, en entier, telle que tu l'as dessinée. Chaque format fourni, c'est un emplacement de plus où ton annonce est prioritaire. <b>Nous les créons pour toi à partir de ton image</b> dès que tu la choisis ; tu peux remplacer chacune par la tienne.</p>
        <div class="bnprog" aria-live="polite"><span id="bn-count">0 format sur 4</span><i><b id="bn-bar"></b></i></div>
        <p class="bnauto" id="bn-auto" role="status" hidden></p>
@@ -458,10 +458,10 @@ export function adsSpace(fbConfig, api) {
        <span class="dfbud"><input id="o-app-v" type="number" min="1000" max="5000000" step="500" value="5000" aria-label="Budget dans Afrolook, en francs"> F</span><small class="dfest" id="o-app-e"></small></label>
       <label class="dfopt" for="o-net-on"><input type="checkbox" id="o-net-on"><span class="dfmain"><b>Sites et applications partenaires</b><small>Ton annonce s'affiche aussi chez nos diffuseurs, dans leurs formats (bannière, carte, vidéo, plein écran…). Même mesure, même prix.</small></span>
        <span class="dfbud"><input id="o-net-v" type="number" min="1000" max="5000000" step="500" value="5000" aria-label="Budget chez les partenaires, en francs"> F</span><small class="dfest" id="o-net-e"></small></label>
-      <label class="dfopt" for="o-share-on"><input type="checkbox" id="o-share-on"><span class="dfmain"><b>Partage au clic</b><small>Des personnes partagent ton annonce sur WhatsApp, Telegram et Facebook et gagnent à chaque clic valide. Tu paies l'audience à atteindre. Elle apparaît dans l'onglet Tâches de l'application.</small></span>
+      <label class="dfopt" for="o-share-on"><input type="checkbox" id="o-share-on"><span class="dfmain"><b>Partage à la visite</b><small>Des personnes partagent ton annonce sur WhatsApp, Telegram et Facebook et gagnent à chaque visite valide. Tu paies l'audience à atteindre. Elle apparaît dans l'onglet Tâches de l'application.</small></span>
        <span class="dfbud"><input id="o-share-v" type="number" min="1000" max="5000000" step="1000" value="10000" aria-label="Personnes à atteindre"> pers.</span><small class="dfest" id="o-share-e"></small></label>
       <label class="fl" id="f-sbrand-l" for="f-sbrand" hidden>Marque affichée <small>(équipe : ex. SlashAtlas)</small><input id="f-sbrand" maxlength="60" autocomplete="off" placeholder="SlashAtlas"></label>
-      <p class="fl-note" id="f-days-l">Pas de durée à choisir : <b>tout repose sur ton budget</b>. Ton annonce est diffusée jusqu'à ce que le budget de chaque option soit dépensé, que ce soit dans Afrolook, chez nos sites et applications partenaires ou par le partage au clic.</p>
+      <p class="fl-note" id="f-days-l">Pas de durée à choisir : <b>tout repose sur ton budget</b>. Ton annonce est diffusée jusqu'à ce que le budget de chaque option soit dépensé, que ce soit dans Afrolook, chez nos sites et applications partenaires ou par le partage à la visite.</p>
       <div class="sharebox"><b id="f-sum-t">0 F</b><small id="f-sum-n"></small></div></div>
      <label class="dfopt" id="f-nr-l" hidden><input type="checkbox" id="f-nr"><span class="dfmain"><b>J’ai compris la règle de remboursement</b><small>Une fois mon annonce validée, il n’y a plus de remboursement. Je peux l’arrêter et la relancer à tout moment, sauf si l’équipe la bloque. Si elle est refusée, annulée avant validation ou arrêtée par l’équipe, le budget non dépensé revient sur mon solde.</small></span></label>
      <div class="adneed" id="f-need" role="alert" hidden><p id="f-need-t"></p><button class="btn btn-primary adbig" type="button" id="f-need-go">Recharger maintenant</button>${supportLine("Bonjour, j'ai un problème pour recharger mon solde annonceur sur Afrolook Ads.", "Un souci de paiement ?")}</div>
@@ -471,7 +471,7 @@ export function adsSpace(fbConfig, api) {
    </form>
    <aside class="adprev"><span class="kicker">Aperçu en direct</span><div id="pvx" class="pvx" aria-live="polite"></div>
     <div class="adprev-n">${ico('shield', 18)}<span id="pv-note">Choisis au moins une option de diffusion pour voir où ton annonce sera diffusée.</span></div>
-    <div class="adprev-n" data-shareonly hidden>${ico('shield', 18)}<span>Ton annonce sera partagée par des personnes <b>validées par notre équipe</b> sur WhatsApp, Telegram, Facebook… Seuls les clics valides sont comptés.</span></div></aside>
+    <div class="adprev-n" data-shareonly hidden>${ico('shield', 18)}<span>Ton annonce sera partagée par des personnes <b>validées par notre équipe</b> sur WhatsApp, Telegram, Facebook… Seules les visites valides sont comptés.</span></div></aside>
   </div></div>
 
   <div id="tab-solde" hidden><div class="admine">
@@ -555,7 +555,7 @@ export function adsPublisherSpace(fbConfig, api) {
  <p class="adstatus" id="adstatus" role="status" aria-live="polite" hidden></p>
  ${supportLine("Bonjour, j'ai besoin d'aide dans mon espace diffuseur Afrolook Ads.")}
 
- <div class="adways" id="adways"><article class="adway on"><span class="adway-t">Nouveau · sans site ni application</span><h2>Partage des annonces avec les jobs Afrolook</h2><p>Tu as une audience sur WhatsApp, Telegram, Facebook ou TikTok ? Fais les tâches de partage : tu publies une annonce avec ton lien personnel et tu es payé pour chaque clic valide. Ton profil de partageur est validé par notre équipe avant ta première mission.</p><a class="btn btn-primary" href="/gagner/#jobs">Voir comment ça marche</a></article>
+ <div class="adways" id="adways"><article class="adway on"><span class="adway-t">Nouveau · sans site ni application</span><h2>Partage des annonces avec les jobs Afrolook</h2><p>Tu as une audience sur WhatsApp, Telegram, Facebook ou TikTok ? Fais les tâches de partage : tu publies une annonce avec ton lien personnel et tu es payé pour chaque visite valide. Ton profil de partageur est validé par notre équipe avant ta première mission.</p><a class="btn btn-primary" href="/gagner/#jobs">Voir comment ça marche</a></article>
   <article class="adway"><span class="adway-t">Tu as un site ou une application</span><h2>Affiche les annonces chez toi</h2><p>Ajoute ton site ou ton application : après validation, tu reçois ton identifiant publicitaire et les annonces s'affichent chez toi.</p><a class="adlinkbtn" href="#adgate">Créer mon profil de diffuseur</a></article></div>
  <div class="adgate" id="adgate"><div class="adgate-c">${ico('globe', 34)}<h2>Affiche les annonces Afrolook Ads chez toi</h2>
   <p>Tu as un site ou une application en ligne ? Connecte-toi avec Google, crée ton profil de diffuseur, puis ajoute chaque site ou application : après validation par notre équipe, chacun reçoit son <b>identifiant publicitaire</b>.</p>

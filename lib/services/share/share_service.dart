@@ -117,6 +117,12 @@ class ShareService {
     return out;
   }
 
+  /// Meilleurs partageurs des 30 derniers jours (gains et visites valides) et position de la personne ; liste vide tant que moins de 3 personnes sont classées.
+  static Future<ShareLeaderboard> leaderboard() async => ShareLeaderboard(WalletApi.map(await _c.get('/share/leaderboard')));
+
+  /// Masquer (ou montrer de nouveau) son pseudo dans le classement ; retourne le nouvel état.
+  static Future<bool> setRankingHidden(bool hidden) async => WalletApi.map(await _c.put('/share/ranking', body: {'hidden': hidden}))['hidden'] == true;
+
   /// Envoie le profil ; retourne son état (`pending` ou `active`).
   static Future<String> saveProfile(Map<String, dynamic> data) async {
     final r = WalletApi.map(await _c.put('/share/profile', body: {
@@ -315,4 +321,29 @@ class ShareHome {
 
   /// Clics valides maximum par jour (plafond de gains ÷ gain par clic).
   int get maxClicksPerDay => perClickFcfa > 0 ? (dailyCapFcfa / perClickFcfa).floor() : 0;
+}
+
+/// Une ligne du classement des partageurs (pseudo déjà raccourci par le serveur quand il vient d'une adresse e-mail).
+class ShareRankEntry {
+  ShareRankEntry(this.json);
+  final Map<String, dynamic> json;
+  int get rank => (json['rank'] as num?)?.toInt() ?? 0;
+  String get username => '${json['username'] ?? ''}';
+  String get avatar => '${json['avatar'] ?? ''}';
+  String get country => '${json['country'] ?? ''}';
+  int get visits => (json['visits'] as num?)?.toInt() ?? 0;
+  double get fcfa => (json['fcfa'] as num?)?.toDouble() ?? 0;
+}
+
+/// Classement des meilleurs partageurs : `top` (au plus 10), `me` (toi : visites, gain, rang ou null, pseudo masqué ou non ; null sans profil de partageur).
+class ShareLeaderboard {
+  ShareLeaderboard(this.json);
+  final Map<String, dynamic> json;
+  int get days => (json['days'] as num?)?.toInt() ?? 30;
+  List<ShareRankEntry> get top => [for (final e in (json['top'] is List ? json['top'] as List : const [])) if (e is Map) ShareRankEntry(Map<String, dynamic>.from(e))];
+  Map<String, dynamic>? get me => json['me'] is Map ? Map<String, dynamic>.from(json['me'] as Map) : null;
+  int? get myRank => (me?['rank'] as num?)?.toInt();
+  int get myVisits => (me?['visits'] as num?)?.toInt() ?? 0;
+  double get myFcfa => (me?['fcfa'] as num?)?.toDouble() ?? 0;
+  bool get hidden => me?['hidden'] == true;
 }

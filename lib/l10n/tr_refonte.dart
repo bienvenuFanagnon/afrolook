@@ -1,7 +1,7 @@
 // Traductions des écrans refaits le 02/11/2026 (Travail, Partage et gagne, historique du portefeuille) — voir tr.dart.
 // Anglais fait ; les autres langues (es, pt, de, ar, zh, sw) affichent le français en attendant leur traduction.
 const Map<String, Map<String, String>> kTrRefonte = {
-  'Partage et gagne : {f} F par clic valide': {'en': 'Share and earn: {f} F per valid click'},
+  'Partage et gagne : {f} F par visite valide': {'en': 'Share and earn: {f} F per valid visit'},
   'Jeux, sondages et applications': {'en': 'Games, surveys and apps'},
   'Autres tâches': {'en': 'Other tasks'},
   'Ouvrir la liste': {'en': 'Open the list'},
@@ -13,7 +13,7 @@ const Map<String, Map<String, String>> kTrRefonte = {
   'Impossible de charger les missions pour le moment. Réessaie plus tard.': {'en': 'Unable to load the missions right now. Please try again later.'},
   'Les missions arrivent': {'en': 'Missions are coming'},
   'Tu pourras bientôt partager des annonces et gagner des pièces.': {'en': 'You will soon be able to share ads and earn coins.'},
-  '{f} F par clic valide · parrainage +{p} %': {'en': '{f} F per valid click · referral +{p}%'},
+  '{f} F par visite valide · parrainage +{p} %': {'en': '{f} F per valid visit · referral +{p}%'},
   'Profil validé · {a} personnes': {'en': 'Profile approved · {a} people'},
   'Résumé de {n} sources': {'en': 'Summary of {n} sources'},
   'Tâche d\'un partenaire terminée': {'en': 'Partner task completed'},
@@ -48,7 +48,7 @@ const Map<String, Map<String, String>> kTrRefonte = {
   'Tes pièces arrivent « en attente », puis sont versées : tu les convertis en argent.': {'en': 'Your coins arrive as "pending", then are paid out: you convert them to money.'},
   'Lire plus': {'en': 'Read more'},
   'Les missions (Partage et gagne)': {'en': 'Missions (Share and earn)'},
-  "Tu partages des annonces sur WhatsApp, Telegram, Facebook ou TikTok avec ton lien personnel. Chaque clic valide te rapporte des pièces. Elles restent « en attente » {h} h, puis elles sont ajoutées à ton solde.": {'en': 'You share ads on WhatsApp, Telegram, Facebook or TikTok with your personal link. Every valid click earns you coins. They stay "pending" for {h} h, then are added to your balance.'},
+  "Tu partages des annonces sur WhatsApp, Telegram, Facebook ou TikTok avec ton lien personnel. Chaque visite valide te rapporte des pièces. Elles restent « en attente » {h} h, puis elles sont ajoutées à ton solde.": {'en': 'You share ads on WhatsApp, Telegram, Facebook or TikTok with your personal link. Every valid visit earns you coins. They stay "pending" for {h} h, then are added to your balance.'},
   'Les tâches de nos partenaires': {'en': "Our partners' tasks"},
   "Jeux, sondages et applications : tu choisis une tâche, tu la fais en suivant ses consignes (traduites dans ta langue quand c'est possible). Tes pièces sont « en attente » {n} jours : nos partenaires vérifient ton travail et peuvent annuler une tâche en cas de fraude.": {'en': 'Games, surveys and apps: you pick a task and do it following its instructions (translated into your language when possible). Your coins are "pending" for {n} days: our partners check your work and can cancel a task in case of fraud.'},
   'Convertir en argent': {'en': 'Convert to money'},
