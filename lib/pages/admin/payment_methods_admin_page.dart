@@ -7,7 +7,7 @@ const _operators = [
   {'country': 'Bénin',            'name': 'MOOV Bénin',     'code': 'moov'},
   {'country': 'Bénin',            'name': 'CELTIIS Bénin',  'code': 'celtiis_bj'},
   {'country': 'Bénin',            'name': 'CORIS Bénin',    'code': 'coris'},
-  {'country': 'Togo',             'name': 'TOGOCOM',        'code': 'togocom_tg'},
+  {'country': 'Togo',             'name': 'YAS TG',         'code': 'togocom_tg'},
   {'country': 'Togo',             'name': 'MOOV Togo',      'code': 'moov_tg'},
   {'country': 'Côte d\'Ivoire',   'name': 'MTN CI',         'code': 'mtn_ci'},
   {'country': 'Côte d\'Ivoire',   'name': 'MOOV CI',        'code': 'moov_ci'},
@@ -22,6 +22,14 @@ const _operators = [
   {'country': 'Burkina Faso',     'name': 'Wave BF',        'code': 'wave_bf'},
   {'country': 'Mali',             'name': 'Orange Mali',    'code': 'orange_ml'},
   {'country': 'Mali',             'name': 'Mobicash Mali',  'code': 'mobicash_ml'},
+  {'country': 'Togo', 'name': 'PI-SPI', 'code': 'pispi_tg'},
+  {'country': 'Bénin', 'name': 'PI-SPI', 'code': 'pispi_bj'},
+  {'country': 'Côte d\'Ivoire', 'name': 'PI-SPI', 'code': 'pispi_ci'},
+  {'country': 'Sénégal', 'name': 'PI-SPI', 'code': 'pispi_sn'},
+  {'country': 'Burkina Faso', 'name': 'PI-SPI', 'code': 'pispi_bf'},
+  {'country': 'Mali', 'name': 'PI-SPI', 'code': 'pispi_ml'},
+  {'country': 'Niger', 'name': 'PI-SPI', 'code': 'pispi_ne'},
+  {'country': 'Guinée-Bissau', 'name': 'PI-SPI', 'code': 'pispi_gw'},
 ];
 
 

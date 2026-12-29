@@ -25,8 +25,9 @@ class PaymentConfig {
     phoneCode: '228',
     phoneLength: 8,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_tg', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'moov_tg',     name: 'MOOV TG',   icon: Icons.phone_android),
-      PaymentMethod(code: 'togocom_tg', name: 'TOGOCOM',   icon: Icons.phone_iphone),
+      PaymentMethod(code: 'togocom_tg', name: 'YAS TG',   icon: Icons.phone_iphone),
     ],
   );
 
@@ -37,6 +38,7 @@ class PaymentConfig {
     phoneCode: '229',
     phoneLength: 8,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_bj', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'mtn',        name: 'MTN Bénin',     icon: Icons.phone_android),
       PaymentMethod(code: 'moov',       name: 'MOOV Bénin',    icon: Icons.phone_iphone),
       PaymentMethod(code: 'celtiis_bj', name: 'CELTIIS Bénin', icon: Icons.phone_android),
@@ -51,6 +53,7 @@ class PaymentConfig {
     phoneCode: '225',
     phoneLength: 10,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_ci', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'mtn_ci',    name: 'MTN CI',    icon: Icons.phone_android),
       PaymentMethod(code: 'moov_ci',   name: 'MOOV CI',   icon: Icons.phone_iphone),
       PaymentMethod(code: 'wave_ci',   name: 'WAVE CI',   icon: Icons.waves),
@@ -76,6 +79,7 @@ class PaymentConfig {
     phoneCode: '221',
     phoneLength: 9,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_sn', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'orange_sn', name: 'ORANGE SN', icon: Icons.phone_android),
       PaymentMethod(code: 'wave_sn',   name: 'WAVE SN',   icon: Icons.waves),
       PaymentMethod(code: 'free_sn',   name: 'FREE SN',   icon: Icons.phone_iphone),
@@ -89,6 +93,7 @@ class PaymentConfig {
     phoneCode: '226',
     phoneLength: 8,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_bf', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'moov_bf',   name: 'Moov BF',   icon: Icons.phone_android),
       PaymentMethod(code: 'orange_bf', name: 'Orange BF', icon: Icons.phone_iphone),
       PaymentMethod(code: 'wave_bf',   name: 'Wave BF',   icon: Icons.waves),
@@ -102,8 +107,31 @@ class PaymentConfig {
     phoneCode: '223',
     phoneLength: 8,
     paymentMethods: [
+      PaymentMethod(code: 'pispi_ml', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
       PaymentMethod(code: 'orange_ml',   name: 'Orange Mali',   icon: Icons.phone_android),
       PaymentMethod(code: 'mobicash_ml', name: 'Mobicash Mali', icon: Icons.phone_iphone),
+    ],
+  );
+
+  // Configuration pour le NIGER (PI-SPI seulement)
+  static PaymentConfig get niger => PaymentConfig(
+    countryCode: 'NE',
+    countryName: 'Niger',
+    phoneCode: '227',
+    phoneLength: 8,
+    paymentMethods: [
+      PaymentMethod(code: 'pispi_ne', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
+    ],
+  );
+
+  // Configuration pour la GUINÉE-BISSAU (PI-SPI seulement)
+  static PaymentConfig get guineeBissau => PaymentConfig(
+    countryCode: 'GW',
+    countryName: 'Guinée-Bissau',
+    phoneCode: '245',
+    phoneLength: 9,
+    paymentMethods: [
+      PaymentMethod(code: 'pispi_gw', name: 'PI-SPI', icon: Icons.bolt_rounded, isAlias: true),
     ],
   );
 
@@ -117,6 +145,8 @@ class PaymentConfig {
     coteIvoire,
     congo,
     senegal,
+    niger,
+    guineeBissau,
   ];
 
   // Validation du numéro selon le pays
@@ -145,6 +175,25 @@ class PaymentConfig {
     return 'Format invalide. Utilisez $phoneCode suivi de $phoneLength chiffres';
   }
 
+  /// Pays de l'UEMOA où PI-SPI (paiement instantané de la BCEAO) est proposé : le retrait se fait vers l'ALIAS de la personne
+  /// (son numéro de téléphone avec l'indicatif, ou son adresse de paiement PI-SPI).
+  static bool isAliasText(String v) => RegExp(r'^\+?[0-9]+$').hasMatch(v.replaceAll(RegExp(r'[\s\-\(\)]'), ''));
+
+  /// Valide un alias PI-SPI : numéro du pays (avec ou sans indicatif) ou adresse de paiement (lettres, chiffres, . _ - @, 3 à 64 caractères).
+  String? validateAlias(String? value) {
+    final v = (value ?? '').trim();
+    if (v.isEmpty) return 'Veuillez entrer votre alias PI-SPI';
+    if (isAliasText(v)) return validatePhoneNumber(v.replaceAll('+', ''));
+    if (RegExp(r'^[A-Za-z0-9._@-]{3,64}$').hasMatch(v)) return null;
+    return 'Alias invalide : ton numéro avec indicatif ou ton adresse de paiement PI-SPI';
+  }
+
+  /// Alias à envoyer : numéro complet avec indicatif, ou adresse de paiement telle quelle.
+  String formatAlias(String value) {
+    final v = value.trim();
+    return isAliasText(v) ? formatPhoneNumber(v.replaceAll('+', '')) : v;
+  }
+
   String formatPhoneNumber(String number) {
     String cleaned = number.replaceAll(RegExp(r'[\s\-\(\)]'), '');
     if (!cleaned.startsWith(phoneCode) && cleaned.length == phoneLength) {
@@ -158,10 +207,13 @@ class PaymentMethod {
   final String code;
   final String name;
   final IconData icon;
+  /// PI-SPI : on demande l'alias (numéro ou adresse de paiement), pas un numéro Mobile Money.
+  final bool isAlias;
 
   PaymentMethod({
     required this.code,
     required this.name,
     required this.icon,
+    this.isAlias = false,
   });
 }

@@ -130,6 +130,7 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
   // Validation du numéro selon le pays sélectionné
   String? _validatePhoneNumber(String? value) {
     if (_selectedCountry == null) return context.tr('Sélectionnez un pays');
+    if (_selectedMethod?.isAlias == true) return _selectedCountry!.validateAlias(value);
     return _selectedCountry!.validatePhoneNumber(value);
   }
 
@@ -540,6 +541,7 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
   }
 
   Widget _buildNumeroField(AppColors c) {
+    if (_selectedMethod?.isAlias == true) return _buildAliasField(c);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -580,6 +582,31 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
             }
             setState(() {});
           },
+          validator: (value) => _validatePhoneNumber(value),
+        ),
+      ],
+    );
+  }
+
+  /// PI-SPI (paiement instantané de la BCEAO) : la personne donne son alias, c'est-à-dire son numéro de téléphone avec l'indicatif
+  /// ou son adresse de paiement ; l'équipe paie ensuite cet alias à la main.
+  Widget _buildAliasField(AppColors c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label(c, context.tr('Ton alias PI-SPI')),
+        TextFormField(
+          controller: _numeroController,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          style: TextStyle(color: c.textPrimary, fontSize: 15),
+          decoration: _inputDecoration(
+            c,
+            hint: context.tr('{a} XX XX XX XX ou ton adresse de paiement', {'a': _selectedCountry!.phoneCode}),
+            icon: Icons.bolt_rounded,
+            helper: context.tr('C\'est l\'alias que tu as créé dans l\'application de ta banque ou de ton Mobile Money : ton numéro avec l\'indicatif {a}, ou ton adresse de paiement PI-SPI.', {'a': _selectedCountry!.phoneCode}),
+          ),
+          onChanged: (_) => setState(() {}),
           validator: (value) => _validatePhoneNumber(value),
         ),
       ],
@@ -874,7 +901,12 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
     }
 
     // Mobile Money : numéro avec indicatif ; sinon coordonnées saisies (virement, carte, PayPal)
-    final formattedNumber = _manual ? _accountController.text.trim() : _selectedCountry!.formatPhoneNumber(_numeroController.text);
+    final isAlias = !_manual && _selectedMethod?.isAlias == true;
+    final formattedNumber = _manual
+        ? _accountController.text.trim()
+        : isAlias
+            ? _selectedCountry!.formatAlias(_numeroController.text)
+            : _selectedCountry!.formatPhoneNumber(_numeroController.text);
     final method = _manual ? _manualMethodLabel(_manualMethod) : _selectedMethod!.name;
     final countryCode = _manual ? _manualCountry!.code : _selectedCountry!.countryCode;
 
@@ -890,7 +922,7 @@ class _UserDemandeRetraitPageState extends State<UserDemandeRetraitPage> {
         userData: userData,
         extra: {
           // Montant demandé dans la devise de l'utilisateur et taux appliqué
-          'withdrawalType': _manual ? 'manual' : 'mobile_money',
+          'withdrawalType': _manual ? 'manual' : (isAlias ? 'pispi' : 'mobile_money'),
           'currency': _cur.currency,
           'localAmount': localAmount,
           'exchangeRate': _cur.rate,

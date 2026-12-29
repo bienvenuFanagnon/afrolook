@@ -1,6 +1,9 @@
 // Traductions de la page « Partage et gagne » (missions de partage d'annonces) — voir tr.dart.
 // Anglais fait ; les autres langues (es, pt, de, ar, zh, sw) affichent le français en attendant leur traduction.
 const Map<String, Map<String, String>> kTrShare = {
+  'Ton alias PI-SPI': {'en': 'Your PI-SPI alias'},
+  '{a} XX XX XX XX ou ton adresse de paiement': {'en': '{a} XX XX XX XX or your payment address'},
+  'C\'est l\'alias que tu as créé dans l\'application de ta banque ou de ton Mobile Money : ton numéro avec l\'indicatif {a}, ou ton adresse de paiement PI-SPI.': {'en': 'This is the alias you created in your bank or Mobile Money app: your number with the country code {a}, or your PI-SPI payment address.'},
   'Meilleurs partageurs': {'en': 'Top sharers'},
   'Ce qu\'ils ont gagné ces {d} derniers jours en partageant des annonces.': {'en': 'What they earned in the last {d} days by sharing ads.'},
   '{n} visites valides': {'en': '{n} valid visits'},
